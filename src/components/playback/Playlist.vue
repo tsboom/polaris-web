@@ -16,6 +16,8 @@
 							">
 					<form @submit.prevent="savePlaylist" class="relative p-6 flex flex-col gap-4">
 						<InputText v-model="playlistName" id="playlistName" label="Playlist Name" autofocus />
+						<Toggle v-if="playlists.canShare" v-model="isPublic" label="Public" data-pw="save-playlist-public"
+							title="Public playlists can be seen and played by all users" />
 						<Button type="submit" :disabled="!playlistName" label="Save" severity="primary" icon="save"
 							data-pw="submit-save-playlist" />
 						<div class="absolute right-2 top-2">
@@ -44,7 +46,7 @@
 
 		<div data-pw="playlist-songs" class="grow relative min-h-0">
 			<OrderableList ref="orderableList" class="h-full -ml-8 -mr-4 pr-4" :items="playback.playlist"
-				:item-height="itemHeight" :show-drop-preview="activeDnD != undefined" @keydown="onKeyDown"
+				:item-height="itemHeight" :show-drop-preview="activeDnD != undefined && !preferences.playlistCollapsed" @keydown="onKeyDown"
 				@list-reorder="onReorder" @list-delete="playback.removeTracks" @list-drop="onDrop">
 				<template #default="{ item, index, selected, focused }">
 					<PlaylistSong :entry="item" :compact="compact" :height="itemHeight" :index="index"
@@ -90,6 +92,7 @@ import ScreenDarkening from '@/components/basic/ScreenDarkening.vue';
 import ScreenFade from "@/components/basic/ScreenFade.vue"
 import Select, { SelectOption } from '@/components/basic/Select.vue';
 import Switch from '@/components/basic/Switch.vue';
+import Toggle from '@/components/basic/Toggle.vue';
 import OrderableList from '@/components/basic/OrderableList.vue';
 import SidePanel from '@/components/basic/SidePanel.vue';
 import PlaylistSong from '@/components/playback/PlaylistSong.vue';
@@ -126,7 +129,7 @@ const isEmpty = computed(() => playback.playlist.length == 0);
 const pageActions = computed(() => [
 	{ label: "Clear", icon: "clear", action: playback.clear, disabled: isEmpty.value, testID: "clear-playlist" },
 	{ label: "Stats", icon: "bar_chart", action: () => { showStats.value = true }, disabled: isEmpty.value, testID: "show-playlist-stats" },
-	{ label: "Save", icon: "save", action: () => { savingPlaylist.value = true }, disabled: isEmpty.value, testID: "save-playlist" },
+	{ label: "Save", icon: "save", action: openSaveDialog, disabled: isEmpty.value, testID: "save-playlist" },
 ]);
 
 const playbackOrderOptions: SelectOption<PlaybackOrder>[] = [
@@ -183,9 +186,20 @@ async function onDrop(atIndex: number) {
 	}
 }
 
+// Saving over an existing playlist keeps its visibility unless asked otherwise
+const isPublic = ref(false);
+const overwrittenPlaylist = computed(() => playlists.listing.find(p => p.name == playlistName.value));
+watch(() => overwrittenPlaylist.value?.is_public, (v) => isPublic.value = !!v);
+
+function openSaveDialog() {
+	isPublic.value = !!overwrittenPlaylist.value?.is_public;
+	savingPlaylist.value = true;
+	playlists.fetchList().catch(() => { });
+}
+
 function savePlaylist() {
 	savingPlaylist.value = false;
-	playlists.save();
+	playlists.save(playlists.canShare ? isPublic.value : undefined);
 }
 
 function cancelSavePlaylist() {

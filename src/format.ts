@@ -15,6 +15,28 @@ export function stripFileExtension(path: string): string {
 	return path.replace(/\.[^/.]+$/, "");
 }
 
+export function getFileExtension(path: string): string {
+	return getPathTail(path).match(/\.([^.]+)$/)?.[1] || "";
+}
+
+export function formatDecimal(value: number): string {
+	return (Math.round(value * 100) / 100).toString();
+}
+
+export function formatFileSize(bytes: number): string {
+	if (bytes < 1000) {
+		return `${bytes} ${pluralize("byte", bytes)}`;
+	} else if (bytes < 1000 * 1000) {
+		return `${formatDecimal(bytes / 1000)} kB`;
+	} else {
+		return `${formatDecimal(bytes / 1000 / 1000)} MB`;
+	}
+}
+
+export function formatDate(secondsSinceEpoch: number): string {
+	return new Date(secondsSinceEpoch * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
 export function formatDuration(seconds: number): string {
 	if (isNaN(seconds)) {
 		return "";

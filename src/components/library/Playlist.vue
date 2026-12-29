@@ -7,6 +7,14 @@
             </template>
         </PageHeader>
 
+        <div v-if="playlist?.owner" data-pw="playlist-info"
+            class="mb-8 -mt-2 min-h-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            <div class="text-sm text-ls-500 dark:text-ds-400" v-text="info" />
+            <Toggle v-if="!owner" :model-value="!!playlist.is_public" @update:model-value="setVisibility"
+                :disabled="isSavingVisibility" label="Public" data-pw="playlist-visibility"
+                title="Public playlists can be seen and played by all users" />
+        </div>
+
         <div v-if="songs.length" class="mb-8 basis-10 shrink-0 flex items-center justify-between">
             <div class="basis-0 grow max-h-6 mr-6 mt-1.5 overflow-hidden flex flex-wrap gap-2">
                 <Badge v-for="genre of genres" :label="genre" :auto-color="true" @click="onGenreClicked(genre)" />
@@ -47,14 +55,16 @@ import { getPlaylist } from '@/api/endpoints';
 import Badge from '@/components/basic/Badge.vue';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Error from '@/components/basic/Error.vue';
-import PageHeader from '@/components/basic/PageHeader.vue';
+import PageHeader, { PageAction } from '@/components/basic/PageHeader.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
+import Toggle from '@/components/basic/Toggle.vue';
 import SongList from '@/components/SongList.vue';
 import { makeGenreURL } from '@/router';
-import { formatLongDuration } from '@/format';
+import { formatDate, formatLongDuration, pluralize } from '@/format';
+import notify from '@/notify';
 import { usePlaybackStore } from '@/stores/playback';
-import { usePlaylistsStore } from '@/stores/playlists';
+import { makePlaybackName, usePlaylistsStore } from '@/stores/playlists';
 import { usePreferencesStore } from '@/stores/preferences';
 
 const router = useRouter();
@@ -62,12 +72,19 @@ const playback = usePlaybackStore();
 const playlists = usePlaylistsStore();
 const preferences = usePreferencesStore();
 
-const props = defineProps<{ name: string }>();
+const props = defineProps<{
+    name: string,
+    // Only specified for playlists shared by other users
+    owner?: string,
+}>();
 
-const pageActions = [
-    { label: "Play All", icon: "play_arrow", action: play },
-    { label: "Delete", icon: "delete", action: deletePlaylist, danger: true, testID: "delete-playlist" },
-];
+const pageActions = computed(() => {
+    const actions: PageAction[] = [{ label: "Play All", icon: "play_arrow", action: play }];
+    if (!props.owner) {
+        actions.push({ label: "Delete", icon: "delete", action: deletePlaylist, danger: true, testID: "delete-playlist" });
+    }
+    return actions;
+});
 
 const isLoading = ref(false);
 const error = ref(false);
@@ -81,17 +98,39 @@ const genres = computed(() => {
     return displayGenres.map(({ genre }) => genre);
 });
 
-watchImmediate(() => props.name, async () => {
+watchImmediate(() => [props.name, props.owner], async () => {
+    error.value = false;
     try {
         isLoading.value = true;
-        await playlists.fetchPlaylist(props.name);
+        await playlists.fetchPlaylist(props.name, props.owner);
     } catch (e) {
         error.value = true;
     }
     isLoading.value = false;
 });
 
-const playlist = computed(() => playlists.playlists.get(props.name));
+const playlist = computed(() => playlists.find(props.name, props.owner));
+
+const info = computed(() => {
+    const { owner, created_at, num_songs = 0 } = playlist.value || {};
+    return [
+        `By ${owner}`,
+        created_at ? `Created ${formatDate(created_at)}` : "Unknown creation date",
+        `${num_songs} ${pluralize("song", num_songs)}`,
+    ].join(" · ");
+});
+
+const isSavingVisibility = ref(false);
+async function setVisibility(isPublic: boolean) {
+    isSavingVisibility.value = true;
+    try {
+        await playlists.setVisibility(props.name, isPublic);
+    } catch (e) {
+        const throttle = false;
+        notify("Playlist Error", null, "The visibility of this playlist could not be changed.", throttle);
+    }
+    isSavingVisibility.value = false;
+}
 
 function onGenreClicked(name: string) {
     router.push(makeGenreURL(name));
@@ -102,7 +141,7 @@ async function play() {
     playback.clear();
     playback.stop();
     playback.queueTracks(songs);
-    playback.setName(props.name);
+    playback.setName(makePlaybackName(props.name, props.owner));
 }
 
 async function deletePlaylist() {
@@ -114,6 +153,6 @@ async function listSongs() {
     if (playlist.value) {
         return playlist.value.songs.paths;
     }
-    return (await getPlaylist(props.name)).songs.paths;
+    return (await getPlaylist(props.name, props.owner)).songs.paths;
 }
 </script>

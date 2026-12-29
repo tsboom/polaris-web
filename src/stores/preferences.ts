@@ -5,8 +5,10 @@ import { watchImmediate } from "@vueuse/core";
 import { useUserStorage } from "@/storage";
 import { applyTheme, getDefaultAccentHue, getDefaultTheme, getThemePolarity, Theme } from "@/theming";
 
-export type ArtistDisplayMode = "grid" | "timeline";
+export type AlbumDisplayMode = "grid" | "list";
+export type ArtistDisplayMode = "grid" | "timeline" | "songs";
 export type ArtistListMode = "fixed" | "proportional";
+export type ArtistsDisplayMode = ArtistListMode | "grid";
 export type SongListDisplayMode = "compact" | "tall";
 
 export const usePreferencesStore = defineStore("preferences", () => {
@@ -15,8 +17,10 @@ export const usePreferencesStore = defineStore("preferences", () => {
 	const theme = useUserStorage("theme", getDefaultTheme());
 	const polarity = computed(() => getThemePolarity(theme.value));
 
+	const albumDisplayMode: WritableComputedRef<AlbumDisplayMode> = useUserStorage("albumDisplayMode", "grid");
 	const artistDisplayMode: WritableComputedRef<ArtistDisplayMode> = useUserStorage("artistDisplayMode", "grid");
-	const artistListMode: WritableComputedRef<ArtistListMode> = useUserStorage("artistListMode", "fixed");
+	const artistListMode: WritableComputedRef<ArtistsDisplayMode> = useUserStorage("artistListMode", "fixed");
+	const playlistCollapsed = useUserStorage("playlistCollapsed", false);
 	const playlistDisplayMode: WritableComputedRef<SongListDisplayMode> = useUserStorage("playlistDisplayMode", "tall");
 	const searchResultsDisplayMode: WritableComputedRef<SongListDisplayMode> = useUserStorage("searchResultsDisplayMode", "tall");
 	const savedPlaylistDisplayMode: WritableComputedRef<SongListDisplayMode> = useUserStorage("savedPlaylistDisplayMode", "tall");
@@ -41,8 +45,10 @@ export const usePreferencesStore = defineStore("preferences", () => {
 		polarity,
 		theme,
 
+		albumDisplayMode,
 		artistDisplayMode,
 		artistListMode,
+		playlistCollapsed,
 		playlistDisplayMode,
 		searchResultsDisplayMode,
 		savedPlaylistDisplayMode,

@@ -86,6 +86,7 @@ const routes = [
 			{ path: "/albums/:artists/:name", component: Album, props: extractAlbumKey },
 			{ path: "/playlists", component: Playlists },
 			{ path: "/playlists/:name", component: Playlist, props: true },
+			{ path: "/playlists/by/:owner/:name", component: Playlist, props: true },
 			{ path: "/search", component: Search },
 			{
 				path: "/settings",
@@ -164,6 +165,10 @@ export function makeGenreURL(name: string) {
 
 export function makeArtistURL(name: string) {
 	return `/artists/${encodeURIComponent(name)}`;
+};
+
+export function makePlaylistURL(name: string, owner?: string) {
+	return `/playlists/${owner ? `by/${encodeURIComponent(owner)}/` : ""}${encodeURIComponent(name)}`;
 };
 
 export function makeAlbumURL(artists: string[], name: string) {

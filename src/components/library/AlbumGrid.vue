@@ -18,10 +18,11 @@
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue';
-import { useElementSize, useMediaQuery, useScroll } from '@vueuse/core';
+import { useElementSize, useScroll } from '@vueuse/core';
 
 import { AlbumHeader } from '@/api/dto';
 import AlbumGridCell from '@/components/library/AlbumGridCell.vue';
+import { useGridColumns } from '@/grid';
 
 const props = defineProps<{
     albums: AlbumHeader[],
@@ -31,9 +32,7 @@ const props = defineProps<{
 
 const gapSize = ref(32);
 
-const isTinyScreen = useMediaQuery("(width < 80rem)");
-const isSmallScreen = useMediaQuery("(width < 96rem)");
-const numColumns = computed(() => isTinyScreen.value ? 2 : isSmallScreen.value ? 3 : 5);
+const numColumns = useGridColumns();
 const cellSize = computed(() =>
     numColumns.value <= 3 ? "lg" : "md",
 );

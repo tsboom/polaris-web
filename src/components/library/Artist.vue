@@ -1,6 +1,14 @@
 <template>
     <div class="flex flex-col">
         <PageHeader :title="name">
+            <template #jumbo>
+                <div class="min-w-0 flex items-center gap-6">
+                    <ArtistPhoto :name="name" :image-urls="error ? [] : images" class="size-32 shrink-0 shadow-md"
+                        data-pw="artist-photo" />
+                    <h3 v-text="name" :title="name"
+                        class="min-w-0 line-clamp-2 text-4xl leading-tight text-ls-500 dark:text-ds-400" />
+                </div>
+            </template>
             <template #right>
                 <div
                     class="basis-auto xl:basis-0 grow max-h-6 my-1.5 xl:mb-0 overflow-hidden flex flex-wrap xl:justify-end gap-2">
@@ -9,13 +17,18 @@
             </template>
         </PageHeader>
 
-        <div v-if="artist" class="flex flex-col min-h-0">
-            <div ref="viewport" class="relative grow -m-4 p-4 mb-0 overflow-y-auto flex flex-col gap-8">
+        <div v-if="artist" class="relative grow flex flex-col min-h-0">
 
-                <Switch class="absolute mt-0.5 top-4 right-4" v-model="preferences.artistDisplayMode" :items="[
-                    { icon: 'apps', value: 'grid' },
-                    { icon: 'timeline', value: 'timeline' }
-                ]" />
+            <template v-if="preferences.artistDisplayMode == 'songs'">
+                <Switch class="absolute top-0.5 right-0" v-model="preferences.artistDisplayMode" :items="displayModes"
+                    data-pw="artist-display-mode" />
+                <ArtistSongs :artist="artist.name" :albums="artist.albums" class="grow min-h-0" />
+            </template>
+
+            <div v-else ref="viewport" class="relative grow -m-4 p-4 mb-0 overflow-y-auto flex flex-col gap-8">
+
+                <Switch class="absolute mt-0.5 top-4 right-4" v-model="preferences.artistDisplayMode"
+                    :items="displayModes" data-pw="artist-display-mode" />
 
                 <div v-if="preferences.artistDisplayMode != 'timeline' && mainWorks?.length">
                     <SectionTitle label="Main Releases" class="h-10">
@@ -58,21 +71,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from "vue";
-import { useAsyncState } from "@vueuse/core";
+import { computed, ref, useTemplateRef, watch } from "vue";
+import { useAsyncState, watchImmediate } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
 import { AlbumHeader, AlbumKey } from "@/api/dto";
 import { getAlbum, getArtist, } from "@/api/endpoints";
+import { getArtistImages } from '@/artist-photos';
 import Badge from '@/components/basic/Badge.vue';
 import Button from '@/components/basic/Button.vue';
 import ButtonGroup from '@/components/basic/ButtonGroup.vue';
 import Error from '@/components/basic/Error.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import SectionTitle from '@/components/basic/SectionTitle.vue';
-import Switch from '@/components/basic/Switch.vue';
+import Switch, { SwitchItem } from '@/components/basic/Switch.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumGrid from '@/components/library/AlbumGrid.vue';
+import ArtistPhoto from '@/components/library/ArtistPhoto.vue';
+import ArtistSongs from '@/components/library/ArtistSongs.vue';
 import Timeline from '@/components/library/Timeline.vue';
 import { saveScrollState, useHistory } from "@/history";
 import { makeGenreURL } from "@/router";
@@ -86,6 +102,12 @@ const preferences = usePreferencesStore();
 const props = defineProps<{
     name: string,
 }>();
+
+const displayModes: SwitchItem[] = [
+    { icon: 'apps', value: 'grid' },
+    { icon: 'timeline', value: 'timeline' },
+    { icon: 'view_list', value: 'songs' },
+];
 
 const { state: artist, isLoading, error, execute: fetchArtist } = useAsyncState(
     (name: string) => getArtist(name),
@@ -127,6 +149,17 @@ const otherWorks = computed(() => {
         return undefined;
     }
     return albums.filter(a => !main.includes(a));
+});
+
+const images = ref<string[]>();
+watchImmediate(artist, async (newArtist) => {
+    images.value = undefined;
+    if (newArtist) {
+        const newImages = await getArtistImages(newArtist.name, newArtist.albums);
+        if (artist.value === newArtist) {
+            images.value = newImages;
+        }
+    }
 });
 
 const viewport = useTemplateRef("viewport");

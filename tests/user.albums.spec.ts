@@ -54,3 +54,12 @@ test("can drag and drop album art to playlist", async ({ page }) => {
     await page.getByTestId('album-art').dragTo(page.getByTestId('playlist-songs'), { force: true });
     await expect(page.getByTestId('playlist-song')).toHaveCount(5);
 });
+
+test("can browse and queue albums from detailed list", async ({ page }) => {
+    await page.getByTestId('album-display-mode').getByText('view_list').click();
+    await expect(page.getByTestId('album-row')).toHaveCount(3);
+    const row = page.getByTestId('album-row').filter({ hasText: "Hunted" });
+    await expect(row).toContainText('5 songs');
+    await row.getByTestId('queue-album').click();
+    await expect(page.getByTestId('playlist-song')).toHaveCount(5);
+});

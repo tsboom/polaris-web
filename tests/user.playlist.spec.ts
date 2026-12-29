@@ -29,3 +29,14 @@ test("Can open playlist stats", async ({ page }) => {
     await page.getByTestId('show-playlist-stats').click();
     await expect(page.getByTestId('song-count')).toHaveText('7');
 });
+
+test("Can collapse and expand playlist panel", async ({ page }) => {
+    await page.getByTestId('toggle-playlist').click();
+    await expect(page.getByTestId('clear-playlist')).toBeHidden();
+    await page.reload();
+    await expect(page.getByTestId('toggle-playlist')).toBeVisible();
+    await expect(page.getByTestId('clear-playlist')).toBeHidden();
+    await page.getByTestId('toggle-playlist').click();
+    await expect(page.getByTestId('clear-playlist')).toBeVisible();
+    await expect(page.getByTestId('playlist-song')).toHaveCount(7);
+});

@@ -243,9 +243,23 @@ export async function listPlaylists(): Promise<PlaylistHeader[]> {
 	return (await request("/playlists")).json();
 }
 
-export async function getPlaylist(name: string): Promise<Playlist> {
+// Resolves to undefined when the server predates public playlists (API version 8.2)
+export async function listPublicPlaylists(): Promise<PlaylistHeader[] | undefined> {
+	try {
+		return await (await request("/playlists/public")).json();
+	} catch (e) {
+		if (e instanceof Response && e.status == 404) {
+			return undefined;
+		}
+		throw e;
+	}
+}
+
+// Specify an owner to retrieve a public playlist, or omit it for playlists from the current user
+export async function getPlaylist(name: string, owner?: string): Promise<Playlist> {
 	const songs = useSongsStore();
-	const response = await request("/playlist/" + encodeURIComponent(name));
+	const endpoint = owner ? `/playlists/public/${encodeURIComponent(owner)}/` : "/playlist/";
+	const response = await request(endpoint + encodeURIComponent(name));
 	return await response.json().then((playlist: Playlist) => {
 		songs.ingest(playlist.songs.first_songs);
 		songs.request(playlist.songs.paths);
@@ -253,11 +267,19 @@ export async function getPlaylist(name: string): Promise<Playlist> {
 	});
 }
 
-export async function putPlaylist(name: string, tracks: string[]): Promise<void> {
-	let playlist: SavePlaylistInput = { tracks: tracks };
+export async function putPlaylist(name: string, tracks: string[], isPublic?: boolean): Promise<void> {
+	let playlist: SavePlaylistInput = { tracks: tracks, is_public: isPublic };
 	await request("/playlist/" + encodeURIComponent(name), {
 		method: "PUT",
 		body: JSON.stringify(playlist),
+		headers: { "Content-Type": "application/json" },
+	});
+}
+
+export async function putPlaylistVisibility(name: string, isPublic: boolean): Promise<void> {
+	await request(`/playlist/${encodeURIComponent(name)}/visibility`, {
+		method: "PUT",
+		body: JSON.stringify({ is_public: isPublic }),
 		headers: { "Content-Type": "application/json" },
 	});
 }

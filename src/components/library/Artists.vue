@@ -9,10 +9,13 @@
                     autofocus clearable />
                 <!-- TODO tooltips -->
                 <Switch v-model="preferences.artistListMode"
-                    :items="[{ icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]" />
+                    :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]"
+                    data-pw="artists-display-mode" />
             </div>
-            <ArtistList v-if="filtered.length" ref="list" class="grow min-h-0 -mr-4 pr-4" :artists="filtered"
-                :list-mode="preferences.artistListMode" />
+            <ArtistGrid v-if="filtered.length && preferences.artistListMode == 'grid'" ref="list"
+                class="grow min-h-0 -m-4 p-4 mb-0 pb-0" :artists="filtered" />
+            <ArtistList v-else-if="filtered.length && preferences.artistListMode != 'grid'" ref="list"
+                class="grow min-h-0 -mr-4 pr-4" :artists="filtered" :list-mode="preferences.artistListMode" />
             <div v-else class="grow flex mt-40 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No artists match this filter.
@@ -50,6 +53,7 @@ import InputText from "@/components/basic/InputText.vue";
 import Switch from "@/components/basic/Switch.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
+import ArtistGrid from "@/components/library/ArtistGrid.vue";
 import ArtistList from "@/components/library/ArtistList.vue";
 import { saveScrollState, useHistory } from "@/history";
 import { usePreferencesStore } from "@/stores/preferences";

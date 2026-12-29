@@ -5,8 +5,13 @@
 
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
-            <InputText v-if="viewMode == 'all'" class="mb-8 w-80" v-model="filter" id="filter" placeholder="Filter"
-                icon="filter_alt" autofocus clearable />
+            <div class="mb-8 flex items-center justify-between gap-4">
+                <InputText v-if="viewMode == 'all'" class="w-64 xl:w-80" v-model="filter" id="filter"
+                    placeholder="Filter" icon="filter_alt" autofocus clearable />
+                <Switch class="ml-auto" v-model="preferences.albumDisplayMode"
+                    :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'list' }]"
+                    data-pw="album-display-mode" />
+            </div>
 
             <div v-if="!filtered.length" class="grow flex mt-40 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
@@ -14,7 +19,16 @@
                 </BlankStateFiller>
             </div>
 
-            <AlbumGrid ref="grid" class="-m-4 p-4 overflow-y-auto" :albums="filtered" :show-artists="true">
+            <AlbumList v-if="preferences.albumDisplayMode == 'list'" ref="grid" class="grow min-h-0 -mr-4 pr-4"
+                :albums="filtered">
+                <template #footer>
+                    <div v-if="isLoading" class="flex p-8 items-start justify-center">
+                        <Spinner />
+                    </div>
+                </template>
+            </AlbumList>
+
+            <AlbumGrid v-else ref="grid" class="-m-4 p-4 overflow-y-auto" :albums="filtered" :show-artists="true">
                 <template #footer>
                     <div v-if="isLoading" class="flex p-8 items-start justify-center">
                         <Spinner />
@@ -53,8 +67,13 @@ import Error from "@/components/basic/Error.vue";
 import InputText from "@/components/basic/InputText.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
+import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
+import AlbumList from "@/components/library/AlbumList.vue";
 import { saveScrollState, useHistory } from "@/history";
+import { usePreferencesStore } from "@/stores/preferences";
+
+const preferences = usePreferencesStore();
 
 type ViewMode = "recent" | "random" | "all";
 const viewMode: Ref<ViewMode> = ref("recent");
@@ -69,7 +88,7 @@ const fetchedAll = ref(false);
 const seed = ref(generateSeed());
 
 const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } = useAsyncState(async () => {
-    const numColumns = grid.value?.numColumns ?? 5;
+    const numColumns = grid.value && "numColumns" in grid.value ? grid.value.numColumns : 5;
     const fetchCount = numColumns * 20;
     switch (viewMode.value) {
         case "all":

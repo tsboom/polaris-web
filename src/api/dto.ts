@@ -129,12 +129,18 @@ export type Peaks = Uint8Array;
 
 export type SavePlaylistInput = {
 	tracks: string[];
+	is_public?: boolean;
 };
 
 export interface PlaylistHeader {
 	name: string;
 	num_songs_by_genre: { [key: string]: number };
 	duration: number;
+	// Since API version 8.2
+	num_songs?: number;
+	owner?: string;
+	is_public?: boolean;
+	created_at?: number;
 };
 
 export interface Playlist extends PlaylistHeader {

@@ -1,28 +1,40 @@
 <template>
 	<div class="flex flex-col">
 		<PageHeader title="Playlists" :actions="pageActions" />
-		<div v-if="playlists.listing.length" class="grow min-h-0 flex flex-col">
+		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
 			<InputText class="mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />
-			<div ref="viewport" class="-mx-4 px-4 overflow-y-auto whitespace-nowrap">
-				<div v-if="filtered?.length" class="flex flex-col overflow-x-hidden
-                divide-y divide-ls-200 dark:divide-ds-700">
-					<div v-for="playlist in filtered" :key="playlist.name" data-pw="saved-playlist"
-						class="flex items-center first:pt-1 py-4 gap-4">
-						<Button icon="play_arrow" severity="secondary" @click="play(playlist)" />
-						<div class="basis-fit shrink min-w-0 pr-8 flex flex-col">
-							<span @click="onPlaylistClicked(playlist)" class="cursor-pointer
-								font-semibold text-sm
-                                overflow-hidden text-ellipsis
-                                text-ls-700 dark:text-ds-300
-                                hover:text-accent-600 hover:underline">
-								{{ playlist.name }}
-							</span>
-							<span class="mt-1 text-xs text-ls-500 dark:text-ds-500"
-								v-text="formatLongDuration(playlist.duration)" />
+			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
+				<div v-if="sorted.length" class="flex flex-col divide-y divide-ls-200 dark:divide-ds-700"
+					:class="{ 'min-w-[36rem]': playlists.canShare }">
+					<div class="pb-2 flex items-center gap-4 text-xs font-semibold text-ls-500 dark:text-ds-400">
+						<div class="w-11 shrink-0" />
+						<div v-for="column of columns" :key="column.key" :class="column.class">
+							<SortButton v-model="sort" :sort-key="column.key" :label="column.label"
+								:align-right="column.alignRight" />
 						</div>
-						<div
-							class="hidden xl:inline-flex basis-1/4 grow shrink-[10] overflow-hidden max-h-14 flex-wrap justify-end gap-2">
+						<div v-if="showGenres" class="basis-0 grow-[2] text-right">Genres</div>
+					</div>
+					<div v-for="playlist in sorted" :key="JSON.stringify([playlist.owner, playlist.name])"
+						data-pw="saved-playlist"
+						class="flex items-center py-4 gap-4 text-xs text-ls-500 dark:text-ds-500">
+						<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" @click="play(playlist)" />
+						<div v-for="column of columns" :key="column.key" :class="column.class">
+							<span v-if="column.key == 'name'" @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
+								v-text="playlist.name" :title="playlist.name" class="cursor-pointer
+								font-semibold text-sm
+								text-ls-700 dark:text-ds-300
+								hover:text-accent-600 hover:underline" />
+							<span v-else-if="column.key == 'songs'" v-text="playlist.num_songs" />
+							<span v-else-if="column.key == 'duration'" v-text="formatLongDuration(playlist.duration)" />
+							<span v-else-if="column.key == 'owner'" v-text="playlist.owner" :title="playlist.owner" />
+							<span v-else-if="column.key == 'created'"
+								v-text="playlist.created_at ? formatDate(playlist.created_at) : 'Unknown'" />
+							<span v-else-if="column.key == 'visibility'"
+								v-text="playlist.is_public ? 'Public' : 'Private'" />
+						</div>
+						<div v-if="showGenres"
+							class="basis-0 grow-[2] overflow-hidden max-h-14 flex flex-wrap justify-end gap-2">
 							<Badge v-for="genre of getMainGenres(playlist)" :label="genre" auto-color
 								@click="onGenreClicked(genre)" />
 						</div>
@@ -44,7 +56,7 @@
 			Something went wrong while listing playlists.
 		</Error>
 
-		<div v-else-if="!playlists.listing.length" class="grow flex mt-40 justify-center text-center">
+		<div v-else-if="!allPlaylists.length" class="grow flex mt-40 justify-center text-center">
 			<BlankStateFiller icon="music_off">
 				No playlists have been saved.
 			</BlankStateFiller>
@@ -54,6 +66,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
+import { useElementSize } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
 import { PlaylistHeader } from "@/api/dto";
@@ -63,18 +76,22 @@ import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Button from "@/components/basic/Button.vue";
 import Error from "@/components/basic/Error.vue";
 import InputText from "@/components/basic/InputText.vue";
+import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
-import { formatLongDuration } from "@/format";
+import { formatDate, formatLongDuration } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
-import { makeGenreURL } from "@/router";
+import { makeGenreURL, makePlaylistURL } from "@/router";
+import { compareValues, SortState, SortValue } from "@/sort";
 import { usePlaybackStore } from "@/stores/playback";
-import { usePlaylistsStore } from "@/stores/playlists";
+import { makePlaybackName, usePlaylistsStore } from "@/stores/playlists";
+import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
 const playback = usePlaybackStore();
 const playlists = usePlaylistsStore();
+const user = useUserStore();
 
 const isLoading = ref(false);
 const error = ref(false);
@@ -98,13 +115,54 @@ const pageActions = computed(() => [
 
 const filter = ref("");
 
-const filtered = computed(() => {
-	if (!playlists.listing) {
-		return undefined;
-	}
-	const query = filter.value.toLowerCase();
-	return playlists.listing.filter(p => p.name.toLowerCase().includes(query));
+type SortKey = "name" | "songs" | "duration" | "owner" | "created" | "visibility";
+
+const columns = computed(() => {
+	const columns: { key: SortKey, label: string, class: string, alignRight?: boolean, needsSharing?: boolean }[] = [
+		{ key: "name", label: "Name", class: "basis-0 grow-[3] min-w-0 truncate" },
+		{ key: "songs", label: "Songs", class: "basis-12 shrink-0 text-right", alignRight: true, needsSharing: true },
+		{ key: "duration", label: "Length", class: "basis-16 shrink-0 text-right", alignRight: true },
+		{ key: "owner", label: "Creator", class: "basis-0 grow min-w-0 truncate", needsSharing: true },
+		{ key: "created", label: "Created", class: "basis-24 shrink-0", needsSharing: true },
+		{ key: "visibility", label: "Visibility", class: "basis-[4.5rem] shrink-0", needsSharing: true },
+	];
+	// Older servers don't provide the rest
+	return columns.filter(c => playlists.canShare || !c.needsSharing);
 });
+
+const { width } = useElementSize(viewport);
+const showGenres = computed(() => width.value >= 960);
+
+const allPlaylists = computed(() => [...playlists.listing, ...playlists.sharedByOthers]);
+
+const sort = ref<SortState<SortKey>>({ key: "name", descending: false });
+const sorted = computed(() => {
+	const query = filter.value.toLowerCase();
+	const { key, descending } = sort.value;
+	return allPlaylists.value
+		.filter(p => p.name.toLowerCase().includes(query) || p.owner?.toLowerCase().includes(query))
+		.sort((a, b) =>
+			compareValues(getSortValue(a, key), getSortValue(b, key), descending)
+			|| compareValues(a.name, b.name)
+			|| compareValues(a.owner, b.owner)
+		);
+});
+
+function getSortValue(playlist: PlaylistHeader, key: SortKey): SortValue {
+	switch (key) {
+		case "name": return playlist.name;
+		case "songs": return playlist.num_songs;
+		case "duration": return playlist.duration;
+		case "owner": return playlist.owner;
+		case "created": return playlist.created_at;
+		case "visibility": return playlist.is_public ? "Public" : "Private";
+	}
+}
+
+// Undefined for playlists from the current user
+function getOtherOwner(playlist: PlaylistHeader) {
+	return playlist.owner == user.name ? undefined : playlist.owner;
+}
 
 function getMainGenres(playlist: PlaylistHeader) {
 	let genres = Object.entries(playlist.num_songs_by_genre).map(([genre, count]) => ({ genre, count }));
@@ -120,15 +178,11 @@ function getMainGenres(playlist: PlaylistHeader) {
 }
 
 async function play(playlist: PlaylistHeader) {
-	const songs = (await getPlaylist(playlist.name)).songs.paths;
+	const songs = (await getPlaylist(playlist.name, getOtherOwner(playlist))).songs.paths;
 	playback.clear();
 	playback.stop();
 	playback.queueTracks(songs);
-	playback.setName(playlist.name);
-}
-
-function onPlaylistClicked(playlist: PlaylistHeader) {
-	router.push("/playlists/" + encodeURIComponent(playlist.name)).catch(err => { });
+	playback.setName(makePlaybackName(playlist.name, getOtherOwner(playlist)));
 }
 
 function onGenreClicked(name: string) {
@@ -178,5 +232,5 @@ function importPlaylists() {
 	input.click();
 }
 
-useHistory("playlists", [filter, saveScrollState(viewport)]);
+useHistory("playlists", [filter, sort, saveScrollState(viewport)]);
 </script>

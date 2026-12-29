@@ -48,3 +48,17 @@ test("can drag and drop multiple directories to playlist at once", async ({ page
     await expect(page.getByTestId('playlist-song')).toHaveCount(13);
 });
 
+
+test("can see file properties", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId('node').filter({ hasText: 'Khemmis' }).getByTestId('toggle').click();
+    await page.getByTestId('node').filter({ hasText: 'Hunted' }).getByTestId('toggle').click();
+    await page.getByTestId('node').filter({ hasText: 'Three Gates' }).click({ button: 'right' });
+    await page.getByText('File Properties').click();
+    await expect(page.getByTestId('file-name')).toHaveText('03 - Three Gates.mp3');
+    await expect(page.getByTestId('file-properties')).toContainText('MP3');
+    await expect(page.getByTestId('file-tags')).toContainText('Three Gates');
+    await page.getByPlaceholder('Filter').fill('file type');
+    await expect(page.getByTestId('file-properties')).toContainText('MP3');
+    await expect(page.getByTestId('file-tags')).not.toBeVisible();
+});

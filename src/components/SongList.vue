@@ -3,11 +3,14 @@
         <div v-bind="wrapperProps">
             <Draggable v-for="item in virtualItems" :key="item.index" :allow-pointer-events-inside="true"
                 @draggable-start="onDragStart($event, item.data.key)"
-                :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${itemHeight}px`">
-                <SongListRow :path="item.data.key" :index="item.index + +!!invertStripes" :compact="compact"
-                    :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key"
-                    @click="(e: MouseEvent) => clickItem(e, item.data)" @dblclick="onSongDoubleClicked(item.data.key)"
-                    @contextmenu="(e: MouseEvent) => onSongRightClicked(e, item.data.key)" />
+                :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${itemHeight}px`"
+                @click="(e: MouseEvent) => clickItem(e, item.data)" @dblclick="onSongDoubleClicked(item.data.key)"
+                @contextmenu="(e: MouseEvent) => onSongRightClicked(e, item.data.key)">
+                <slot :path="item.data.key" :index="item.index + +!!invertStripes"
+                    :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key">
+                    <SongListRow :path="item.data.key" :index="item.index + +!!invertStripes" :compact="compact"
+                        :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key" />
+                </slot>
                 <template #drag-preview="{ payload }">
                     <div class="flex items-center gap-2">
                         <span v-text="'audiotrack'" class="material-icons-round" />

@@ -7,8 +7,11 @@
         <div v-else class="flex flex-col min-h-0">
             <PageHeader :title="title" class="hidden xl:inline-flex" />
 
+            <InputText class="mt-11 xl:mt-0 mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt"
+                autofocus clearable />
+
             <div class="-mx-8 px-8 -mt-3 pt-3 min-h-0 overflow-y-auto">
-                <div class="flex items-center gap-6 mt-11 xl:mt-0 mb-8">
+                <div class="flex items-center gap-6 mb-8">
                     <div @click="onAlbumClicked" class="shrink-0 basis-24 rounded-lg shadow-md" :class="[
                         albumURL ? 'cursor-pointer origin-center transition-all ease-out duration-100 hover:opacity-90 hover:scale-125' : '',
                     ]
@@ -26,42 +29,41 @@
                             </template>
                         </Draggable>
                     </div>
-                    <div class="flex flex-col gap-2">
+                    <div class="min-w-0 flex flex-col gap-2">
                         <div v-text="title"
-                            class="font-semibold line-clamp-2 overflow-hidden text-ls-900 dark:text-ds-0" />
-                        <div v-text="song.path"
-                            class="text-sm line-clamp-2 overflow-hidden text-ls-500 dark:text-ds-400" />
+                            class="font-semibold [overflow-wrap:anywhere] text-ls-900 dark:text-ds-0" />
+                        <div v-text="fileName" data-pw="file-name"
+                            class="text-sm [overflow-wrap:anywhere] text-ls-500 dark:text-ds-400" />
                     </div>
                 </div>
-                <div class="divide-y
-                    divide-ls-100 dark:divide-ds-700
-                    even:*:bg-ls-0 odd:*:bg-ls-50
-                    dark:even:*:bg-ds-700/30 dark:odd:*:bg-ds-800/30
-                    ">
-                    <SongField v-if="song.artists?.length" label="Artists"
-                        :values="song.artists.map(v => ({ text: v, link: tryMakeArtistURL(v) }))" />
-                    <SongField v-if="song.title" label="Title" :values="[{ text: song.title }]" />
-                    <SongField v-if="song.album" label="Album"
-                        :values="[{ text: song.album, link: makeAlbumURLFromSong(song) }]" />
-                    <SongField v-if="song.year" label="Year" :values="[{ text: song.year.toString() }]" />
-                    <SongField v-if="song.genres?.length" label="Genres" :values="song.genres.map(v => ({ text: v }))">
-                        <template #default="{ values }">
-                            <div class="flex flex-wrap gap-2">
-                                <Badge v-for="value in values" :label="value.text" auto-color
-                                    @click="onGenreClicked(value.text)" />
-                            </div>
-                        </template>
-                    </SongField>
-                    <SongField v-if="song.composers?.length" label="Composers"
-                        :values="song.composers.map(v => ({ text: v, link: tryMakeArtistURL(v) }))" />
-                    <SongField v-if="song.album_artists?.length" label="Album artists"
-                        :values="song.album_artists.map(v => ({ text: v, link: tryMakeArtistURL(v) }))" />
-                    <SongField v-if="song.track_number" label="Track number"
-                        :values="[{ text: song.track_number.toString() }]" />
-                    <SongField v-if="song.disc_number" label="Disc number"
-                        :values="[{ text: song.disc_number.toString() }]" />
-                    <SongField v-if="song.duration" label="Duration"
-                        :values="[{ text: formatLongDuration(song.duration) }]" />
+
+                <div v-for="section of filteredSections" :key="section.id" class="mb-12">
+                    <SectionTitle v-if="section.title" :label="section.title" :icon="section.icon" />
+                    <div :class="fieldListClass" :data-pw="section.id">
+                        <SongField v-for="(field, index) of section.fields" :key="`${index}-${field.label}`"
+                            :label="field.label" :values="field.values">
+                            <template v-if="field.isGenres" #default="{ values }">
+                                <div class="flex flex-wrap gap-2">
+                                    <Badge v-for="value in values" :label="value.text" auto-color
+                                        @click="onGenreClicked(value.text)" />
+                                </div>
+                            </template>
+                        </SongField>
+                    </div>
+                </div>
+
+                <div v-if="isReadingFile" class="flex mb-12 justify-center">
+                    <Spinner />
+                </div>
+
+                <Error v-else-if="!metadata" class="mb-12">
+                    Something went wrong while reading additional metadata from this file.
+                </Error>
+
+                <div v-else-if="!filteredSections.length" class="flex my-20 justify-center text-center">
+                    <BlankStateFiller icon="filter_alt_off">
+                        No properties match this filter.
+                    </BlankStateFiller>
                 </div>
             </div>
         </div>
@@ -69,19 +71,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onUnmounted, shallowRef, ref } from 'vue';
 import { watchImmediate } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 
 import { makeThumbnailURL } from '@/api/endpoints';
 import AlbumArt from '@/components/AlbumArt.vue';
 import Badge from '@/components/basic/Badge.vue';
+import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
+import Error from '@/components/basic/Error.vue';
+import InputText from '@/components/basic/InputText.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
+import SectionTitle from '@/components/basic/SectionTitle.vue';
 import Spinner from '@/components/basic/Spinner.vue';
-import SongField from '@/components/library/SongField.vue';
+import SongField, { FieldValue } from '@/components/library/SongField.vue';
 import { DndPayloadAlbumKey } from '@/dnd';
-import { formatLongDuration, isFakeArtist } from '@/format';
+import { FileMetadata, MetadataField, readFileMetadata } from '@/file-metadata';
+import { formatLongDuration, getFileExtension, getPathTail, isFakeArtist } from '@/format';
 import { useSongsStore } from '@/stores/songs';
 import { makeAlbumURLFromSong, makeArtistURL, makeGenreURL } from '@/router';
 
@@ -97,6 +104,116 @@ const song = computed(() => songs.cache.get(props.path));
 watchImmediate(() => props.path, () => {
     songs.request([props.path]);
 });
+
+const metadata = shallowRef<FileMetadata>();
+const isReadingFile = ref(false);
+let abortController: AbortController | undefined;
+
+watchImmediate(() => props.path, async path => {
+    abortController?.abort();
+    const controller = new AbortController();
+    abortController = controller;
+    metadata.value = undefined;
+    isReadingFile.value = true;
+    try {
+        const result = await readFileMetadata(path, controller.signal);
+        if (!controller.signal.aborted) {
+            metadata.value = result;
+        }
+    } catch (e) {
+        if (!controller.signal.aborted) {
+            console.log(`Could not read metadata from '${path}'`, e);
+        }
+    }
+    if (!controller.signal.aborted) {
+        isReadingFile.value = false;
+    }
+});
+
+onUnmounted(() => abortController?.abort());
+
+const fieldListClass = `
+    divide-y divide-ls-100 dark:divide-ds-700
+    even:*:bg-ls-0 odd:*:bg-ls-50
+    dark:even:*:bg-ds-700/30 dark:odd:*:bg-ds-800/30`;
+
+const fileName = computed(() => getPathTail(props.path));
+
+interface Field {
+    label: string,
+    values: FieldValue[],
+    isGenres?: boolean,
+}
+
+interface Section {
+    id: string,
+    title?: string,
+    icon?: string,
+    fields: Field[],
+}
+
+const sections = computed((): Section[] => {
+    if (!song.value) {
+        return [];
+    }
+
+    const { artists, title, album, year, genres, composers, album_artists, track_number, disc_number, duration, lyricists, labels } = song.value;
+    const toArtists = (names?: string[]) => (names || []).map(text => ({ text, link: tryMakeArtistURL(text) }));
+    const toText = (value?: string | number) => value ? [{ text: value.toString() }] : [];
+
+    const indexed: Field[] = [
+        { label: "Artists", values: toArtists(artists) },
+        { label: "Title", values: toText(title) },
+        { label: "Album", values: album ? [{ text: album, link: albumURL.value }] : [] },
+        { label: "Year", values: toText(year) },
+        { label: "Genres", values: (genres || []).map(text => ({ text })), isGenres: true },
+        { label: "Composers", values: toArtists(composers) },
+        { label: "Album artists", values: toArtists(album_artists) },
+        { label: "Track number", values: toText(track_number) },
+        { label: "Disc number", values: toText(disc_number) },
+        { label: "Duration", values: toText(duration && formatLongDuration(duration)) },
+        { label: "Lyricists", values: toArtists(lyricists) },
+        { label: "Labels", values: (labels || []).map(text => ({ text })) },
+    ];
+
+    const file: Field[] = [
+        { label: "File name", values: toText(fileName.value) },
+        { label: "Location", values: toText(props.path) },
+    ];
+    if (metadata.value) {
+        file.push(...metadata.value.file.map(makeField));
+    } else {
+        file.push({ label: "File type", values: toText(getFileExtension(props.path).toUpperCase()) });
+    }
+
+    return [
+        {
+            id: "song-properties",
+            fields: [...indexed.filter(f => f.values.length), ...(metadata.value?.details || []).map(makeField)],
+        },
+        { id: "file-properties", title: "File", icon: "audio_file", fields: file },
+        { id: "file-tags", title: "All Tags", icon: "sell", fields: (metadata.value?.tags || []).map(makeField) },
+    ];
+});
+
+const filter = ref("");
+const filteredSections = computed(() => {
+    const query = filter.value.trim().toLowerCase();
+    return sections.value.map(section => ({
+        ...section,
+        fields: section.fields.filter(({ label, values }) =>
+            [label, ...values.map(v => v.text)].some(text => text.toLowerCase().includes(query))
+        ),
+    })).filter(section => section.fields.length);
+});
+
+function makeField({ label, values }: MetadataField): Field {
+    // Lay out long-form text (eg. comments, lyrics) as paragraphs
+    if (values.some(v => v.includes("\n"))) {
+        return { label, values: [{ text: values.join("\n\n") }] };
+    }
+    return { label, values: values.map(text => ({ text })) };
+}
 
 const title = computed(() => song.value?.title || "Unknown Song");
 const album = computed(() => song.value?.album || "Unknown Album");
