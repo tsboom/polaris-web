@@ -3,7 +3,7 @@
         <ul class="flex flex-col overflow-x-hidden
                 divide-y divide-ls-200 dark:divide-ds-700" v-bind="wrapperProps">
             <!-- TODO context menus? -->
-            <li v-for="item of virtualArtists" :key="item.data.name" class="flex items-center first:pt-1 py-4 gap-4"
+            <li v-for="item of virtualArtists" :key="item.data.name" @click="isTouch && router.push(makeArtistURL(item.data.name))" class="flex items-center first:pt-1 py-4 gap-4"
                 :style="`height: ${itemHeight}px`">
                 <span class="material-icons-round rounded-full p-2
                             flex items-center justify-center
@@ -12,7 +12,7 @@
                     person
                 </span>
                 <div class="basis-fit shrink min-w-0 pr-8 flex flex-col">
-                    <span @click="router.push(makeArtistURL(item.data.name))" :title="item.data.name" class="cursor-pointer font-semibold
+                    <span @click.stop="router.push(makeArtistURL(item.data.name))" :title="item.data.name" class="cursor-pointer font-semibold
                                 line-clamp-2 whitespace-normal leading-none [overflow-wrap:anywhere]
                                 text-ls-700 dark:text-ds-300
                                 hover:text-accent-600 hover:underline" :class="listMode == 'fixed' ? 'text-sm' : ''"
@@ -26,7 +26,7 @@
                 <div :title="getMainGenres(item.data).join(', ')"
                     class="hidden xl:inline-flex basis-1/4 grow shrink-[10] overflow-hidden max-h-14 flex-wrap justify-end gap-2">
                     <Badge v-for="genre of getMainGenres(item.data)" :label="genre" auto-color
-                        @click="onGenreClicked(genre)" />
+                        @click.stop="onGenreClicked(genre)" />
                 </div>
             </li>
         </ul>
@@ -42,8 +42,10 @@ import { ArtistHeader } from '@/api/dto';
 import Badge from "@/components/basic/Badge.vue";
 import { pluralize } from '@/format';
 import { makeArtistURL, makeGenreURL } from "@/router";
+import { useTouch } from '@/layout';
 import { ArtistListMode, usePreferencesStore } from '@/stores/preferences';
 
+const isTouch = useTouch();
 const router = useRouter();
 const preferences = usePreferencesStore();
 

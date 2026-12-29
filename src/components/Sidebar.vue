@@ -7,7 +7,7 @@
 
 			<ul class="space-y-1">
 				<li v-for="item in navigation" :key="item.label">
-					<SidebarItem :action="item.action" :label="item.label" :icon="item.icon" :current="isCurrent(item)"
+					<SidebarItem :action="item.action" :label="item.label" :icon="item.icon" :current="item.current"
 						:data-pw="item.testID" />
 				</li>
 			</ul>
@@ -26,38 +26,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, Ref, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
-
 import SidebarItem from "@/components/SidebarItem.vue";
+import { useNavigation } from "@/navigation";
 import { useUserStore } from "@/stores/user";
 
-const route = useRoute();
-const router = useRouter();
 const user = useUserStore();
-
-const currentURL = computed(() => route.path);
-
-const navigateTo = (url: string) => { return () => router.push(url).catch(err => { }); };
-
-interface Item {
-	label: string,
-	icon: string,
-	pattern?: RegExp,
-	testID?: string,
-	action: () => void,
-}
-
-function isCurrent(item: Item) {
-	return !!item.pattern?.test(currentURL.value);
-}
-
-const navigation: Ref<Item[]> = ref([
-	{ label: "Search", icon: "search", pattern: new RegExp("^/search"), testID: "search", action: navigateTo("/search") },
-	{ label: "Files", icon: "folder", pattern: new RegExp("^/files"), testID: "files", action: navigateTo("/files") },
-	{ label: "Artists", icon: "person", pattern: new RegExp("^/artists"), testID: "artists", action: navigateTo("/artists") },
-	{ label: "Albums", icon: "library_music", pattern: new RegExp("^/albums"), testID: "albums", action: navigateTo("/albums") },
-	{ label: "Playlists", icon: "playlist_play", pattern: new RegExp("^/playlist"), testID: "playlists", action: navigateTo("/playlists") },
-	{ label: "Settings", icon: "settings", pattern: new RegExp("^/settings"), testID: "settings", action: navigateTo("/settings/preferences") },
-]);
+const navigation = useNavigation();
 </script>

@@ -2,7 +2,7 @@
 	<div class="flex flex-col">
 		<PageHeader :title="header" back-to="/albums" :actions="pageActions">
 			<template #jumbo v-if="album && isTinyScreen">
-				<div class="mb-4 flex gap-4 items-start shrink-0">
+				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
 					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
 						<Draggable :make-payload="() => new DndPayloadAlbum(album as AlbumDTO)" class="cursor-grab">
 							<AlbumArt :url="artworkURL" />
@@ -36,7 +36,7 @@
 			</template>
 		</PageHeader>
 
-		<div v-if="album" class="grow min-h-0 flex flex-col gap-8 xl:gap-0">
+		<div v-if="album" class="grow min-h-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
 
 			<div class="basis-10 shrink-0 flex gap-8 items-center mb-8 hidden xl:inline-flex">
 				<div class="shrink-[1] text-xs xl:text-sm uppercase font-medium text-ls-500 dark:text-ds-400">
@@ -76,8 +76,9 @@
 							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
 								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
 								:is-last="index == songs.length - 1"
-								@click="clickItem($event, { key: song.path, ...song })"
-								@dblclick="onSongDoubleClicked(song)"
+								@click="onSongClicked($event, song)"
+								@dblclick="!isTouch && playSong(song)"
+								@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
 								@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
 							<template #drag-preview="{ payload }">
 								<div class="flex items-center gap-2">
@@ -92,7 +93,7 @@
 			<ContextMenu ref="contextMenu" :items="contextMenuItems" />
 		</div>
 
-		<div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+		<div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
 
@@ -123,6 +124,7 @@ import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
 import { isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import { getLabels, useLabelRequests } from "@/labels";
+import { useTouch } from "@/layout";
 import { makeArtistURL, makeGenreURL, makeSongURL } from "@/router";
 import { usePlaybackStore } from "@/stores/playback";
 import { useSongsStore } from "@/stores/songs";
@@ -138,6 +140,7 @@ const viewport = useTemplateRef("viewport");
 const albumSongs = useTemplateRef("albumSongs");
 const contextMenu = useTemplateRef("contextMenu");
 
+const isTouch = useTouch();
 const isTinyScreen = useMediaQuery("(width < 80rem)");
 
 const { state: album, isLoading, error, execute: fetchAlbum } = useAsyncState(
@@ -251,7 +254,14 @@ function onGenreClicked(name: string) {
 	router.push(makeGenreURL(name));
 }
 
-function onSongDoubleClicked(song: Song) {
+function onSongClicked(event: MouseEvent, song: Song) {
+	clickItem(event, { key: song.path, ...song });
+	if (isTouch.value) {
+		playSong(song);
+	}
+}
+
+function playSong(song: Song) {
 	playback.clear();
 	playback.stop();
 	playback.queueTracks([song.path]);

@@ -5,7 +5,12 @@
             <AlbumArt :url="artworkURL" />
         </div>
         <div v-if="isTinyScreen" class="grow basis-0 min-w-0">
-            <div v-if="song" :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
+            <div v-if="song && isMobile" class="text-sm leading-tight">
+                <div v-text="formatTitle(song)" class="truncate" />
+                <div v-text="formatArtists(song.artists || song.album_artists || ['Unknown Artist'])" class="truncate text-xs"
+                    :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" />
+            </div>
+            <div v-else-if="song" :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
                 {{ formatTrackShort(song) }}
                 <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
                     :class="selected ? '' : 'text-ls-400 dark:text-ds-600'" />
@@ -33,7 +38,7 @@
             <div v-if="labels" v-text="labels" :title="labels" data-pw="song-label"
                 :class="[wrapClass, selected ? '' : 'text-ls-500 dark:text-ds-500']" />
         </div>
-        <div class="basis-16 shrink-0 text-right">
+        <div class="basis-12 lg:basis-16 shrink-0 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
@@ -50,6 +55,7 @@ import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from '@/components/AlbumArt.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@/format';
 import { getLabel, useLabelRequests } from '@/labels';
+import { useMobileLayout } from '@/layout';
 import { useSongsStore } from '@/stores/songs';
 
 const songs = useSongsStore();
@@ -63,6 +69,7 @@ const props = defineProps<{
     isCurrent?: boolean,
 }>();
 
+const isMobile = useMobileLayout();
 const isTinyScreen = useMediaQuery("(width < 80rem)");
 
 const song = computed(() => songs.cache.get(props.path));

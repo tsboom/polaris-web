@@ -45,7 +45,7 @@
             </div>
         </div>
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 

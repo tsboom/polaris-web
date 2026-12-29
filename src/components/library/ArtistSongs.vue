@@ -1,19 +1,21 @@
 <template>
     <div class="flex flex-col">
-        <SectionTitle label="All Songs" class="h-10">
+        <SectionTitle label="All Songs" class="h-10 shrink-0">
             <ButtonGroup>
                 <Button icon="play_arrow" severity="secondary" size="sm" :disabled="!paths.length" @click="play" />
                 <Button icon="playlist_add" severity="secondary" size="sm" :disabled="!paths.length" @click="queue" />
             </ButtonGroup>
         </SectionTitle>
 
-        <div v-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 
         <Error v-else-if="error">
             Something went wrong while listing songs.
         </Error>
+
+        <SongList v-else-if="paths.length && (isMobile || isTouch)" v-model="paths" :compact="false" class="grow min-h-0" />
 
         <!-- Scrolls sideways when there isn't enough room for every column -->
         <div v-else-if="paths.length" class="grow min-h-0 -mx-4 px-4 overflow-x-auto overflow-y-hidden">
@@ -40,7 +42,7 @@
             </div>
         </div>
 
-        <div v-else class="grow flex mt-40 items-start justify-center text-center">
+        <div v-else class="grow flex mt-40 short:mt-4 items-start justify-center text-center">
             <BlankStateFiller icon="music_off">
                 No songs found.
             </BlankStateFiller>
@@ -67,9 +69,12 @@ import SongList from '@/components/SongList.vue';
 import { formatTitle, getFileExtension } from '@/format';
 import { useHistory } from '@/history';
 import { getLabel, useLabelRequests } from '@/labels';
+import { useMobileLayout, useTouch } from '@/layout';
 import { compareValues, SortState, SortValue } from '@/sort';
 import { usePlaybackStore } from '@/stores/playback';
 
+const isMobile = useMobileLayout();
+const isTouch = useTouch();
 const playback = usePlaybackStore();
 
 const props = defineProps<{

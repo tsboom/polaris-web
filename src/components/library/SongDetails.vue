@@ -7,14 +7,14 @@
         <div v-else class="flex flex-col min-h-0">
             <PageHeader :title="title" back-to="/files" class="hidden xl:inline-flex" />
 
-            <div class="relative mt-11 xl:mt-0 mb-8">
+            <div class="relative mt-10 lg:mt-11 xl:mt-0 mb-4 lg:mb-8">
                 <!-- Narrow screens have no page header -->
                 <BackButton fallback="/files" class="xl:hidden" />
                 <InputText v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                     clearable />
             </div>
 
-            <div class="-mx-8 px-8 -mt-3 pt-3 min-h-0 overflow-y-auto">
+            <div class="-mx-4 px-4 lg:-mx-8 lg:px-8 -mt-3 pt-3 min-h-0 overflow-y-auto">
                 <div class="flex items-center gap-6 mb-8">
                     <div @click="onAlbumClicked" class="shrink-0 basis-24 rounded-lg shadow-md" :class="[
                         albumURL ? 'cursor-pointer origin-center transition-all ease-out duration-100 hover:opacity-90 hover:scale-125' : '',

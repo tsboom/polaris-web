@@ -32,7 +32,7 @@
                 <div class="mt-1 line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[0.875rem]" :title="labels" v-text="labels" data-pw="album-label" />
             </div>
 
-            <div class="shrink-0 min-w-28 flex flex-col text-right text-xs text-ls-500 dark:text-ds-500">
+            <div class="shrink-0 min-w-28 hidden sm:flex flex-col text-right text-xs text-ls-500 dark:text-ds-500">
                 <div class="text-sm text-ls-700 dark:text-ds-300" v-text="album.year || '????'" />
                 <div class="mt-1 h-4" v-text="summary" />
             </div>

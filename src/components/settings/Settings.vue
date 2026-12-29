@@ -1,6 +1,12 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Settings" caption="Adjust color schemes and Polaris behavior." />
+		<PageHeader title="Settings" caption="Adjust color schemes and Polaris behavior.">
+			<template #post-title>
+				<!-- Larger screens have this in the sidebar -->
+				<Button v-if="isMobile" label="Sign Out" icon="logout" severity="tertiary" size="sm" class="ml-auto"
+					data-pw="logout" @click="user.logout" />
+			</template>
+		</PageHeader>
 		<Tabs v-model="category" :tabs="tabs" />
 		<div class="grow min-h-0 flex flex-col">
 			<router-view />
@@ -13,11 +19,14 @@ import { computed, ComputedRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import PageHeader from '@/components/basic/PageHeader.vue';
+import Button from '@/components/basic/Button.vue';
 import Tabs, { TabItem } from '@/components/basic/Tabs.vue';
 import { useUserStore } from '@/stores/user';
+import { useMobileLayout } from '@/layout';
 
 type Category = "preferences" | "collection" | "users" | "ddns";
 
+const isMobile = useMobileLayout();
 const router = useRouter();
 const user = useUserStore();
 

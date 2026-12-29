@@ -1,6 +1,6 @@
 <template>
     <div class="w-full h-full">
-        <div class="w-full h-full" :draggable="!disabled" @dragstart="onDragStart" @drag="updateDrag"
+        <div class="w-full h-full" :draggable="!disabled && !isTouch" @dragstart="onDragStart" @drag="updateDrag"
             @dragend="endDrag">
             <div class="w-full h-full" :class="{ 'pointer-events-none': !allowPointerEventsInside }">
                 <slot />
@@ -16,6 +16,7 @@
 import { Ref, ref } from 'vue';
 
 import { DnDPayload, useDragAndDrop } from '@/dnd';
+import { useTouch } from '@/layout';
 
 const { allowPointerEventsInside = false, disabled = false, ...props } = defineProps<{
     makePayload: () => T;
@@ -27,6 +28,9 @@ const { allowPointerEventsInside = false, disabled = false, ...props } = defineP
 const emits = defineEmits<{
     (event: "draggableStart", mouseEvent: DragEvent): void
 }>();
+
+// Scrolling starts by touching an item, and so would dragging
+const isTouch = useTouch();
 
 const { activeDnD, startDrag, updateDrag, endDrag, dragPreview } = useDragAndDrop();
 

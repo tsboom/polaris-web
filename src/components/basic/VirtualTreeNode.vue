@@ -1,6 +1,6 @@
 <template>
     <div data-pw="node" tabindex="0"
-        class="group flex items-center px-2 py-1 min-w-fit rounded-sm cursor-pointer hover:bg-ls-100 dark:hover:bg-ds-800"
+        class="group flex items-center px-2 py-1 min-w-fit touch:min-w-0 touch:pr-0 rounded-sm cursor-pointer hover:bg-ls-100 dark:hover:bg-ds-800"
         :class="rootClass" :style="rootStyle">
         <button type="button" @mousedown.prevent @click.stop="toggle" data-pw="toggle" class="size-7 pt-1 shrink-0 "
             :class="{ invisible: node.leaf }" tabindex="-1">
@@ -10,7 +10,8 @@
             </span>
         </button>
         <span v-text="node.icon" :class="iconClass" class="material-icons-round mr-2" />
-        <span v-text="props.node.label" :title="props.node.label" class="text-nowrap" />
+        <span v-text="props.node.label" :title="props.node.label" class="text-nowrap touch:grow touch:min-w-0 touch:whitespace-normal touch:line-clamp-2 touch:text-sm touch:leading-4 touch:[overflow-wrap:anywhere]" />
+        <MenuButton v-if="isTouch" class="touch:h-10" @click.stop="emit('node-menu', $event)" />
     </div>
 </template>
 
@@ -18,6 +19,8 @@
 import { computed, StyleValue } from 'vue';
 
 import Spinner from '@/components/basic/Spinner.vue';
+import MenuButton from '@/components/basic/MenuButton.vue';
+import { useTouch } from '@/layout';
 import { Node } from "@/components/basic/VirtualTree.vue";
 
 const props = defineProps<{
@@ -29,7 +32,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     'node-toggle': [node: T],
+    'node-menu': [event: MouseEvent],
 }>();
+
+const isTouch = useTouch();
 
 function toggle() {
     emit('node-toggle', props.node);

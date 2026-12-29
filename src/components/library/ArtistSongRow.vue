@@ -21,7 +21,7 @@
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />
             <div :class="[artistSongColumns.album, wrapClass]" :title="song.album">
                 <span v-if="song.album" v-text="song.album" @click="onAlbumClicked"
-                    :class="{ 'cursor-pointer hover:underline': albumURL }" />
+                    :class="{ 'cursor-pointer hover:underline touch:pointer-events-none': albumURL }" />
             </div>
             <div :class="artistSongColumns.year" v-text="song.year" />
             <div :class="[artistSongColumns.label, wrapClass]" :title="labels" v-text="labels" />

@@ -1,6 +1,6 @@
 <template>
     <div class="leading-7 flex gap-x-8 text-sm font-semibold">
-        <div v-for="item of items" @click="onItemClicked(item)" class="cursor-pointer">
+        <div v-for="item of items" @click="onItemClicked(item)" class="cursor-pointer touch:py-2">
             <span v-text="item.label" :class="itemClass(item)" />
         </div>
     </div>

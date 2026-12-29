@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col lg:flex-row lg:items-center" :class="{ 'pointer-events-none': miniPlayer }">
+    <div class="flex flex-col lg:flex-row lg:items-center">
         <!-- TODO tooltips -->
         <div @click="onAlbumClicked" :class="albumURL ? 'cursor-pointer' : ''"
             class="min-h-0 lg:shrink-0 lg:w-24 lg:h-24">

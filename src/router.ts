@@ -18,6 +18,8 @@ import Playlist from "@/components/library/Playlist.vue";
 import Playlists from "@/components/library/Playlists.vue";
 import Search from "@/components/library/Search.vue";
 import SongDetails from "@/components/library/SongDetails.vue";
+import NowPlaying from "@/components/playback/NowPlaying.vue";
+import Queue from "@/components/playback/Playlist.vue";
 import InitialSetup from "@/components/initial-setup/InitialSetup.vue";
 import Settings from "@/components/settings/Settings.vue";
 import SettingsCollection from "@/components/settings/Collection.vue";
@@ -88,6 +90,9 @@ const routes = [
 			{ path: "/playlists/:name", component: Playlist, props: true },
 			{ path: "/playlists/by/:owner/:name", component: Playlist, props: true },
 			{ path: "/search", component: Search },
+			// Only used on small screens, see App.vue
+			{ path: "/now-playing", component: NowPlaying, meta: { mobileOnly: true } },
+			{ path: "/queue", component: Queue, meta: { mobileOnly: true } },
 			{
 				path: "/settings",
 				component: Settings,

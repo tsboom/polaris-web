@@ -3,7 +3,7 @@
         <PageHeader title="Artists" :view-modes="roles" v-model:view-mode="roleFilter" />
 
         <div v-if="artists.length" class="grow min-h-0 flex flex-col">
-            <div class="mb-8 flex items-center justify-between">
+            <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
                 <!-- TODO tooltips -->
                 <InputText class="w-64 xl:w-80" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt"
                     autofocus clearable />
@@ -16,7 +16,7 @@
                 class="grow min-h-0 -m-4 p-4 mb-0 pb-0" :artists="filtered" />
             <ArtistList v-else-if="filtered.length && preferences.artistListMode != 'grid'" ref="list"
                 class="grow min-h-0 -mr-4 pr-4" :artists="filtered" :list-mode="preferences.artistListMode" />
-            <div v-else class="grow flex mt-40 justify-center text-center">
+            <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No artists match this filter.
                 </BlankStateFiller>
@@ -24,7 +24,7 @@
 
         </div>
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 
@@ -32,7 +32,7 @@
             Something went wrong while listing artists.
         </Error>
 
-        <div v-else-if="isReady && !artists.length" class="grow flex mt-40 justify-center text-center">
+        <div v-else-if="isReady && !artists.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
             <BlankStateFiller icon="person_off" suggestion="collectionSettings">
                 No artists found.
             </BlankStateFiller>

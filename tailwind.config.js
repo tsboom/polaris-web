@@ -3,6 +3,10 @@
 const defaultTheme = require('tailwindcss/defaultTheme')
 
 module.exports = {
+  future: {
+    // Touch screens would otherwise get stuck in the hover state of whatever was last tapped
+    hoverOnlyWhenSupported: true,
+  },
   darkMode: ['selector', '[data-polaris-theme-polarity="dark"]'],
   content: [
     "./index.html",
@@ -60,6 +64,9 @@ module.exports = {
       screens: {
         "lg": "60rem",
         "3xl": "120rem",
+        // These match queries in src/layout.ts
+        "touch": { raw: "(pointer: coarse)" },
+        "short": { raw: "(width < 60rem) and (height < 30rem)" },
       },
     },
   },

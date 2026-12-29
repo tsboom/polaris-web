@@ -6,7 +6,7 @@
             <AlbumGrid v-if="filteredAlbums.length" ref="album-grid" class="-m-4 p-4 overflow-y-auto"
                 :albums="filteredAlbums" :show-artists="true">
             </AlbumGrid>
-            <div v-else class="grow flex mt-40 justify-center text-center">
+            <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No albums match this filter.
                 </BlankStateFiller>
@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+    <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
         <Spinner />
     </div>
 
@@ -22,7 +22,7 @@
         Something went wrong while listing albums.
     </Error>
 
-    <div v-else-if="albums" class="grow flex mt-40 justify-center text-center">
+    <div v-else-if="albums" class="grow flex mt-40 short:mt-4 justify-center text-center">
         <BlankStateFiller icon="music_off">
             No albums found with more than 4 songs, or longer than 30 minutes.
         </BlankStateFiller>

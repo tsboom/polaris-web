@@ -2,11 +2,11 @@
 	<div class="flex flex-col">
 		<PageHeader title="Playlists" :actions="pageActions" />
 		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
-			<InputText class="mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
+			<InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />
 			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
 				<div v-if="sorted.length" class="grid gap-x-4 divide-y divide-ls-200 dark:divide-ds-700"
-					:class="{ 'min-w-[36rem]': playlists.canShare }" :style="{ gridTemplateColumns }">
+					:class="{ 'min-w-[36rem]': playlists.canShare && !isPhone }" :style="{ gridTemplateColumns }">
 					<div class="pb-2 grid grid-cols-subgrid col-span-full items-center text-xs font-semibold text-ls-500 dark:text-ds-400">
 						<div />
 						<div v-for="column of columns" :key="column.key" :class="column.class">
@@ -26,6 +26,8 @@
 									font-semibold text-sm
 									text-ls-700 dark:text-ds-300
 									hover:text-accent-600 hover:underline" />
+								<div v-if="isPhone && playlists.canShare" class="mt-1"
+									v-text="`${playlist.owner} · ${playlist.num_songs} ${pluralize('song', playlist.num_songs ?? 0)} · ${playlist.is_public ? 'Public' : 'Private'}`" />
 								<div v-if="playlist.description" v-text="playlist.description" :title="playlist.description"
 									class="mt-1 line-clamp-3" data-pw="playlist-description" />
 							</template>
@@ -45,7 +47,7 @@
 						</div>
 					</div>
 				</div>
-				<div v-else class="grow flex mt-40 justify-center text-center">
+				<div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
 					<BlankStateFiller icon="filter_alt_off">
 						No playlists match this filter.
 					</BlankStateFiller>
@@ -53,7 +55,7 @@
 			</div>
 		</div>
 
-		<div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+		<div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
 
@@ -61,7 +63,7 @@
 			Something went wrong while listing playlists.
 		</Error>
 
-		<div v-else-if="!allPlaylists.length" class="grow flex mt-40 justify-center text-center">
+		<div v-else-if="!allPlaylists.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
 			<BlankStateFiller icon="music_off">
 				No playlists have been saved.
 			</BlankStateFiller>
@@ -71,7 +73,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import { useElementSize, useTimestamp } from "@vueuse/core";
+import { useElementSize, useMediaQuery, useTimestamp } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
 import { PlaylistHeader } from "@/api/dto";
@@ -85,7 +87,7 @@ import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
-import { formatDate, formatLongDuration, formatRecentDate } from "@/format";
+import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
 import { makeGenreURL, makePlaylistURL } from "@/router";
@@ -119,6 +121,8 @@ const pageActions = computed(() => [
 	{ label: "Export", icon: "upload", action: exportPlaylists, disabled: !playlists.listing.length },
 ]);
 
+const isPhone = useMediaQuery("(width < 40rem)");
+
 const now = useTimestamp({ interval: 60 * 1000 });
 
 const filter = ref("");
@@ -138,7 +142,7 @@ const columns = computed(() => {
 		{ key: "created", label: "Created", width: "max-content", needsSharing: true },
 	];
 	// Older servers don't provide the rest
-	return columns.filter(c => playlists.canShare || !c.needsSharing);
+	return columns.filter(c => isPhone.value ? c.key == "name" || c.key == "duration" : playlists.canShare || !c.needsSharing);
 });
 
 const { width } = useElementSize(viewport);

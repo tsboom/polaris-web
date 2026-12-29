@@ -4,7 +4,7 @@
             {{ label }}
         </div>
         <div ref="root" @click="snapToCursor" @keydown="onKeyDown" tabindex="-1"
-            class="cursor-pointer group relative rounded-full bg-ls-300 dark:bg-ds-700" :class="sizes[size]">
+            class="cursor-pointer group relative touch:touch-none touch:before:absolute touch:before:inset-x-0 touch:before:-inset-y-4 rounded-full bg-ls-300 dark:bg-ds-700" :class="sizes[size]">
             <slot name="fill">
                 <div class="absolute h-full rounded-full bg-accent-600 dark:bg-accent-700"
                     :style="`width: ${100 * unscale(model)}%`" />

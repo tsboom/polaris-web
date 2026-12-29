@@ -6,8 +6,8 @@
             </ScreenFade>
             <Transition appear name="slide">
                 <div v-show="open"
-                    class="pointer-events-auto absolute right-0 h-full flex flex-col w-screen max-w-2xl bg-ls-0 dark:bg-ds-900 p-12 shadow-xl">
-                    <div class="absolute right-12 top-11">
+                    class="pointer-events-auto absolute right-0 h-full flex flex-col w-screen max-w-2xl bg-ls-0 dark:bg-ds-900 p-4 lg:p-12 shadow-xl">
+                    <div class="absolute right-3 top-3 lg:right-12 lg:top-11">
                         <Button icon="close" severity="tertiary" @click="close" />
                     </div>
                     <div ref="panelContent" id="side-panel" class="-mr-4 pr-4 overflow-y-auto" />

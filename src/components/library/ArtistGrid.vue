@@ -20,21 +20,21 @@ import { ArtistHeader } from '@/api/dto';
 import { getArtist } from '@/api/endpoints';
 import { getArtistImages } from '@/artist-photos';
 import ArtistGridCell from '@/components/library/ArtistGridCell.vue';
-import { useGridColumns } from '@/grid';
+import { useGridColumns, useGridGap } from '@/grid';
 
 const props = defineProps<{ artists: ArtistHeader[] }>();
 
-const gapSize = 32;
 const captionHeight = 48;
 
+const gapSize = useGridGap();
 const numColumns = useGridColumns();
 const viewport = useTemplateRef("viewport");
 const { width: viewportWidth, height: viewportHeight } = useElementSize(viewport);
 const { y: scrollY } = useScroll(viewport);
 
-const itemWidth = computed(() => Math.max(0, (viewportWidth.value - (numColumns.value - 1) * gapSize) / numColumns.value));
+const itemWidth = computed(() => Math.max(0, (viewportWidth.value - (numColumns.value - 1) * gapSize.value) / numColumns.value));
 const itemHeight = computed(() => itemWidth.value + captionHeight);
-const rowHeight = computed(() => itemHeight.value + gapSize);
+const rowHeight = computed(() => itemHeight.value + gapSize.value);
 const contentHeight = computed(() => Math.ceil(props.artists.length / numColumns.value) * rowHeight.value);
 
 const firstVirtual = computed(() => Math.floor(scrollY.value / rowHeight.value) * numColumns.value);
