@@ -18,7 +18,8 @@ import AlbumListRow from '@/components/library/AlbumListRow.vue';
 
 const props = defineProps<{ albums: AlbumHeader[] }>();
 
-const itemHeight = 73;
+// Fits two lines each for the name and artists
+const itemHeight = 81;
 const allAlbums = computed(() => props.albums);
 const { list: virtualAlbums, containerProps, wrapperProps } = useVirtualList(allAlbums, { itemHeight });
 const { width } = useElementSize(containerProps.ref);

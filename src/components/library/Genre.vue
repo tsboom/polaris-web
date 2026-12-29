@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col">
-        <PageHeader :title="name" :actions="pageActions" />
+        <PageHeader :title="name" back-to="/genres" :actions="pageActions" />
 
         <Tabs v-model="viewMode" :tabs="viewModes" />
 

@@ -11,23 +11,25 @@
             </div>
 
             <div class="basis-0 grow-[3] min-w-0 flex flex-col">
-                <div class="truncate">
-                    <span @click="openAlbum" v-text="album.name" :title="album.name" class="cursor-pointer text-sm font-semibold
+                <div class="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[1.125rem]">
+                    <span @click="openAlbum" v-text="album.name" :title="album.name" class="cursor-pointer text-sm leading-[1.125rem] font-semibold
                         text-ls-700 dark:text-ds-300
                         hover:text-accent-600 hover:underline" />
                 </div>
-                <div class="mt-1 truncate text-xs text-ls-500 dark:text-ds-500">
+                <div :title="album.main_artists.join(', ') + (!wide && labels ? ` · ${labels}` : '')"
+                    class="mt-1 line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-xs leading-[0.875rem] text-ls-500 dark:text-ds-500">
                     <span v-for="(artist, index) of album.main_artists">
                         <span v-text="artist" @click="onArtistClicked(artist)"
                             :class="{ 'cursor-pointer hover:underline hover:text-accent-600': !isFakeArtist(artist) }" />
                         <span v-if="index < album.main_artists.length - 1" v-text="`, `" />
                     </span>
+                    <span v-if="!wide && labels" v-text="` · ${labels}`" data-pw="album-label" />
                 </div>
             </div>
 
             <div v-if="wide" class="basis-0 grow-[2] min-w-0 flex flex-col text-xs text-ls-500 dark:text-ds-500">
-                <div class="truncate" :title="genres" v-text="genres" />
-                <div class="mt-1 truncate" :title="labels" v-text="labels" />
+                <div class="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[0.875rem]" :title="genres" v-text="genres" />
+                <div class="mt-1 line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[0.875rem]" :title="labels" v-text="labels" data-pw="album-label" />
             </div>
 
             <div class="shrink-0 min-w-28 flex flex-col text-right text-xs text-ls-500 dark:text-ds-500">
@@ -58,6 +60,7 @@ import Draggable from '@/components/basic/Draggable.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
 import { DndPayloadAlbumKey } from '@/dnd';
 import { formatLongDuration, isFakeArtist, pluralize } from '@/format';
+import { getLabels, useLabelRequests } from '@/labels';
 import { makeAlbumURL, makeArtistURL } from '@/router';
 import { usePlaybackStore } from '@/stores/playback';
 
@@ -71,7 +74,8 @@ const props = defineProps<{
 }>();
 
 const genres = computed(() => listUnique(s => s.genres));
-const labels = computed(() => listUnique(s => s.labels));
+useLabelRequests(() => props.songs || []);
+const labels = computed(() => getLabels(props.songs || []));
 
 const summary = computed(() => {
     if (!props.songs) {

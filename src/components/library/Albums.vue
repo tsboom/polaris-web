@@ -48,7 +48,7 @@
 
         <div v-else-if="isReady && !albums.length" class="grow flex mt-40 justify-center text-center">
             <BlankStateFiller icon="music_off" suggestion="collectionSettings">
-                No albums found.
+                No albums found with more than 4 songs, or longer than 30 minutes.
             </BlankStateFiller>
         </div>
 
@@ -70,6 +70,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
+import { filterFullAlbums } from "@/full-albums";
 import { saveScrollState, useHistory } from "@/history";
 import { usePreferencesStore } from "@/stores/preferences";
 
@@ -85,19 +86,38 @@ const viewModes: PageViewMode<ViewMode>[] = [
 
 const albums: ShallowRef<AlbumHeader[]> = ref([]);
 const fetchedAll = ref(false);
+// Number of albums received from the server, including those filtered out
+const numListed = ref(0);
+const PAGE_SIZE = 200;
 const seed = ref(generateSeed());
 
 const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } = useAsyncState(async () => {
     const numColumns = grid.value && "numColumns" in grid.value ? grid.value.numColumns : 5;
     const fetchCount = numColumns * 20;
-    switch (viewMode.value) {
-        case "all":
-            return getAlbums();
-        case "recent":
-            return getRecentAlbums(albums.value.length, fetchCount);
-        case "random":
-            return getRandomAlbums(seed.value, albums.value.length, fetchCount);
+    const mode = viewMode.value;
+    if (mode == "all") {
+        return filterFullAlbums(await getAlbums());
     }
+
+    // Many albums may be filtered out, so keep going until there is enough to display
+    const results: AlbumHeader[] = [];
+    let offset = numListed.value;
+    while (results.length < fetchCount) {
+        const page = mode == "recent"
+            ? await getRecentAlbums(offset, PAGE_SIZE)
+            : await getRandomAlbums(seed.value, offset, PAGE_SIZE);
+        results.push(...await filterFullAlbums(page));
+        offset += page.length;
+        if (mode != viewMode.value) {
+            // Superseded by another request
+            return new Promise<AlbumHeader[]>(() => { });
+        }
+        if (page.length < PAGE_SIZE) {
+            break;
+        }
+    }
+    numListed.value = offset;
+    return results;
 }, [], { immediate: false });
 
 const grid = useTemplateRef("grid");
@@ -158,13 +178,14 @@ function generateSeed() {
     return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
 }
 
-if (!useHistory("albums", [albums, filter, viewMode, seed, saveScrollState(viewport)])) {
+if (!useHistory("full-albums", [albums, filter, viewMode, seed, numListed, saveScrollState(viewport)])) {
     fetchAlbums();
 }
 
 watch(viewMode, () => {
     albums.value = [];
     fetchedAll.value = false;
+    numListed.value = 0;
     fetchAlbums();
 });
 </script>

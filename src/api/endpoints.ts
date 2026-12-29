@@ -155,6 +155,10 @@ export async function flatten(path: string): Promise<SongList> {
 	return await songList;
 }
 
+export async function listAllSongs(): Promise<SongList> {
+	return (await request("/flatten")).json();
+}
+
 // Semantic
 
 export async function getGenres(): Promise<GenreHeader[]> {

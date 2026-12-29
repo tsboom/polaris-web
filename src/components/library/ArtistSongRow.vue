@@ -1,5 +1,5 @@
 <template>
-    <div data-pw="artist-song" class="h-full px-3 rounded-sm flex items-center gap-4 whitespace-nowrap text-xs"
+    <div data-pw="artist-song" class="h-full px-3 rounded-sm flex items-center gap-3 whitespace-nowrap text-xs"
         :class="rowClass">
         <template v-if="song">
             <button type="button" :class="artistSongColumns.add" data-pw="queue-song" title="Add to playlist"
@@ -10,7 +10,8 @@
                     v-text="justAdded ? 'check' : 'playlist_add'" />
             </button>
             <div :class="artistSongColumns.track" v-text="formatTrackNumber(song)" />
-            <div :class="artistSongColumns.title" :title="formatTitle(song)">
+            <div :class="[artistSongColumns.title, wrapClass]"
+                :title="formatFullTitle(song, artist)">
                 {{ formatTitle(song) }}
                 <span v-if="otherArtists" :class="selected ? '' : 'text-ls-400 dark:text-ds-600'">
                     ({{ otherArtists }})
@@ -18,12 +19,15 @@
             </div>
             <div :class="artistSongColumns.duration"
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />
-            <div :class="artistSongColumns.album" :title="song.album">
+            <div :class="[artistSongColumns.album, wrapClass]" :title="song.album">
                 <span v-if="song.album" v-text="song.album" @click="onAlbumClicked"
                     :class="{ 'cursor-pointer hover:underline': albumURL }" />
             </div>
             <div :class="artistSongColumns.year" v-text="song.year" />
-            <div :class="artistSongColumns.label" :title="labels" v-text="labels" />
+            <div :class="[artistSongColumns.label, wrapClass]" :title="labels" v-text="labels" />
+            <div :class="artistSongColumns.comment">
+                <CommentNote v-if="comment" :comment="comment" />
+            </div>
             <div :class="artistSongColumns.type" v-text="getFileExtension(song.path).toUpperCase()" />
         </template>
         <div v-else class="grow bg-black/5 dark:bg-white/5 h-3 rounded-full" />
@@ -31,17 +35,31 @@
 </template>
 
 <script lang="ts">
+import { Song } from '@/api/dto';
+
 // Shared between the table header and its rows
 export const artistSongColumns = {
     add: "basis-6 shrink-0",
-    track: "basis-14 shrink-0 text-right",
-    title: "basis-0 grow-[4] min-w-0 truncate",
+    track: "basis-12 shrink-0 text-right",
+    title: "basis-[--column-title] min-w-0",
     duration: "basis-14 shrink-0 text-right",
-    album: "basis-0 grow-[3] min-w-0 truncate",
+    album: "basis-[--column-album] min-w-0",
     year: "basis-12 shrink-0",
-    label: "basis-0 grow-[2] min-w-0 truncate",
-    type: "basis-12 shrink-0",
+    label: "basis-[--column-label] min-w-0",
+    comment: "basis-6 shrink-0",
+    type: "basis-11 shrink-0",
 };
+
+export function formatFullTitle(song: Song, artist: string) {
+    const otherArtists = formatOtherArtists(song, artist);
+    return formatTitle(song) + (otherArtists ? ` (${otherArtists})` : "");
+}
+
+// Only worth showing when the song isn't solely performed by the artist being viewed
+function formatOtherArtists(song: Song, artist: string) {
+    const artists = song.artists || [];
+    return artists.some(a => a != artist) ? formatArtists(artists) : "";
+}
 </script>
 
 <script setup lang="ts">
@@ -49,8 +67,11 @@ import { computed, watch } from 'vue';
 import { refAutoReset } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 
+import CommentNote from '@/components/library/CommentNote.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber, getFileExtension } from '@/format';
+import { getLabel } from '@/labels';
 import { makeAlbumURLFromSong } from '@/router';
+import { useSongComment } from '@/song-comments';
 import { usePlaybackStore } from '@/stores/playback';
 import { useSongsStore } from '@/stores/songs';
 
@@ -68,13 +89,14 @@ const props = defineProps<{
 
 const song = computed(() => songs.cache.get(props.path));
 const albumURL = computed(() => song.value ? makeAlbumURLFromSong(song.value) : undefined);
-const labels = computed(() => song.value?.labels?.join(", "));
+const labels = computed(() => song.value ? getLabel(song.value) : "");
 
-// Only worth showing when the song isn't solely performed by the artist being viewed
-const otherArtists = computed(() => {
-    const artists = song.value?.artists || [];
-    return artists.some(a => a != props.artist) ? formatArtists(artists) : "";
-});
+const comment = useSongComment(() => props.path);
+
+const otherArtists = computed(() => song.value ? formatOtherArtists(song.value, props.artist) : "");
+
+// Rows are tall enough for all lines
+const wrapClass = "max-h-full overflow-hidden whitespace-normal leading-[0.875rem] [overflow-wrap:anywhere]";
 
 const rowClass = computed(() => [
     props.selected

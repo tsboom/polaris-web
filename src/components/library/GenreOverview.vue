@@ -27,7 +27,7 @@
                                 person
                             </span>
                             <div class="flex flex-col gap-1 overflow-hidden">
-                                <span v-text="artist.name"
+                                <span v-text="artist.name" :title="artist.name"
                                     class="font-medium text-sm text-ls-900 dark:text-ds-200 overflow-hidden text-ellipsis" />
                                 <span
                                     class="text-xs text-ls-500 dark:text-ds-500 whitespace-nowrap overflow-hidden text-ellipsis"

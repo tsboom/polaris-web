@@ -1,7 +1,7 @@
 // The Polaris API only exposes the tags it indexes. For everything else (comments, bitrate, custom
 // tags, etc.), read the file itself. This only downloads the portions of the file which contain metadata.
 
-import type { IAudioMetadata } from "music-metadata";
+import type { IAudioMetadata, IOptions } from "music-metadata";
 
 import { makeAudioURL } from "@/api/endpoints";
 import { formatDecimal, formatFileSize, getFileExtension, getPathTail } from "@/format";
@@ -36,6 +36,44 @@ const LABELS: { [key: string]: string } = {
 };
 
 export async function readFileMetadata(path: string, signal: AbortSignal): Promise<FileMetadata> {
+	const { metadata, size } = await parseFile(path, { includeChapters: true }, signal);
+	return {
+		details: listDetails(metadata),
+		file: listFileProperties(metadata, path, size),
+		tags: listTags(metadata),
+	};
+}
+
+export async function readFileComment(path: string): Promise<string> {
+	const { metadata } = await parseFile(path, { skipCovers: true });
+	const comments = (metadata.common.comments || [])
+		// Some software stores its own data in comments with a description (eg. iTunNORM)
+		.filter(c => !c.descriptor)
+		.map(c => c.text?.trim())
+		.filter(text => text);
+	return [...new Set(comments)].join("\n\n");
+}
+
+// In order of preference. Tag names can have a prefix (eg. `TXXX:ORGANIZATION`).
+const LABEL_TAGS = [/(^|:)organi[sz]ation$/i, /(^|:)label$/i, /(^|:)(publisher|TPUB)$/i];
+
+export async function readFileLabel(path: string): Promise<string> {
+	const { metadata } = await parseFile(path, { skipCovers: true });
+	const tags = Object.values(metadata.native).flat();
+	for (const name of LABEL_TAGS) {
+		const labels = tags
+			.filter(({ id }) => name.test(id))
+			.flatMap(({ value }) => value)
+			.map(value => value?.toString().trim())
+			.filter(value => value);
+		if (labels.length) {
+			return [...new Set(labels)].join(", ");
+		}
+	}
+	return metadata.common.labels?.join(", ") || "";
+}
+
+async function parseFile(path: string, options: IOptions, signal?: AbortSignal) {
 	const [{ parseFromTokenizer }, { tokenizer: makeTokenizer, parseContentRange }] = await Promise.all([
 		import("music-metadata"),
 		import("@tokenizer/range"),
@@ -70,12 +108,8 @@ export async function readFileMetadata(path: string, signal: AbortSignal): Promi
 	});
 	try {
 		tokenizer.fileInfo.path = getPathTail(path);
-		const metadata = await parseFromTokenizer(tokenizer, { includeChapters: true });
-		return {
-			details: listDetails(metadata),
-			file: listFileProperties(metadata, path, tokenizer.fileInfo.size),
-			tags: listTags(metadata),
-		};
+		const metadata = await parseFromTokenizer(tokenizer, options);
+		return { metadata, size: tokenizer.fileInfo.size };
 	} finally {
 		await tokenizer.close();
 	}

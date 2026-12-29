@@ -5,19 +5,19 @@
 			<InputText class="mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />
 			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
-				<div v-if="sorted.length" class="flex flex-col divide-y divide-ls-200 dark:divide-ds-700"
-					:class="{ 'min-w-[36rem]': playlists.canShare }">
-					<div class="pb-2 flex items-center gap-4 text-xs font-semibold text-ls-500 dark:text-ds-400">
-						<div class="w-11 shrink-0" />
+				<div v-if="sorted.length" class="grid gap-x-4 divide-y divide-ls-200 dark:divide-ds-700"
+					:class="{ 'min-w-[36rem]': playlists.canShare }" :style="{ gridTemplateColumns }">
+					<div class="pb-2 grid grid-cols-subgrid col-span-full items-center text-xs font-semibold text-ls-500 dark:text-ds-400">
+						<div />
 						<div v-for="column of columns" :key="column.key" :class="column.class">
 							<SortButton v-model="sort" :sort-key="column.key" :label="column.label"
 								:align-right="column.alignRight" />
 						</div>
-						<div v-if="showGenres" class="basis-0 grow-[2] text-right">Genres</div>
+						<div v-if="showGenres" class="text-right">Genres</div>
 					</div>
 					<div v-for="playlist in sorted" :key="JSON.stringify([playlist.owner, playlist.name])"
 						data-pw="saved-playlist"
-						class="flex items-center py-4 gap-4 text-xs text-ls-500 dark:text-ds-500">
+						class="grid grid-cols-subgrid col-span-full items-center py-4 text-xs text-ls-500 dark:text-ds-500">
 						<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" @click="play(playlist)" />
 						<div v-for="column of columns" :key="column.key" :class="column.class">
 							<span v-if="column.key == 'name'" @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
@@ -34,7 +34,7 @@
 								v-text="playlist.is_public ? 'Public' : 'Private'" />
 						</div>
 						<div v-if="showGenres"
-							class="basis-0 grow-[2] overflow-hidden max-h-14 flex flex-wrap justify-end gap-2">
+							class="flex flex-wrap justify-end gap-2">
 							<Badge v-for="genre of getMainGenres(playlist)" :label="genre" auto-color
 								@click="onGenreClicked(genre)" />
 						</div>
@@ -117,14 +117,17 @@ const filter = ref("");
 
 type SortKey = "name" | "songs" | "duration" | "owner" | "created" | "visibility";
 
+const wrapClass = "whitespace-normal [overflow-wrap:anywhere]";
+
+// Columns are sized based on what they contain
 const columns = computed(() => {
-	const columns: { key: SortKey, label: string, class: string, alignRight?: boolean, needsSharing?: boolean }[] = [
-		{ key: "name", label: "Name", class: "basis-0 grow-[3] min-w-0 truncate" },
-		{ key: "songs", label: "Songs", class: "basis-12 shrink-0 text-right", alignRight: true, needsSharing: true },
-		{ key: "duration", label: "Length", class: "basis-16 shrink-0 text-right", alignRight: true },
-		{ key: "owner", label: "Creator", class: "basis-0 grow min-w-0 truncate", needsSharing: true },
-		{ key: "created", label: "Created", class: "basis-24 shrink-0", needsSharing: true },
-		{ key: "visibility", label: "Visibility", class: "basis-[4.5rem] shrink-0", needsSharing: true },
+	const columns: { key: SortKey, label: string, width: string, class?: string, alignRight?: boolean, needsSharing?: boolean }[] = [
+		{ key: "name", label: "Name", width: "minmax(10rem, auto)", class: wrapClass },
+		{ key: "songs", label: "Songs", width: "max-content", class: "text-right", alignRight: true, needsSharing: true },
+		{ key: "duration", label: "Length", width: "max-content", class: "text-right", alignRight: true },
+		{ key: "owner", label: "Creator", width: "minmax(5rem, auto)", class: wrapClass, needsSharing: true },
+		{ key: "created", label: "Created", width: "max-content", needsSharing: true },
+		{ key: "visibility", label: "Visibility", width: "max-content", needsSharing: true },
 	];
 	// Older servers don't provide the rest
 	return columns.filter(c => playlists.canShare || !c.needsSharing);
@@ -132,6 +135,12 @@ const columns = computed(() => {
 
 const { width } = useElementSize(viewport);
 const showGenres = computed(() => width.value >= 960);
+
+const gridTemplateColumns = computed(() => [
+	"2.75rem",
+	...columns.value.map(c => c.width),
+	...(showGenres.value ? ["minmax(10rem, auto)"] : []),
+].join(" "));
 
 const allPlaylists = computed(() => [...playlists.listing, ...playlists.sharedByOthers]);
 

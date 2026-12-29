@@ -4,26 +4,34 @@
         <div v-if="!compact" class="basis-10 h-10 mr-3 shrink-0 flex items-center">
             <AlbumArt :url="artworkURL" />
         </div>
-        <div v-if="isTinyScreen" class="grow basis-0 text-ellipsis" :class="{ 'overflow-hidden': song }">
-            <span v-if="song" v-text="formatTrackShort(song)" />
+        <div v-if="isTinyScreen" class="grow basis-0 min-w-0">
+            <div v-if="song" :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
+                {{ formatTrackShort(song) }}
+                <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
+                    :class="selected ? '' : 'text-ls-400 dark:text-ds-600'" />
+            </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
-        <div v-if="!isTinyScreen" class="grow basis-0 pr-4 text-ellipsis" :class="{ 'overflow-hidden': song }">
-            <span v-if="song" v-text="formatTrackContext(song)" />
+        <div v-if="!isTinyScreen" class="grow basis-0 min-w-0 pr-4">
+            <div v-if="song" v-text="formatTrackContext(song)" :title="formatTrackContext(song)" :class="wrapClass" />
             <div v-else class="-mr-8 bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
         <div v-if="!isTinyScreen" class="basis-8 shrink-0 text-right mr-1">
             <span v-if="song && song.track_number"> {{ formatTrackNumber(song) }}.</span>
         </div>
-        <div v-if="!isTinyScreen" class="grow basis-0 pr-4 overflow-hidden text-ellipsis">
-            <span v-if="song">
+        <div v-if="!isTinyScreen" class="grow basis-0 min-w-0 pr-4">
+            <div v-if="song" :class="wrapClass"
+                :title="formatTitle(song) + (otherArtists ? ` (${otherArtists})` : '')">
                 {{ formatTitle(song) }}
-                <span :class="selected ? '' : 'text-ls-400 dark:text-ds-600'"
-                    v-if="song.artists && song.album_artists && !equals(song.artists, song.album_artists)">
-                    ({{ formatArtists(song.artists) }})
+                <span v-if="otherArtists" :class="selected ? '' : 'text-ls-400 dark:text-ds-600'">
+                    ({{ otherArtists }})
                 </span>
-            </span>
+            </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
+        </div>
+        <div v-if="!isTinyScreen" class="grow-[0.6] basis-0 min-w-0">
+            <div v-if="labels" v-text="labels" :title="labels" data-pw="song-label"
+                :class="[wrapClass, selected ? '' : 'text-ls-500 dark:text-ds-500']" />
         </div>
         <div class="basis-16 shrink-0 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
@@ -41,6 +49,7 @@ import { Song } from "@/api/dto";
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from '@/components/AlbumArt.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@/format';
+import { getLabel, useLabelRequests } from '@/labels';
 import { useSongsStore } from '@/stores/songs';
 
 const songs = useSongsStore();
@@ -57,6 +66,20 @@ const props = defineProps<{
 const isTinyScreen = useMediaQuery("(width < 80rem)");
 
 const song = computed(() => songs.cache.get(props.path));
+
+useLabelRequests(() => song.value ? [song.value] : []);
+const labels = computed(() => song.value ? getLabel(song.value) : "");
+
+const otherArtists = computed(() => {
+    const { artists, album_artists } = song.value || {};
+    return artists && album_artists && !equals(artists, album_artists) ? formatArtists(artists) : "";
+});
+
+// Fits as many lines as possible within a row
+const wrapClass = computed(() => [
+    "whitespace-normal leading-[0.875rem] [overflow-wrap:anywhere]",
+    props.compact ? "line-clamp-2" : "line-clamp-3",
+]);
 
 const artworkURL = computed(() => song.value?.artwork ? makeThumbnailURL(song.value.artwork, "tiny") : undefined);
 

@@ -12,8 +12,8 @@
                     person
                 </span>
                 <div class="basis-fit shrink min-w-0 pr-8 flex flex-col">
-                    <span @click="router.push(makeArtistURL(item.data.name))" class="cursor-pointer font-semibold
-                                overflow-hidden text-ellipsis
+                    <span @click="router.push(makeArtistURL(item.data.name))" :title="item.data.name" class="cursor-pointer font-semibold
+                                line-clamp-2 whitespace-normal leading-none [overflow-wrap:anywhere]
                                 text-ls-700 dark:text-ds-300
                                 hover:text-accent-600 hover:underline" :class="listMode == 'fixed' ? 'text-sm' : ''"
                         :style="proportionalStyle[item.data.name]">
@@ -23,7 +23,7 @@
                         {{ `${item.data.num_songs} ${pluralize('song', item.data.num_songs)}` }}
                     </span>
                 </div>
-                <div
+                <div :title="getMainGenres(item.data).join(', ')"
                     class="hidden xl:inline-flex basis-1/4 grow shrink-[10] overflow-hidden max-h-14 flex-wrap justify-end gap-2">
                     <Badge v-for="genre of getMainGenres(item.data)" :label="genre" auto-color
                         @click="onGenreClicked(genre)" />

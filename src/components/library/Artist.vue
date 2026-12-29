@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col">
-        <PageHeader :title="name">
+        <PageHeader :title="name" back-to="/artists">
             <template #jumbo>
                 <div class="min-w-0 flex items-center gap-6">
                     <ArtistPhoto :name="name" :image-urls="error ? [] : images" class="size-32 shrink-0 shadow-md"

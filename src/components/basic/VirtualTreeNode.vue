@@ -10,7 +10,7 @@
             </span>
         </button>
         <span v-text="node.icon" :class="iconClass" class="material-icons-round mr-2" />
-        <span v-text="props.node.label" class="text-nowrap" />
+        <span v-text="props.node.label" :title="props.node.label" class="text-nowrap" />
     </div>
 </template>
 

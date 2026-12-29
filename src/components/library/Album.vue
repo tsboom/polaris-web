@@ -1,9 +1,9 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader :title="header" :actions="pageActions">
+		<PageHeader :title="header" back-to="/albums" :actions="pageActions">
 			<template #jumbo v-if="album && isTinyScreen">
 				<div class="mb-4 flex gap-4 items-start shrink-0">
-					<div class="flex flex-col basis-[105px] shrink-0">
+					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
 						<Draggable :make-payload="() => new DndPayloadAlbum(album as AlbumDTO)" class="cursor-grab">
 							<AlbumArt :url="artworkURL" />
 							<template #drag-preview>
@@ -25,6 +25,7 @@
 								<span v-if="index == albumKey.artists.length - 2">&nbsp;&&nbsp;</span>
 								<span v-else-if="index < albumKey.artists.length - 1">,&nbsp;</span>
 							</span>
+							<span v-if="labels" v-text="` · ${labels}`" title="Label" data-pw="album-label" />
 						</div>
 						<div class="max-h-6 overflow-hidden flex flex-wrap gap-2">
 							<Badge v-for="genre of genres" :label="genre" :auto-color="true"
@@ -46,6 +47,7 @@
 						<span v-if="index == albumKey.artists.length - 2">&nbsp;&&nbsp;</span>
 						<span v-else-if="index < albumKey.artists.length - 1">,&nbsp;</span>
 					</span>
+					<span v-if="labels" v-text="` · ${labels}`" title="Label" data-pw="album-label" />
 				</div>
 				<div class="shrink-[2] basis-80 grow max-h-6 overflow-hidden flex flex-wrap justify-end gap-2">
 					<Badge v-for="genre of genres" :label="genre" :auto-color="true" @click="onGenreClicked(genre)" />
@@ -120,6 +122,7 @@ import AlbumSong from '@/components/library/AlbumSong.vue';
 import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
 import { isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
+import { getLabels, useLabelRequests } from "@/labels";
 import { makeArtistURL, makeGenreURL, makeSongURL } from "@/router";
 import { usePlaybackStore } from "@/stores/playback";
 import { useSongsStore } from "@/stores/songs";
@@ -183,6 +186,9 @@ const discs = computed(() => {
 	}
 	return discs;
 });
+
+useLabelRequests(() => album.value?.songs || []);
+const labels = computed(() => getLabels(album.value?.songs || []));
 
 const genres = computed(() => {
 	if (!album.value) {

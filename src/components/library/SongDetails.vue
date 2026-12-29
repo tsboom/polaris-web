@@ -5,10 +5,14 @@
         </div>
 
         <div v-else class="flex flex-col min-h-0">
-            <PageHeader :title="title" class="hidden xl:inline-flex" />
+            <PageHeader :title="title" back-to="/files" class="hidden xl:inline-flex" />
 
-            <InputText class="mt-11 xl:mt-0 mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt"
-                autofocus clearable />
+            <div class="relative mt-11 xl:mt-0 mb-8">
+                <!-- Narrow screens have no page header -->
+                <BackButton fallback="/files" class="xl:hidden" />
+                <InputText v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
+                    clearable />
+            </div>
 
             <div class="-mx-8 px-8 -mt-3 pt-3 min-h-0 overflow-y-auto">
                 <div class="flex items-center gap-6 mb-8">
@@ -78,6 +82,7 @@ import { useRouter } from 'vue-router';
 import { makeThumbnailURL } from '@/api/endpoints';
 import AlbumArt from '@/components/AlbumArt.vue';
 import Badge from '@/components/basic/Badge.vue';
+import BackButton from '@/components/basic/BackButton.vue';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';
@@ -89,6 +94,7 @@ import SongField, { FieldValue } from '@/components/library/SongField.vue';
 import { DndPayloadAlbumKey } from '@/dnd';
 import { FileMetadata, MetadataField, readFileMetadata } from '@/file-metadata';
 import { formatLongDuration, getFileExtension, getPathTail, isFakeArtist } from '@/format';
+import { getLabel, useLabelRequests } from '@/labels';
 import { useSongsStore } from '@/stores/songs';
 import { makeAlbumURLFromSong, makeArtistURL, makeGenreURL } from '@/router';
 
@@ -104,6 +110,8 @@ const song = computed(() => songs.cache.get(props.path));
 watchImmediate(() => props.path, () => {
     songs.request([props.path]);
 });
+
+useLabelRequests(() => song.value ? [song.value] : []);
 
 const metadata = shallowRef<FileMetadata>();
 const isReadingFile = ref(false);
@@ -157,7 +165,7 @@ const sections = computed((): Section[] => {
         return [];
     }
 
-    const { artists, title, album, year, genres, composers, album_artists, track_number, disc_number, duration, lyricists, labels } = song.value;
+    const { artists, title, album, year, genres, composers, album_artists, track_number, disc_number, duration, lyricists } = song.value;
     const toArtists = (names?: string[]) => (names || []).map(text => ({ text, link: tryMakeArtistURL(text) }));
     const toText = (value?: string | number) => value ? [{ text: value.toString() }] : [];
 
@@ -173,7 +181,7 @@ const sections = computed((): Section[] => {
         { label: "Disc number", values: toText(disc_number) },
         { label: "Duration", values: toText(duration && formatLongDuration(duration)) },
         { label: "Lyricists", values: toArtists(lyricists) },
-        { label: "Labels", values: (labels || []).map(text => ({ text })) },
+        { label: "Label", values: toText(getLabel(song.value)) },
     ];
 
     const file: Field[] = [

@@ -3,7 +3,7 @@
         <div v-bind="wrapperProps">
             <Draggable v-for="item in virtualItems" :key="item.index" :allow-pointer-events-inside="true"
                 @draggable-start="onDragStart($event, item.data.key)"
-                :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${itemHeight}px`"
+                :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${getItemHeight(item.index)}px`"
                 @click="(e: MouseEvent) => clickItem(e, item.data)" @dblclick="onSongDoubleClicked(item.data.key)"
                 @contextmenu="(e: MouseEvent) => onSongRightClicked(e, item.data.key)">
                 <slot :path="item.data.key" :index="item.index + +!!invertStripes"
@@ -45,6 +45,8 @@ const songs = useSongsStore();
 const props = defineProps<{
     compact: boolean,
     invertStripes?: boolean,
+    // For rows which don't all have the same height
+    getRowHeight?: (path: string) => number,
 }>();
 
 const paths = defineModel<string[]>({ required: true });
@@ -54,8 +56,13 @@ const items = computed(() => paths.value.map(p => ({ key: p })));
 
 const itemHeight = computed(() => props.compact ? 32 : 48);
 
+function getItemHeight(index: number) {
+    const path = paths.value[index];
+    return (path != undefined && props.getRowHeight?.(path)) || itemHeight.value;
+}
+
 const overscan = 1;
-const { list: virtualItems, containerProps, wrapperProps, scrollTo } = useVirtualList(items, { itemHeight: () => itemHeight.value, overscan });
+const { list: virtualItems, containerProps, wrapperProps, scrollTo } = useVirtualList(items, { itemHeight: getItemHeight, overscan });
 const viewport = computed(() => containerProps.ref.value);
 const { y: scrollY } = useScroll(viewport);
 const { height: viewportHeight } = useElementSize(viewport);

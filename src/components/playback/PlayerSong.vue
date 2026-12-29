@@ -2,7 +2,8 @@
     <div class="flex flex-col gap-4">
         <div class="flex justify-center items-center px-2 text-md lg:text-sm text-ls-900 dark:text-ds-200 gap-1"
             :class="{ 'pointer-events-none': miniPlayer }">
-            <div v-if="artists && !miniPlayer" class="overflow-hidden text-ellipsis">
+            <div v-if="artists && !miniPlayer" class="overflow-hidden text-ellipsis"
+                :title="artists.map(a => a.name).join(', ')">
                 <span v-for="artist, index in artists">
                     <span @click="onArtistClicked(artist)"
                         :class="artist.url ? 'cursor-pointer hover:underline hover:text-accent-600' : 'pointer-events-none'">
@@ -12,7 +13,7 @@
                 </span>
             </div>
             <div v-if="artists && !miniPlayer" class="text-ls-400 dark:text-ds-200">-</div>
-            <span v-if="song" @click="router.push(makeSongURL(song.path))"
+            <span v-if="song" @click="router.push(makeSongURL(song.path))" :title="formatTitle(song)"
                 class="cursor-pointer hover:underline hover:text-accent-600 overflow-hidden text-ellipsis">
                 <span>{{ formatTitle(song) }}</span>
                 <span class="text-ls-400 dark:text-ds-500"

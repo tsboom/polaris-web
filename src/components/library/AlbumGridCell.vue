@@ -16,8 +16,8 @@
             </div>
         </ContextMenu>
         <div class="font-medium text-sm whitespace-normal text-ls-500 dark:text-ds-400">
-            <span v-text="album.name" class="mb-1 line-clamp-2 text-ls-900 dark:text-ds-200" />
-            <span v-if="showArtists" class="line-clamp-1">
+            <span v-text="album.name" :title="album.name" class="mb-1 line-clamp-2 text-ls-900 dark:text-ds-200" />
+            <span v-if="showArtists" :title="album.main_artists.join(', ')" class="line-clamp-1">
                 <span v-for="(artist, index) of album.main_artists">
                     <span v-text="artist" @click="onArtistClicked(artist)"
                         :class="{ 'cursor-pointer hover:underline hover:text-accent-600': !isFakeArtist(artist) }" />

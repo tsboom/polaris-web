@@ -51,5 +51,9 @@ test("Can sort playlists and make them public", async ({ page }) => {
     await expect(row).toContainText('Public');
 
     await row.getByText(name).click();
+    await page.getByTestId('back').click();
+    await expect(page).toHaveURL(/#\/playlists$/);
+
+    await row.getByText(name).click();
     await page.getByTestId('delete-playlist').click();
 });
