@@ -29,7 +29,8 @@
 							<span v-else-if="column.key == 'duration'" v-text="formatLongDuration(playlist.duration)" />
 							<span v-else-if="column.key == 'owner'" v-text="playlist.owner" :title="playlist.owner" />
 							<span v-else-if="column.key == 'created'"
-								v-text="playlist.created_at ? formatDate(playlist.created_at) : 'Unknown'" />
+								v-text="playlist.created_at ? formatRecentDate(playlist.created_at, now) : 'Unknown'"
+								:title="playlist.created_at ? formatDate(playlist.created_at) : undefined" />
 							<span v-else-if="column.key == 'visibility'"
 								v-text="playlist.is_public ? 'Public' : 'Private'" />
 						</div>
@@ -66,7 +67,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import { useElementSize } from "@vueuse/core";
+import { useElementSize, useTimestamp } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
 import { PlaylistHeader } from "@/api/dto";
@@ -79,7 +80,7 @@ import InputText from "@/components/basic/InputText.vue";
 import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
-import { formatDate, formatLongDuration } from "@/format";
+import { formatDate, formatLongDuration, formatRecentDate } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
 import { makeGenreURL, makePlaylistURL } from "@/router";
@@ -112,6 +113,8 @@ const pageActions = computed(() => [
 	{ label: "Import", icon: "download", action: importPlaylists },
 	{ label: "Export", icon: "upload", action: exportPlaylists, disabled: !playlists.listing.length },
 ]);
+
+const now = useTimestamp({ interval: 60 * 1000 });
 
 const filter = ref("");
 

@@ -7,10 +7,11 @@
             </template>
         </PageHeader>
 
-        <div v-if="playlist?.owner" data-pw="playlist-info"
+        <div v-if="playlist" data-pw="playlist-info"
             class="mb-8 -mt-2 min-h-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-            <div class="text-sm text-ls-500 dark:text-ds-400" v-text="info" />
-            <Toggle v-if="!owner" :model-value="!!playlist.is_public" @update:model-value="setVisibility"
+            <div class="text-sm text-ls-500 dark:text-ds-400" :title="playlist.created_at ? `Created ${formatDate(playlist.created_at)}` : undefined"
+                v-text="info" />
+            <Toggle v-if="playlist.owner && !owner" :model-value="!!playlist.is_public" @update:model-value="setVisibility"
                 :disabled="isSavingVisibility" label="Public" data-pw="playlist-visibility"
                 title="Public playlists can be seen and played by all users" />
         </div>
@@ -48,7 +49,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { watchImmediate } from '@vueuse/core';
+import { useTimestamp, watchImmediate } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 
 import { getPlaylist } from '@/api/endpoints';
@@ -61,16 +62,18 @@ import Switch from '@/components/basic/Switch.vue';
 import Toggle from '@/components/basic/Toggle.vue';
 import SongList from '@/components/SongList.vue';
 import { makeGenreURL } from '@/router';
-import { formatDate, formatLongDuration, pluralize } from '@/format';
+import { formatDate, formatLongDuration, formatRecentDate, pluralize } from '@/format';
 import notify from '@/notify';
 import { usePlaybackStore } from '@/stores/playback';
 import { makePlaybackName, usePlaylistsStore } from '@/stores/playlists';
 import { usePreferencesStore } from '@/stores/preferences';
+import { useUserStore } from '@/stores/user';
 
 const router = useRouter();
 const playback = usePlaybackStore();
 const playlists = usePlaylistsStore();
 const preferences = usePreferencesStore();
+const user = useUserStore();
 
 const props = defineProps<{
     name: string,
@@ -111,12 +114,15 @@ watchImmediate(() => [props.name, props.owner], async () => {
 
 const playlist = computed(() => playlists.find(props.name, props.owner));
 
+const now = useTimestamp({ interval: 60 * 1000 });
 const info = computed(() => {
-    const { owner, created_at, num_songs = 0 } = playlist.value || {};
+    const { owner, created_at } = playlist.value || {};
+    const numSongs = songs.value.length;
     return [
-        `By ${owner}`,
-        created_at ? `Created ${formatDate(created_at)}` : "Unknown creation date",
-        `${num_songs} ${pluralize("song", num_songs)}`,
+        // Older servers don't mention the owner, but only list playlists from the current user
+        `By ${owner || user.name}`,
+        created_at ? `Created ${formatRecentDate(created_at, now.value)}` : "Unknown creation date",
+        `${numSongs} ${pluralize("song", numSongs)}`,
     ].join(" · ");
 });
 

@@ -34,7 +34,21 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function formatDate(secondsSinceEpoch: number): string {
-	return new Date(secondsSinceEpoch * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+	return new Date(secondsSinceEpoch * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+// Describes how long ago something happened if it was within the last 7 days, or its date otherwise
+export function formatRecentDate(secondsSinceEpoch: number, now = Date.now()): string {
+	const hours = Math.floor((now / 1000 - secondsSinceEpoch) / 3600);
+	const days = Math.floor(hours / 24);
+	if (days >= 7) {
+		return formatDate(secondsSinceEpoch);
+	} else if (days >= 1) {
+		return `${days} ${pluralize("day", days)} ago`;
+	} else if (hours >= 1) {
+		return `${hours} ${pluralize("hour", hours)} ago`;
+	}
+	return "less than an hour ago";
 }
 
 export function formatDuration(seconds: number): string {

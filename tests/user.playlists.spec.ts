@@ -44,6 +44,7 @@ test("Can sort playlists and make them public", async ({ page }) => {
     }
 
     await row.getByText(name).click();
+    await expect(page.getByTestId('playlist-info')).toContainText('By testUser · Created less than an hour ago · 5 songs');
     await page.getByTestId('playlist-visibility').getByRole('switch').click();
     await expect(page.getByTestId('playlist-visibility').getByRole('switch')).toBeChecked();
 
