@@ -20,19 +20,23 @@
 						class="grid grid-cols-subgrid col-span-full items-center py-4 text-xs text-ls-500 dark:text-ds-500">
 						<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" @click="play(playlist)" />
 						<div v-for="column of columns" :key="column.key" :class="column.class">
-							<span v-if="column.key == 'name'" @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
-								v-text="playlist.name" :title="playlist.name" class="cursor-pointer
-								font-semibold text-sm
-								text-ls-700 dark:text-ds-300
-								hover:text-accent-600 hover:underline" />
+							<template v-if="column.key == 'name'">
+								<span @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
+									v-text="playlist.name" :title="playlist.name" class="cursor-pointer
+									font-semibold text-sm
+									text-ls-700 dark:text-ds-300
+									hover:text-accent-600 hover:underline" />
+								<div v-if="playlist.description" v-text="playlist.description" :title="playlist.description"
+									class="mt-1 line-clamp-3" data-pw="playlist-description" />
+							</template>
+							<VisibilityIcon v-else-if="column.key == 'visibility'" :is-public="!!playlist.is_public"
+								class="!text-xl" />
 							<span v-else-if="column.key == 'songs'" v-text="playlist.num_songs" />
 							<span v-else-if="column.key == 'duration'" v-text="formatLongDuration(playlist.duration)" />
 							<span v-else-if="column.key == 'owner'" v-text="playlist.owner" :title="playlist.owner" />
 							<span v-else-if="column.key == 'created'"
 								v-text="playlist.created_at ? formatRecentDate(playlist.created_at, now) : 'Unknown'"
 								:title="playlist.created_at ? formatDate(playlist.created_at) : undefined" />
-							<span v-else-if="column.key == 'visibility'"
-								v-text="playlist.is_public ? 'Public' : 'Private'" />
 						</div>
 						<div v-if="showGenres"
 							class="flex flex-wrap justify-end gap-2">
@@ -80,6 +84,7 @@ import InputText from "@/components/basic/InputText.vue";
 import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
+import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
 import { formatDate, formatLongDuration, formatRecentDate } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
@@ -125,12 +130,12 @@ const wrapClass = "whitespace-normal [overflow-wrap:anywhere]";
 // Columns are sized based on what they contain
 const columns = computed(() => {
 	const columns: { key: SortKey, label: string, width: string, class?: string, alignRight?: boolean, needsSharing?: boolean }[] = [
-		{ key: "name", label: "Name", width: "minmax(10rem, auto)", class: wrapClass },
+		{ key: "name", label: "Name", width: "minmax(8rem, auto)", class: wrapClass },
+		{ key: "visibility", label: "Visibility", width: "max-content", needsSharing: true },
 		{ key: "songs", label: "Songs", width: "max-content", class: "text-right", alignRight: true, needsSharing: true },
 		{ key: "duration", label: "Length", width: "max-content", class: "text-right", alignRight: true },
 		{ key: "owner", label: "Creator", width: "minmax(5rem, auto)", class: wrapClass, needsSharing: true },
 		{ key: "created", label: "Created", width: "max-content", needsSharing: true },
-		{ key: "visibility", label: "Visibility", width: "max-content", needsSharing: true },
 	];
 	// Older servers don't provide the rest
 	return columns.filter(c => playlists.canShare || !c.needsSharing);

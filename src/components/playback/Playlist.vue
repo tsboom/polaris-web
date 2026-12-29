@@ -16,8 +16,10 @@
 							">
 					<form @submit.prevent="savePlaylist" class="relative p-6 flex flex-col gap-4">
 						<InputText v-model="playlistName" id="playlistName" label="Playlist Name" autofocus />
-						<Toggle v-if="playlists.canShare" v-model="isPublic" label="Public" data-pw="save-playlist-public"
-							title="Public playlists can be seen and played by all users" />
+						<TextArea v-if="playlists.canDescribe" v-model="description" id="new-playlist-description"
+							label="Description" placeholder="Optional" />
+						<Toggle v-if="playlists.canShare" v-model="isPrivate" label="Private" data-pw="save-playlist-private"
+							title="Private playlists can only be seen and played by you" />
 						<Button type="submit" :disabled="!playlistName" label="Save" severity="primary" icon="save"
 							data-pw="submit-save-playlist" />
 						<div class="absolute right-2 top-2">
@@ -92,6 +94,7 @@ import ScreenDarkening from '@/components/basic/ScreenDarkening.vue';
 import ScreenFade from "@/components/basic/ScreenFade.vue"
 import Select, { SelectOption } from '@/components/basic/Select.vue';
 import Switch from '@/components/basic/Switch.vue';
+import TextArea from "@/components/basic/TextArea.vue"
 import Toggle from '@/components/basic/Toggle.vue';
 import OrderableList from '@/components/basic/OrderableList.vue';
 import SidePanel from '@/components/basic/SidePanel.vue';
@@ -187,19 +190,27 @@ async function onDrop(atIndex: number) {
 }
 
 // Saving over an existing playlist keeps its visibility unless asked otherwise
-const isPublic = ref(false);
+const isPrivate = ref(true);
 const overwrittenPlaylist = computed(() => playlists.listing.find(p => p.name == playlistName.value));
-watch(() => overwrittenPlaylist.value?.is_public, (v) => isPublic.value = !!v);
+watch(() => overwrittenPlaylist.value?.is_public, (isPublic) => isPrivate.value = !isPublic);
+
+// Likewise, the existing description is kept until a new one is typed
+const newDescription = ref<string | undefined>();
+const description = computed({
+	get: () => newDescription.value ?? overwrittenPlaylist.value?.description ?? "",
+	set: (v) => newDescription.value = v,
+});
 
 function openSaveDialog() {
-	isPublic.value = !!overwrittenPlaylist.value?.is_public;
+	newDescription.value = undefined;
+	isPrivate.value = !overwrittenPlaylist.value?.is_public;
 	savingPlaylist.value = true;
 	playlists.fetchList().catch(() => { });
 }
 
 function savePlaylist() {
 	savingPlaylist.value = false;
-	playlists.save(playlists.canShare ? isPublic.value : undefined);
+	playlists.save(playlists.canShare ? !isPrivate.value : undefined, newDescription.value?.trim());
 }
 
 function cancelSavePlaylist() {

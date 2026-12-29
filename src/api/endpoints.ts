@@ -241,6 +241,10 @@ export async function search(query: string): Promise<SongList> {
 	return await songList;
 }
 
+export async function getVersion(): Promise<{ major: number, minor: number }> {
+	return (await request("/version")).json();
+}
+
 // Playlist management
 
 export async function listPlaylists(): Promise<PlaylistHeader[]> {
@@ -271,8 +275,8 @@ export async function getPlaylist(name: string, owner?: string): Promise<Playlis
 	});
 }
 
-export async function putPlaylist(name: string, tracks: string[], isPublic?: boolean): Promise<void> {
-	let playlist: SavePlaylistInput = { tracks: tracks, is_public: isPublic };
+export async function putPlaylist(name: string, tracks: string[], isPublic?: boolean, description?: string): Promise<void> {
+	let playlist: SavePlaylistInput = { tracks: tracks, is_public: isPublic, description };
 	await request("/playlist/" + encodeURIComponent(name), {
 		method: "PUT",
 		body: JSON.stringify(playlist),
@@ -284,6 +288,14 @@ export async function putPlaylistVisibility(name: string, isPublic: boolean): Pr
 	await request(`/playlist/${encodeURIComponent(name)}/visibility`, {
 		method: "PUT",
 		body: JSON.stringify({ is_public: isPublic }),
+		headers: { "Content-Type": "application/json" },
+	});
+}
+
+export async function putPlaylistDescription(name: string, description: string): Promise<void> {
+	await request(`/playlist/${encodeURIComponent(name)}/description`, {
+		method: "PUT",
+		body: JSON.stringify({ description }),
 		headers: { "Content-Type": "application/json" },
 	});
 }

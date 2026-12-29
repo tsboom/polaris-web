@@ -130,6 +130,7 @@ export type Peaks = Uint8Array;
 export type SavePlaylistInput = {
 	tracks: string[];
 	is_public?: boolean;
+	description?: string;
 };
 
 export interface PlaylistHeader {
@@ -141,6 +142,8 @@ export interface PlaylistHeader {
 	owner?: string;
 	is_public?: boolean;
 	created_at?: number;
+	// Since API version 8.3
+	description?: string;
 };
 
 export interface Playlist extends PlaylistHeader {

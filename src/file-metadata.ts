@@ -26,10 +26,13 @@ const INDEXED_TAGS = new Set([
 	"genres", "composers", "lyricists", "labels",
 ]);
 
+export const COMMENTS_LABEL = "Comments";
+
 const LABELS: { [key: string]: string } = {
 	acoustId: "AcoustID",
 	acoustIdFingerprint: "AcoustID fingerprint",
 	bpm: "BPM",
+	comments: COMMENTS_LABEL,
 	djMixers: "DJ mixers",
 	isrcs: "ISRC",
 	picture: "Embedded artwork",
@@ -127,7 +130,7 @@ function listDetails({ common }: IAudioMetadata) {
 			addField(fields, LABELS[key] || humanize(key), value);
 		}
 	}
-	return fields.sort((a, b) => +(b.label == "Comments") - +(a.label == "Comments"));
+	return fields;
 }
 
 function listFileProperties({ format }: IAudioMetadata, path: string, size: number | undefined) {

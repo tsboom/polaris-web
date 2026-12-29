@@ -2,7 +2,7 @@ import { defineStore, acceptHMRUpdate } from "pinia";
 import { computed, markRaw, Ref, ref } from "vue";
 
 import { Playlist, PlaylistHeader } from "@/api/dto";
-import { deletePlaylist as doDeletePlaylist, getPlaylist, listPlaylists, listPublicPlaylists, importPlaylists as doImportPlaylists, putPlaylist, putPlaylistVisibility } from "@/api/endpoints";
+import { deletePlaylist as doDeletePlaylist, getPlaylist, getVersion, listPlaylists, listPublicPlaylists, importPlaylists as doImportPlaylists, putPlaylist, putPlaylistDescription, putPlaylistVisibility } from "@/api/endpoints";
 import { usePlaybackStore } from "./playback";
 import { useUserStore } from "./user";
 
@@ -26,10 +26,15 @@ export const usePlaylistsStore = defineStore("playlists", () => {
 	const canShare = computed(() => publicListing.value != undefined);
 	const sharedByOthers = computed(() => (publicListing.value || []).filter(p => p.owner != user.name));
 
+	const canDescribe = ref(false);
+
 	const playlists: Ref<Map<string, Playlist>> = ref(new Map());
 
 	async function fetchList() {
-		[listing.value, publicListing.value] = await Promise.all([listPlaylists(), listPublicPlaylists()]);
+		const [own, shared, { major, minor }] = await Promise.all([listPlaylists(), listPublicPlaylists(), getVersion()]);
+		listing.value = own;
+		publicListing.value = shared;
+		canDescribe.value = major > 8 || (major == 8 && minor >= 3);
 		return listing.value;
 	}
 
@@ -56,10 +61,19 @@ export const usePlaylistsStore = defineStore("playlists", () => {
 		await fetchList();
 	}
 
-	async function save(isPublic?: boolean) {
+	async function setDescription(name: string, description: string) {
+		await putPlaylistDescription(name, description);
+		const playlist = find(name);
+		if (playlist) {
+			playlists.value.set(makeKey(name), markRaw({ ...playlist, description }));
+		}
+		await fetchList();
+	}
+
+	async function save(isPublic?: boolean, description?: string) {
 		const playback = usePlaybackStore();
 		const name = playback.name;
-		await putPlaylist(name, playback.playlist.map(e => e.path), isPublic);
+		await putPlaylist(name, playback.playlist.map(e => e.path), isPublic, description);
 		await Promise.all([fetchList(), fetchPlaylist(name)]);
 	}
 
@@ -74,6 +88,7 @@ export const usePlaylistsStore = defineStore("playlists", () => {
 	}
 
 	return {
+		canDescribe,
 		canShare,
 		listing,
 		sharedByOthers,
@@ -84,6 +99,7 @@ export const usePlaylistsStore = defineStore("playlists", () => {
 		find,
 		importPlaylists,
 		save,
+		setDescription,
 		setVisibility,
 	};
 });

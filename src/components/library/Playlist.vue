@@ -2,18 +2,24 @@
     <div class="flex flex-col">
         <PageHeader :title="name" back-to="/playlists" :actions="pageActions">
             <template #post-title>
+                <VisibilityIcon v-if="playlist?.is_public != undefined" :is-public="playlist.is_public"
+                    class="ml-3 shrink-0 !text-2xl" />
                 <span v-if="playlist" class="ml-4 italic whitespace-nowrap text-xs text-ls-500 dark:text-ds-500"
                     v-text="formatLongDuration(playlist.duration)" />
             </template>
         </PageHeader>
 
+        <PlaylistDescription v-if="playlist?.description != undefined" :name="name" :description="playlist.description"
+            :editable="!owner" class="mb-6 -mt-3 shrink-0" />
+
         <div v-if="playlist" data-pw="playlist-info"
             class="mb-8 -mt-2 min-h-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <div class="text-sm text-ls-500 dark:text-ds-400" :title="playlist.created_at ? `Created ${formatDate(playlist.created_at)}` : undefined"
                 v-text="info" />
-            <Toggle v-if="playlist.owner && !owner" :model-value="!!playlist.is_public" @update:model-value="setVisibility"
-                :disabled="isSavingVisibility" label="Public" data-pw="playlist-visibility"
-                title="Public playlists can be seen and played by all users" />
+            <Toggle v-if="playlist.owner && !owner" :model-value="!playlist.is_public"
+                @update:model-value="isPrivate => setVisibility(!isPrivate)"
+                :disabled="isSavingVisibility" label="Private" data-pw="playlist-private"
+                title="Private playlists can only be seen and played by you" />
         </div>
 
         <div v-if="songs.length" class="mb-8 basis-10 shrink-0 flex items-center justify-between">
@@ -61,6 +67,8 @@ import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
 import Toggle from '@/components/basic/Toggle.vue';
 import SongList from '@/components/SongList.vue';
+import PlaylistDescription from '@/components/library/PlaylistDescription.vue';
+import VisibilityIcon from '@/components/library/VisibilityIcon.vue';
 import { makeGenreURL } from '@/router';
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from '@/format';
 import notify from '@/notify';

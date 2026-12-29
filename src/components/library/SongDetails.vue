@@ -92,7 +92,7 @@ import SectionTitle from '@/components/basic/SectionTitle.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import SongField, { FieldValue } from '@/components/library/SongField.vue';
 import { DndPayloadAlbumKey } from '@/dnd';
-import { FileMetadata, MetadataField, readFileMetadata } from '@/file-metadata';
+import { COMMENTS_LABEL, FileMetadata, MetadataField, readFileMetadata } from '@/file-metadata';
 import { formatLongDuration, getFileExtension, getPathTail, isFakeArtist } from '@/format';
 import { getLabel, useLabelRequests } from '@/labels';
 import { useSongsStore } from '@/stores/songs';
@@ -160,6 +160,15 @@ interface Section {
     fields: Field[],
 }
 
+// Always present, unless the file could not be read
+const comment = computed((): Field[] => {
+    if (!metadata.value) {
+        return isReadingFile.value ? [{ label: "Comment", values: [{ text: "…" }] }] : [];
+    }
+    const comments = metadata.value.details.find(f => f.label == COMMENTS_LABEL);
+    return [makeField({ label: "Comment", values: comments?.values || ["None"] })];
+});
+
 const sections = computed((): Section[] => {
     if (!song.value) {
         return [];
@@ -180,10 +189,12 @@ const sections = computed((): Section[] => {
         { label: "Track number", values: toText(track_number) },
         { label: "Disc number", values: toText(disc_number) },
         { label: "Duration", values: toText(duration && formatLongDuration(duration)) },
+        ...comment.value,
         { label: "Lyricists", values: toArtists(lyricists) },
         { label: "Label", values: toText(getLabel(song.value)) },
     ];
 
+    const details = metadata.value?.details || [];
     const file: Field[] = [
         { label: "File name", values: toText(fileName.value) },
         { label: "Location", values: toText(props.path) },
@@ -197,7 +208,7 @@ const sections = computed((): Section[] => {
     return [
         {
             id: "song-properties",
-            fields: [...indexed.filter(f => f.values.length), ...(metadata.value?.details || []).map(makeField)],
+            fields: [...indexed.filter(f => f.values.length), ...details.filter(f => f.label != COMMENTS_LABEL).map(makeField)],
         },
         { id: "file-properties", title: "File", icon: "audio_file", fields: file },
         { id: "file-tags", title: "All Tags", icon: "sell", fields: (metadata.value?.tags || []).map(makeField) },
