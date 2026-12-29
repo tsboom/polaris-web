@@ -346,6 +346,11 @@ export function makeAudioURL(path: string) {
 	return "api/audio/" + encodeURIComponent(path) + "?auth_token=" + getAuthToken();
 }
 
+// The server converts AIFF files to WAV for playback. This gives the exact content of the file, with all its tags.
+export function makeOriginalFileURL(path: string) {
+	return makeAudioURL(path) + "&original=true";
+}
+
 export function makeThumbnailURL(path: string, size: "tiny" | "small" | "large" | "native") {
 	size = size || "small";
 	return `api/thumbnail/${encodeURIComponent(path)}?size=${size}&pad=false&auth_token=${getAuthToken()}`;

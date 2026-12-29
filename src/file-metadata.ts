@@ -3,7 +3,7 @@
 
 import type { IAudioMetadata, IOptions } from "music-metadata";
 
-import { makeAudioURL } from "@/api/endpoints";
+import { makeOriginalFileURL } from "@/api/endpoints";
 import { formatDecimal, formatFileSize, getFileExtension, getPathTail } from "@/format";
 
 export interface MetadataField {
@@ -85,7 +85,7 @@ async function parseFile(path: string, options: IOptions, signal?: AbortSignal) 
 	const client = {
 		getResponse: async (method: string, range?: [number, number]) => {
 			const headers = range ? { "Range": `bytes=${range[0]}-${range[1]}` } : undefined;
-			const response = await fetch(makeAudioURL(path), { method, headers, signal });
+			const response = await fetch(makeOriginalFileURL(path), { method, headers, signal });
 			if (!response.ok) {
 				throw response;
 			}

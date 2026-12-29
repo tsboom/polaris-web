@@ -23,7 +23,7 @@ import PlayerSong from "@/components/playback/PlayerSong.vue";
 import notify from "@/notify";
 import { usePlaybackStore } from "@/stores/playback";
 import { useTimeoutPoll } from "@vueuse/core";
-import { formatSong } from "@/format";
+import { formatSong, getFileExtension, getPathTail } from "@/format";
 
 const playback = usePlaybackStore();
 
@@ -168,29 +168,55 @@ function onTimeUpdate(event: Event) {
 	playback.setElapsedSeconds(htmlAudio.value.currentTime);
 }
 
-function onPlaybackError(event: Event) {
-	const songInfo = playback.currentSong ? formatSong(playback.currentSong) : "Unknown Song";
+// Browsers report the same error for files they can't play and files they can't download.
+async function explainUnsupportedSource(url: string, path: string) {
+	try {
+		const response = await fetch(url, { headers: { "Range": "bytes=0-0" } });
+		response.body?.cancel();
+		if (response.status == 401) {
+			return "you are no longer signed in. Reload the page to sign in again.";
+		}
+		if (response.status == 404) {
+			return "the server could not find this file. It may have been moved, renamed or deleted.";
+		}
+		if (!response.ok) {
+			return `the server could not read this file (error ${response.status}).`;
+		}
+	} catch (e) {
+		return "the server could not be reached.";
+	}
+	const extension = getFileExtension(path).toUpperCase();
+	return `your browser can't play this ${extension ? extension + " " : ""}file. The format may not be supported, or the file may be damaged.`;
+}
+
+async function onPlaybackError(event: Event) {
+	const path = playback.currentTrack?.path || "";
+	const songInfo = playback.currentSong ? formatSong(playback.currentSong) : getPathTail(path) || "Unknown Song";
 	const errorPrefix = `'${songInfo}' could not be played because `;
+	const url = audioURL.value;
 	const mediaError = (event.target as HTMLAudioElement).error;
-	if (!mediaError) {
+	if (!mediaError || !url) {
 		return;
 	}
+	pause();
 	let errorText;
 	switch (mediaError.code) {
 		case mediaError.MEDIA_ERR_NETWORK:
-			errorText = errorPrefix + "of a network error.";
+			errorText = errorPrefix + "the connection to the server was lost.";
 			break;
 		case mediaError.MEDIA_ERR_DECODE:
-			errorText = errorPrefix + "of a decoding error.";
+			errorText = errorPrefix + "the file is damaged, or uses a format your browser can't play.";
 			break;
 		case mediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
-			errorText = errorPrefix + "it is not a suitable source of audio.";
+			errorText = errorPrefix + await explainUnsupportedSource(url, path);
 			break;
 		default:
 			errorText = errorPrefix + `of an unknown error ('${mediaError.code}').`;
 			break;
 	}
-	pause();
+	if (audioURL.value != url || !htmlAudio.value?.error) {
+		return; // Another song started in the meantime
+	}
 	error.value = errorText;
 	const throttle = true;
 	notify("Playback Error", artworkURL.value, errorText, throttle);

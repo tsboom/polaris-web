@@ -1,9 +1,6 @@
 <template>
     <div class="flex gap-4 items-center justify-center lg:justify-end">
-        <div v-if="error" class="flex items-center">
-            <!-- TODO error text as tooltip -->
-            <span class="material-icons-round text-red-500 dark:text-red-700">error_outline</span>
-        </div>
+        <PlaybackError v-if="error" :error="error" />
         <Spinner v-else-if="debouncedBuffering" class="text-ls-700 dark:text-ls-500" />
         <div class="flex gap-2 items-center">
 
@@ -53,6 +50,7 @@ import { refDebounced } from "@vueuse/core";
 
 import Slider from "@/components/basic/Slider.vue";
 import Spinner from "@/components/basic/Spinner.vue";
+import PlaybackError from "@/components/playback/PlaybackError.vue";
 import { usePlaybackStore } from "@/stores/playback";
 
 const playback = usePlaybackStore();
