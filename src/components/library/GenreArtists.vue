@@ -9,8 +9,10 @@
                 <Switch v-model="displayMode"
                     :items="[{ icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]" />
             </div>
-            <ArtistList ref="list" v-if="filteredArtists.length" :artists="filteredArtists" :list-mode="displayMode"
+            <LetterIndex v-if="filteredArtists.length" :names="names" :scroll-to-row="row => artistList?.scrollToIndex(row)">
+            <ArtistList ref="list" :artists="filteredArtists" :list-mode="displayMode"
                 class="-mx-4 px-4" />
+            </LetterIndex>
             <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No artists match this filter.
@@ -43,6 +45,7 @@ import { getGenreArtists } from '@/api/endpoints';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Error from '@/components/basic/Error.vue';
 import InputText from '@/components/basic/InputText.vue';
+import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
 import ArtistList from '@/components/library/ArtistList.vue';
@@ -86,6 +89,8 @@ const filteredArtists = computed(() => {
         return false;
     });
 });
+
+const names = computed(() => filteredArtists.value.map(a => a.name));
 
 if (!useHistory("genre-artists", [artists, filter, saveScrollState(viewport)])) {
     fetchArtists(0, props.name);

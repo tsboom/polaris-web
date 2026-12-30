@@ -3,9 +3,11 @@
         <div class="min-h-0 flex flex-col">
             <InputText class="mb-8 w-80" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                 clearable />
-            <AlbumGrid v-if="filteredAlbums.length" ref="album-grid" class="-m-4 p-4 overflow-y-auto"
+            <LetterIndex v-if="filteredAlbums.length" :names="names" :scroll-to-row="row => grid?.scrollToIndex(row)">
+            <AlbumGrid ref="album-grid" class="-m-4 p-4 overflow-y-auto"
                 :albums="filteredAlbums" :show-artists="true">
             </AlbumGrid>
+            </LetterIndex>
             <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No albums match this filter.
@@ -37,6 +39,7 @@ import { getGenreAlbums } from '@/api/endpoints';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Error from '@/components/basic/Error.vue';
 import InputText from '@/components/basic/InputText.vue';
+import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumGrid from '@/components/library/AlbumGrid.vue';
 import { filterFullAlbums } from '@/full-albums';
@@ -73,6 +76,8 @@ const filteredAlbums = computed(() => {
         return false;
     });
 });
+
+const names = computed(() => filteredAlbums.value.map(a => a.name));
 
 if (!useHistory("genre-albums", [albums, filter, saveScrollState(viewport)])) {
     fetchAlbums(0, props.name);

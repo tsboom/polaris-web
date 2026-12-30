@@ -19,6 +19,7 @@
                 </BlankStateFiller>
             </div>
 
+            <LetterIndex :names="names" :scroll-to-row="row => grid?.scrollToIndex(row)" class="grow">
             <AlbumList v-if="preferences.albumDisplayMode == 'list'" ref="grid" class="grow min-h-0 -mr-4 pr-4"
                 :albums="filtered">
                 <template #footer>
@@ -35,6 +36,7 @@
                     </div>
                 </template>
             </AlbumGrid>
+            </LetterIndex>
 
         </div>
 
@@ -65,6 +67,7 @@ import { getAlbums, getRandomAlbums, getRecentAlbums } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
 import InputText from "@/components/basic/InputText.vue";
+import LetterIndex from "@/components/basic/LetterIndex.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
@@ -173,6 +176,9 @@ const filtered = computed(() => {
         return false;
     });
 });
+
+// Other views aren't in alphabetical order
+const names = computed(() => viewMode.value == "all" ? filtered.value.map(a => a.name) : []);
 
 function generateSeed() {
     return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);

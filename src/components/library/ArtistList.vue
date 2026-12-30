@@ -56,7 +56,9 @@ const props = defineProps<{
 
 const itemHeight = 73;
 const allArtists = computed(() => props.artists);
-const { list: virtualArtists, containerProps, wrapperProps } = useVirtualList(allArtists, { itemHeight });
+const { list: virtualArtists, containerProps, wrapperProps, scrollTo } = useVirtualList(allArtists, { itemHeight });
+
+defineExpose({ scrollToIndex: scrollTo });
 
 function remap(value: number, fromA: number, fromB: number, toA: number, toB: number) {
     return toA + (toB - toA) * Math.max(0, Math.min((value - fromA) / (fromB - fromA), 1));
