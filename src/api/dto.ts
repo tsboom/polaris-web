@@ -116,6 +116,23 @@ export interface Listener {
 	song?: string;
 }
 
+export interface AlbumGenres extends AlbumHeader {
+	genres: string[],
+}
+
+// Tags which aren't in the collection index
+export interface ServerSongTags {
+	path: string,
+	comment?: string,
+	bpm?: number,
+	label?: string,
+}
+
+export interface Mixes extends SongList {
+	// Only for songs without any genre
+	guessed_genres?: { [path: string]: string[] },
+}
+
 export interface SongList {
 	paths: string[];
 	first_songs: Song[];

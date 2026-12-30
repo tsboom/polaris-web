@@ -2,8 +2,7 @@
 	<div class="flex flex-col">
 		<PageHeader title="Playlists" :actions="pageActions" />
 		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
-			<InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
-				clearable />
+			<FilterBar class="mb-4 lg:mb-8" v-model:text="filter" v-model:filters="tagFilters" />
 			<LetterIndex :names="names" :scroll-to-row="scrollToPlaylist">
 			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
 				<div v-if="sorted.length" class="grid gap-x-2.5 divide-y divide-ls-200 dark:divide-ds-700"
@@ -80,7 +79,7 @@
 
 <script setup lang="ts">
 import { vLink } from "@/link";
-import { computed, onMounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useElementSize, useMediaQuery, useTimestamp } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
@@ -90,13 +89,14 @@ import Badge from "@/components/basic/Badge.vue";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Button from "@/components/basic/Button.vue";
 import Error from "@/components/basic/Error.vue";
-import InputText from "@/components/basic/InputText.vue";
+import FilterBar from "@/components/basic/FilterBar.vue";
 import LetterIndex from "@/components/basic/LetterIndex.vue";
 import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import EditPlaylistButton from "@/components/library/EditPlaylistButton.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
+import { hasGenre, isInYears, makeTagFilters, parseGenres, parseYears } from "@/filters";
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
@@ -104,6 +104,7 @@ import { makeGenreURL, makePlaylistURL } from "@/router";
 import { compareValues, SortState, SortValue } from "@/sort";
 import { usePlaybackStore } from "@/stores/playback";
 import { makePlaybackName, usePlaylistsStore } from "@/stores/playlists";
+import { useSongsStore } from "@/stores/songs";
 import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
@@ -136,6 +137,21 @@ const isPhone = useMediaQuery("(width < 40rem)");
 const now = useTimestamp({ interval: 60 * 1000 });
 
 const filter = ref("");
+const tagFilters = ref(makeTagFilters());
+const genres = computed(() => parseGenres(tagFilters.value.genre));
+const years = computed(() => parseYears(tagFilters.value));
+
+// Lists of playlists don't mention their songs, so look those up when filtering by year
+const songs = useSongsStore();
+const songPaths = ref(new Map<string, string[]>());
+const getKey = (playlist: PlaylistHeader) => JSON.stringify([playlist.owner, playlist.name]);
+
+function isFromYears(playlist: PlaylistHeader) {
+	return !years.value || !!songPaths.value.get(getKey(playlist))?.some(path => {
+		const song = songs.cache.get(path);
+		return !!song && isInYears(years.value, song.year);
+	});
+}
 
 type SortKey = "name" | "songs" | "duration" | "owner" | "created" | "visibility";
 
@@ -166,12 +182,25 @@ const gridTemplateColumns = computed(() => [
 
 const allPlaylists = computed(() => [...playlists.listing, ...playlists.sharedByOthers]);
 
+watch([() => !!years.value, allPlaylists], ([isNeeded, playlists]) => {
+	for (const playlist of isNeeded ? playlists : []) {
+		const key = getKey(playlist);
+		if (!songPaths.value.has(key)) {
+			songPaths.value.set(key, []);
+			getPlaylist(playlist.name, getOtherOwner(playlist))
+				.then(p => songPaths.value.set(key, p.songs.paths))
+				.catch(() => songPaths.value.delete(key));
+		}
+	}
+}, { immediate: true });
+
 const sort = ref<SortState<SortKey>>({ key: "name", descending: false });
 const sorted = computed(() => {
 	const query = filter.value.toLowerCase();
 	const { key, descending } = sort.value;
 	return allPlaylists.value
 		.filter(p => p.name.toLowerCase().includes(query) || getOwnerName(p).toLowerCase().includes(query))
+		.filter(p => hasGenre(genres.value, Object.keys(p.num_songs_by_genre)) && isFromYears(p))
 		.sort((a, b) =>
 			compareValues(getSortValue(a, key), getSortValue(b, key), descending)
 			|| compareValues(a.name, b.name)
@@ -276,5 +305,5 @@ function importPlaylists() {
 	input.click();
 }
 
-useHistory("playlists", [filter, sort, saveScrollState(viewport)]);
+useHistory("playlists", [filter, sort, saveScrollState(viewport), tagFilters]);
 </script>

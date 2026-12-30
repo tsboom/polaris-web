@@ -3,20 +3,20 @@
 	<!-- With a large cover, everything scrolls together. Otherwise, only the songs do. -->
 	<div ref="page" class="grow min-h-0 flex flex-col xl:overflow-y-auto xl:-mx-4 xl:px-4 xl:-mt-3 xl:pt-3" data-pw="album-page">
 		<PageHeader :title="header" back-to="/albums" :actions="pageActions">
-			<template #jumbo v-if="album && isTinyScreen">
+			<template #jumbo v-if="!error && isTinyScreen">
 				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
 					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
-						<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
+						<Draggable :disabled="!album" :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
 							<AlbumArt :url="smallArtworkURL" />
 							<template #drag-preview>
-								<AlbumDragPreview :album="album" />
+								<AlbumDragPreview v-if="album" :album="album" />
 							</template>
 						</Draggable>
 					</div>
 					<div class="grow self-stretch flex flex-col gap-2 pb-3 border-b border-ls-200 dark:border-ds-700">
 						<div>
 							<span v-text="`${albumKey.name}`" class="text-md text-ls-700 dark:text-ds-300" />
-							<span v-if="album.year" v-text="` (${album.year})`"
+							<span v-if="details?.year" v-text="` (${details.year})`"
 								class="text-xs italic text-ls-400 dark:text-ds-500" />
 						</div>
 						<div class="text-xs uppercase font-medium text-ls-500 dark:text-ds-400">
@@ -42,7 +42,7 @@
 			</template>
 		</PageHeader>
 
-		<div v-if="album" class="grow min-h-0 xl:min-h-fit xl:shrink-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
+		<div v-if="!error" class="grow min-h-0 xl:min-h-fit xl:shrink-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
 
 			<div class="basis-10 shrink-0 flex gap-8 items-center mb-8 hidden xl:inline-flex">
 				<div class="shrink-[1] text-xs xl:text-sm uppercase font-medium text-ls-500 dark:text-ds-400">
@@ -62,18 +62,25 @@
 
 			<div class="min-h-0 flex items-start gap-8">
 				<div class="basis-2/5 shrink-0 hidden xl:block pb-4" data-pw="album-cover">
-					<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
+					<Draggable :disabled="!album" :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
 						<AlbumArt :url="artworkURL" :preview="smallArtworkURL" rounding="rounded-lg"
 							class="shadow-lg shadow-ls-100 dark:shadow-ds-900" />
 						<template #drag-preview>
-							<AlbumDragPreview :album="album" />
+							<AlbumDragPreview v-if="album" :album="album" />
 						</template>
 					</Draggable>
 					<div class="mt-3 px-4 italic text-ls-500 dark:text-ds-400 text-xs text-center">
-						<span v-text="albumKey.name" /><span v-if="album.year" v-text="` (${album.year})`" />
+						<span v-text="albumKey.name" /><span v-if="details?.year" v-text="` (${details.year})`" />
 					</div>
 				</div>
-				<div ref="list" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto xl:overflow-visible flex flex-col gap-8"
+				<div v-if="album" class="grow min-w-0 min-h-0 self-stretch flex flex-col">
+				<div v-if="visibleSongs.length > 1" class="shrink-0 mb-2 flex items-center gap-4 text-xs font-semibold whitespace-nowrap
+					text-ls-500 dark:text-ds-400" data-pw="album-sort">
+					<SortButton v-model="sort" sort-key="track" label="#" class="w-6 justify-end" aria-label="Track number" title="Sort by track number" />
+					<SortButton v-model="sort" sort-key="title" label="Title" />
+					<SortButton v-model="sort" sort-key="artist" label="Artist" />
+				</div>
+				<div ref="list" class="grow -mx-4 px-4 pt-1 pb-4 overflow-y-auto xl:overflow-visible flex flex-col gap-8"
 					tabindex="0" role="listbox" aria-label="Songs" aria-multiselectable="true"
 					:aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown">
 					<div v-for="[discNumber, songs] of discs" class="flex flex-col">
@@ -97,15 +104,15 @@
 						</Draggable>
 					</div>
 				</div>
+				</div>
+				<div v-else class="grow flex mt-24 short:mt-4 items-start justify-center">
+					<Spinner />
+				</div>
 			</div>
 			<ContextMenu ref="contextMenu" :items="contextMenuItems" />
 		</div>
 
-		<div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
-			<Spinner />
-		</div>
-
-		<Error v-else-if="error">
+		<Error v-else>
 			Something went wrong while listing songs.
 		</Error>
 	</div>
@@ -128,16 +135,19 @@ import Error from '@/components/basic/Error.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import SectionTitle from '@/components/basic/SectionTitle.vue';
 import Select, { SelectOption } from '@/components/basic/Select.vue';
+import SortButton from '@/components/basic/SortButton.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
 import AlbumSong from '@/components/library/AlbumSong.vue';
 import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
 import { filterByFileType, getPreferredTypes, isHomeAddress, listFileTypes } from "@/file-types";
-import { isFakeArtist } from "@/format";
+import { formatArtists, formatTitle, isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
+import { getKnownAlbum } from "@/known-albums";
 import { getLabels, useLabelRequests } from "@/labels";
 import { useTouch } from "@/layout";
 import { makeArtistURL, makeGenreURL, makeSongURL } from "@/router";
+import { compareValues, SortState } from "@/sort";
 import { usePlaybackStore } from "@/stores/playback";
 import { useSongsStore } from "@/stores/songs";
 import useMultiselect from "@/multiselect";
@@ -157,7 +167,7 @@ const isTouch = useTouch();
 const isTinyScreen = useMediaQuery("(width < 80rem)");
 const viewport = computed(() => isTinyScreen.value ? list.value : page.value);
 
-const { state: album, isLoading, error, execute: fetchAlbum } = useAsyncState(
+const { state: album, error, execute: fetchAlbum } = useAsyncState(
 	(key: AlbumKey) => getAlbum(key),
 	undefined,
 	{ immediate: false, resetOnExecute: true }
@@ -185,8 +195,11 @@ const contextMenuItems = computed(() => {
 	return items;
 });
 
-const smallArtworkURL = computed(() => album.value?.artwork ? makeThumbnailURL(album.value.artwork, "small") : undefined);
-const artworkURL = computed(() => album.value?.artwork ? makeThumbnailURL(album.value.artwork, "large") : undefined);
+// Usually already known from the list this album was opened from
+const details = computed(() => album.value || getKnownAlbum(props.albumKey));
+
+const smallArtworkURL = computed(() => details.value?.artwork ? makeThumbnailURL(details.value.artwork, "small") : undefined);
+const artworkURL = computed(() => details.value?.artwork ? makeThumbnailURL(details.value.artwork, "large") : undefined);
 
 const ALL_FILE_TYPES = "all";
 const preferredTypes = computed(() => getPreferredTypes(isTouch.value, isHomeAddress(location.hostname)));
@@ -203,7 +216,21 @@ const fileType = computed({
 	set: (option: SelectOption<string>) => { chosenFileType.value = option.value; },
 });
 
-const visibleSongs = computed(() => album.value ? filterSongs(album.value.songs) : []);
+type SortKey = "track" | "title" | "artist";
+const defaultSort: SortState<SortKey> = { key: "track", descending: false };
+const sort = ref(defaultSort);
+
+const visibleSongs = computed(() => {
+	const songs = album.value ? filterSongs(album.value.songs) : [];
+	const { key, descending } = sort.value;
+	if (key == "track") {
+		// Already in this order
+		return descending ? [...songs].reverse() : songs;
+	}
+	const getValue = (song: Song) => key == "title" ? formatTitle(song)
+		: formatArtists(song.artists?.length ? song.artists : song.album_artists || []);
+	return [...songs].sort((a, b) => compareValues(getValue(a), getValue(b), descending));
+});
 
 function filterSongs(songs: Song[]) {
 	const type = chosenFileType.value || listFileTypes(songs, preferredTypes.value)[0];
@@ -213,6 +240,9 @@ function filterSongs(songs: Song[]) {
 const discs = computed(() => {
 	if (!album.value) {
 		return undefined;
+	}
+	if (sort.value.key != "track") {
+		return new Map([[undefined, visibleSongs.value]]);
 	}
 	let discs = new Map<number | undefined, Song[]>();
 	for (const song of visibleSongs.value) {
@@ -226,7 +256,7 @@ const discs = computed(() => {
 	return discs;
 });
 
-useLabelRequests(() => album.value?.songs || []);
+useLabelRequests(() => album.value?.songs || [], 0);
 const labels = computed(() => getLabels(album.value?.songs || []));
 
 const genres = computed(() => {
@@ -255,7 +285,7 @@ const { clickItem, selection, selectItem, selectedKeys, focusedKey, multiselect,
 const listId = useId();
 const focusedIndex = computed(() => visibleSongs.value.findIndex(s => s.path == focusedKey.value));
 
-if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollState(viewport), chosenFileType])) {
+if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollState(viewport), chosenFileType, sort])) {
 	fetchAlbum(0, props.albumKey);
 } else {
 	songs.ingest(album.value?.songs ?? []);
@@ -263,6 +293,7 @@ if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollS
 
 watch(() => props.albumKey, () => {
 	chosenFileType.value = null;
+	sort.value = defaultSort;
 	fetchAlbum(0, props.albumKey);
 });
 

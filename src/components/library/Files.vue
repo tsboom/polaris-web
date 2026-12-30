@@ -2,8 +2,7 @@
 	<div class="flex flex-col">
 		<PageHeader title="Files" caption="Browse music as a hierarchy of files and folders." />
 
-		<InputText class="mb-4 lg:mb-8" v-model="filterQuery" id="filter" placeholder="Filter" icon="filter_alt" autofocus
-			clearable />
+		<FilterBar class="mb-4 lg:mb-8" v-model:text="filterQuery" v-model:filters="tagFilters" />
 
 		<div v-show="treeModel.length" class="grow min-h-0 flex flex-col">
 			<VirtualTree id="all-files" v-show="!showFiltered" ref="tree" v-model="treeModel"
@@ -65,12 +64,13 @@ import { browse, flatten, search } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import ContextMenu, { ContextMenuItem } from "@/components/basic/ContextMenu.vue";
 import Error from "@/components/basic/Error.vue";
-import InputText from "@/components/basic/InputText.vue";
+import FilterBar from "@/components/basic/FilterBar.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import VirtualTree from "@/components/basic/VirtualTree.vue";
 import { Node } from "@/components/basic/VirtualTree.vue";
 import { DndPayloadFiles, useDragAndDrop } from '@/dnd';
+import { makeTagFilters, parseGenres, parseYears } from '@/filters';
 import { getPathTail } from '@/format';
 import { useHistory } from "@/history";
 import { makeSongURL } from "@/router";
@@ -93,25 +93,53 @@ watch(topLevel, (v) => {
 });
 
 const filterQuery = ref("");
-const showFiltered = computed(() => filterQuery.value.length);
+const tagFilters = ref(makeTagFilters());
+
+// In the syntax of the search page
+const searchQuery = computed(() => {
+	const clean = (text: string) => text.replace(/"/g, "");
+	const terms: string[] = [];
+	if (filterQuery.value.length > 2) {
+		terms.push(`path % "${clean(filterQuery.value)}"`);
+	}
+	const genres = parseGenres(tagFilters.value.genre).filter(g => clean(g).length > 1);
+	if (genres.length) {
+		terms.push(`(${genres.map(g => `genre % "${clean(g)}"`).join(" || ")})`);
+	}
+	const years = parseYears(tagFilters.value);
+	if (years && isFinite(years.from)) {
+		terms.push(`year >= ${years.from}`);
+	}
+	if (years && isFinite(years.to)) {
+		terms.push(`year <= ${years.to}`);
+	}
+	return terms.join(" && ");
+});
+
+const showFiltered = computed(() => filterQuery.value.length || searchQuery.value.length);
 
 const { state: filterResults, isLoading: filtering, error: filterError, execute: fetchFiltered } = useAsyncState(
 	async () => {
-		if (filterQuery.value.length < 2) {
+		const query = searchQuery.value;
+		if (!query) {
 			return Promise.resolve(undefined);
 		}
-		let paths = (await search(`path % "${filterQuery.value}"`)).paths;
+		let paths = (await search(query)).paths;
+		if (query != searchQuery.value) {
+			// Superseded by another request
+			return new Promise<string[]>(() => { });
+		}
 		paths.sort();
 		return paths;
 	},
 	undefined, { immediate: false, resetOnExecute: false }
 );
 
-watch(filterQuery, (to, from) => {
-	if (!filterResults.value || !to.startsWith(from)) {
+watch([filterQuery, searchQuery], ([to, toSearch], [from, fromSearch]) => {
+	if (!filterResults.value || !to.startsWith(from) || (to == from && toSearch != fromSearch)) {
 		filterTreeModel.value = [];
 	}
-	if (filterQuery.value.length > 2) {
+	if (toSearch && toSearch != fromSearch) {
 		fetchFiltered();
 	}
 });
@@ -301,5 +329,5 @@ function onNodesRestored() {
 	songs.request(treeModel.value.filter(n => n.leaf).map(n => n.key))
 }
 
-useHistory("files", [filterQuery]);
+useHistory("files", [filterQuery, tagFilters]);
 </script>

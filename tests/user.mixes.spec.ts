@@ -1,13 +1,13 @@
 import { test, expect, Page } from '@playwright/test';
 
 const mixes = [
-    { path: "Mixes/Morning.mp3", title: "Morning Mix", artists: ["Someone"], album: "Radio", duration: 3723 },
-    { path: "Mixes/Evening.m4a", title: "Evening Mix", artists: ["Someone Else"], duration: 1801 },
+    { path: "Mixes/Morning.mp3", title: "Morning Mix", artists: ["Someone"], album: "Radio", year: 2004, genres: ["House", "Disco"], duration: 3723 },
+    { path: "Mixes/Evening.m4a", title: "Evening Mix", artists: ["Someone Else"], year: 2015, duration: 1801 },
     { path: "Sets/untitled.flac", artists: ["Nobody"], duration: 5400 },
 ];
 
 async function openMixes(page: Page, first_songs = mixes) {
-    await page.route("**/api/mixes", route => route.fulfill({ json: { paths: mixes.map(m => m.path), first_songs } }));
+    await page.route("**/api/mixes", route => route.fulfill({ json: { paths: mixes.map(m => m.path), first_songs, guessed_genres: { "Mixes/Evening.m4a": ["Techno"] } } }));
     await page.goto("/#/albums");
     await page.getByTestId('sidebar').getByTestId('mixes').click();
     await expect(page).toHaveURL(/#\/mixes$/);
@@ -17,16 +17,47 @@ test("Mixes come from the server, without asking for every song", async ({ page 
     const requests: string[] = [];
     page.on("request", request => requests.push(new URL(request.url()).pathname));
     await openMixes(page);
-    const rows = page.locator('#main-content').getByTestId('song');
-    await expect(rows).toHaveText([/Morning Mix.*1:02:03/s, /Evening Mix.*30:01/s, /Nobody.*1:30:00/s]);
+    const rows = page.getByTestId('mix');
+    await expect(rows).toHaveText([/Nobody.*untitled.*1:30:00/s, /Someone.*Morning Mix.*House, Disco.*1:02:03/s, /Someone Else.*Evening Mix.*Techno\?.*30:01/s]);
     await expect(page.getByTestId('num-mixes')).toHaveText("3 mixes");
     expect(requests.filter(path => path == "/api/mixes")).toHaveLength(1);
     expect(requests.filter(path => path.startsWith("/api/flatten"))).toEqual([]);
 });
 
+test("Mixes can be sorted", async ({ page }) => {
+    await openMixes(page);
+    const rows = page.getByTestId('mix');
+    const sortBy = (key: string) => page.getByTestId('mix-sort').getByTestId(`sort-${key}`).click();
+    await expect(rows).toHaveText([/Nobody/, /Morning/, /Evening/]);
+    await sortBy('artist');
+    await expect(rows).toHaveText([/Evening/, /Morning/, /Nobody/]);
+    await sortBy('title');
+    await expect(rows).toHaveText([/Evening/, /Morning/, /untitled/]);
+    await sortBy('title');
+    await expect(rows).toHaveText([/untitled/, /Morning/, /Evening/]);
+    await sortBy('duration');
+    await expect(rows).toHaveText([/Evening/, /Morning/, /untitled/]);
+});
+
+test("Mixes can be filtered by genre and year", async ({ page }) => {
+    await openMixes(page);
+    const rows = page.getByTestId('mix');
+    const genre = page.locator('#filter-genre');
+    await genre.fill("disco");
+    await expect(rows).toHaveText([/Morning/]);
+    await genre.fill("disco, tech");
+    await expect(rows).toHaveText([/Morning/, /Evening/]);
+    await page.locator('#filter-from').fill("2010");
+    await expect(rows).toHaveText([/Evening/]);
+    await genre.fill("");
+    await page.locator('#filter-from').fill("2000");
+    await page.locator('#filter-to').fill("2004");
+    await expect(rows).toHaveText([/Morning/]);
+});
+
 test("Mixes can be filtered", async ({ page }) => {
     await openMixes(page);
-    const rows = page.locator('#main-content').getByTestId('song');
+    const rows = page.getByTestId('mix');
     for (const [query, name] of [["evening", /Evening Mix/], ["RADIO", /Morning Mix/], ["sets/", /Nobody/]] as const) {
         await page.locator('#filter').fill(query);
         await expect(rows).toHaveText([name]);
@@ -40,7 +71,7 @@ test("Mixes can be filtered", async ({ page }) => {
 
 test("Mixes keep their filter when going back", async ({ page }) => {
     await openMixes(page);
-    const rows = page.locator('#main-content').getByTestId('song');
+    const rows = page.getByTestId('mix');
     await page.locator('#filter').fill("evening");
     await expect(rows).toHaveCount(1);
     // Saved with a short delay

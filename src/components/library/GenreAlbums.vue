@@ -1,8 +1,7 @@
 <template>
     <div v-if="albums?.length" class="min-h-0 flex flex-col">
         <div class="min-h-0 flex flex-col">
-            <InputText class="mb-8 w-80" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
-                clearable />
+            <FilterBar class="mb-8" v-model:text="filter" v-model:filters="tagFilters" />
             <LetterIndex v-if="filteredAlbums.length" :names="names" :scroll-to-row="row => grid?.scrollToIndex(row)">
             <AlbumGrid ref="album-grid" class="-m-4 p-4 overflow-y-auto"
                 :albums="filteredAlbums" :show-artists="true">
@@ -38,15 +37,19 @@ import { useAsyncState } from '@vueuse/core';
 import { getGenreAlbums } from '@/api/endpoints';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Error from '@/components/basic/Error.vue';
-import InputText from '@/components/basic/InputText.vue';
+import FilterBar from '@/components/basic/FilterBar.vue';
 import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumGrid from '@/components/library/AlbumGrid.vue';
+import { makeTagFilters, useTagFilters } from '@/filters';
 import { saveScrollState, useHistory } from '@/history';
 
 const props = defineProps<{ name: string }>();
 
 const filter = ref("");
+const tagFilters = ref(makeTagFilters());
+const tags = useTagFilters(tagFilters);
+watch(() => tags.genres.value.length > 0, isNeeded => isNeeded && tags.load(), { immediate: true });
 
 const { state: albums, isLoading, error, execute: fetchAlbums } = useAsyncState(
     (name: string) => getGenreAlbums(name),
@@ -61,6 +64,9 @@ const filteredAlbums = computed(() => {
     }
     const query = filter.value.toLowerCase();
     return albums.value.filter(a => {
+        if (!tags.matchesAlbum(a)) {
+            return false;
+        }
         if (!query.length) {
             return true;
         }
@@ -78,7 +84,7 @@ const filteredAlbums = computed(() => {
 
 const names = computed(() => filteredAlbums.value.map(a => a.name));
 
-if (!useHistory("genre-albums", [albums, filter, saveScrollState(viewport)])) {
+if (!useHistory("genre-albums", [albums, filter, saveScrollState(viewport), tagFilters])) {
     fetchAlbums(0, props.name);
 }
 

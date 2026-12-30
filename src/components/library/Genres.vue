@@ -3,8 +3,7 @@
         <PageHeader title="Genres" caption="Explore music by genre tags." />
 
         <div v-if="genres && genres.length" class="grow min-h-0 flex flex-col">
-            <InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
-                clearable />
+            <FilterBar class="mb-4 lg:mb-8" v-model:text="filter" v-model:filters="tagFilters" years-only />
             <LetterIndex v-if="filtered.length" :names="names" :scroll-to-row="scrollToGenre">
             <div ref="viewport" class="flex flex-wrap gap-2 -mx-4 px-4 overflow-y-auto">
                 <Draggable v-for="genre of filtered" :make-payload="() => new DndPayloadGenre(genre.name)"
@@ -46,7 +45,7 @@
 <script setup lang="ts">
 import { vLink } from "@/link";
 import Icon from "@/components/basic/Icon.vue";
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAsyncState } from '@vueuse/core';
 
@@ -56,17 +55,22 @@ import Badge from '@/components/basic/Badge.vue';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';
-import InputText from '@/components/basic/InputText.vue';
+import FilterBar from '@/components/basic/FilterBar.vue';
 import LetterIndex from '@/components/basic/LetterIndex.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import { DndPayloadGenre } from '@/dnd';
+import { makeTagFilters, useTagFilters } from '@/filters';
 import { saveScrollState, useHistory } from '@/history';
 import { makeGenreURL } from '@/router';
 
 const router = useRouter();
 
 const viewport = useTemplateRef("viewport");
+
+const tagFilters = ref(makeTagFilters());
+const tags = useTagFilters(tagFilters);
+watch(() => !!tags.years.value, isNeeded => isNeeded && tags.load(), { immediate: true });
 
 const { state: genres, isLoading, error, execute: fetchGenres } = useAsyncState(
     () => getGenres(),
@@ -79,7 +83,7 @@ const filtered = computed(() => {
         return [];
     }
     let query = filter.value.toLowerCase();
-    return genres.value.filter(g => g.name.toLowerCase().includes(query));
+    return genres.value.filter(g => g.name.toLowerCase().includes(query) && tags.matchesGenre(g.name));
 });
 
 const filter = ref("");
@@ -97,7 +101,7 @@ function onGenreClicked(genre: GenreHeader) {
     router.push(makeGenreURL(genre.name));
 }
 
-if (!useHistory("genres", [genres, filter, saveScrollState(viewport)])) {
+if (!useHistory("genres", [genres, filter, saveScrollState(viewport), tagFilters])) {
     fetchGenres();
 }
 

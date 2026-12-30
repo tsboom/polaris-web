@@ -6,8 +6,7 @@
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
-                <InputText v-if="isComplete" class="w-64 xl:w-80" v-model="filter" id="filter"
-                    placeholder="Filter" icon="filter_alt" autofocus clearable />
+                <FilterBar v-if="isComplete" class="grow" v-model:text="filter" v-model:filters="tagFilters" />
                 <Switch class="ml-auto" v-model="preferences.albumDisplayMode"
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'list' }]"
                     data-pw="album-display-mode" />
@@ -15,7 +14,7 @@
 
             <div v-if="!filtered.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
-                    No albums match this filter.
+                    {{ tags.failed.value ? "Genres could not be loaded." : "No albums match this filter." }}
                 </BlankStateFiller>
             </div>
 
@@ -66,13 +65,14 @@ import { AlbumHeader } from "@/api/dto";
 import { getAlbums, getRandomAlbums, getRecentAlbums } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
-import InputText from "@/components/basic/InputText.vue";
+import FilterBar from "@/components/basic/FilterBar.vue";
 import LetterIndex from "@/components/basic/LetterIndex.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
+import { makeTagFilters, useTagFilters } from "@/filters";
 import { saveScrollState, useHistory } from "@/history";
 import { listLongAlbums } from "@/long-albums";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -144,11 +144,17 @@ watch(fetchedAlbums, () => {
 });
 
 const filter = ref("");
+const tagFilters = ref(makeTagFilters());
+const tags = useTagFilters(tagFilters);
+watch(() => tags.genres.value.length > 0, isNeeded => isNeeded && tags.load(), { immediate: true });
 const filtered = computed(() => {
     const query = filter.value.toLowerCase();
     return albums.value.filter(a => {
         if (!isComplete.value) {
             return true;
+        }
+        if (!tags.matchesAlbum(a)) {
+            return false;
         }
         if (!query.length) {
             return true;
@@ -173,7 +179,7 @@ function generateSeed() {
 }
 
 // The list may have been saved before it was loaded
-if (!useHistory("albums-by-view", [albums, filter, viewMode, seed, saveScrollState(viewport)]) || !albums.value.length) {
+if (!useHistory("albums-by-view", [albums, filter, viewMode, seed, saveScrollState(viewport), tagFilters]) || !albums.value.length) {
     fetchAlbums();
 }
 

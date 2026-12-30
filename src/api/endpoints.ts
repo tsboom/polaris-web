@@ -1,6 +1,7 @@
 import {
 	Account,
 	Album,
+	AlbumGenres,
 	AlbumHeader,
 	AlbumKey,
 	API_ARRAY_SEPARATOR,
@@ -13,6 +14,7 @@ import {
 	IndexStatus,
 	InitialSetup,
 	Listener,
+	Mixes,
 	MountDir,
 	NewSettings,
 	NewUser,
@@ -20,12 +22,14 @@ import {
 	Playlist,
 	PlaylistHeader,
 	SavePlaylistInput,
+	ServerSongTags,
 	Settings,
 	Song,
 	SongList,
 	User,
 	UserUpdate,
 } from "@/api/dto";
+import { rememberAlbums } from "@/known-albums";
 import { useSongsStore } from "@/stores/songs";
 import { useUserStore } from "@/stores/user";
 
@@ -197,7 +201,7 @@ export async function getGenre(name: string): Promise<Genre> {
 
 export async function getGenreAlbums(name: string): Promise<AlbumHeader[]> {
 	const response = await request(`/genre/${encodeURIComponent(name)}/albums`);
-	return await response.json();
+	return rememberAlbums(await response.json());
 }
 
 export async function getGenreArtists(name: string): Promise<ArtistHeader[]> {
@@ -218,18 +222,23 @@ export async function getGenreSongs(genre: string): Promise<SongList> {
 
 export async function getAlbums(): Promise<AlbumHeader[]> {
 	const response = await request("/albums");
-	return await response.json();
+	return rememberAlbums(await response.json());
+}
+
+// In no particular order
+export async function getAlbumGenres(): Promise<AlbumGenres[]> {
+	return (await request("/albums/genres")).json();
 }
 
 export async function getLongAlbums(): Promise<AlbumHeader[]> {
 	const response = await request("/albums/long");
-	return await response.json();
+	return rememberAlbums(await response.json());
 }
 
 // Files longer than 30 minutes
-export async function getMixes(): Promise<SongList> {
+export async function getMixes(): Promise<Mixes> {
 	const songs = useSongsStore();
-	const list: SongList = await (await request("/mixes")).json();
+	const list: Mixes = await (await request("/mixes")).json();
 	songs.ingest(list.first_songs);
 	songs.request(list.paths);
 	return list;
@@ -237,12 +246,12 @@ export async function getMixes(): Promise<SongList> {
 
 export async function getRandomAlbums(seed: number, offset: number, count: number): Promise<AlbumHeader[]> {
 	const response = await request(`/albums/random?seed=${seed}&offset=${offset}&count=${count}`);
-	return await response.json();
+	return rememberAlbums(await response.json());
 }
 
 export async function getRecentAlbums(offset: number, count: number): Promise<AlbumHeader[]> {
 	const response = await request(`/albums/recent?offset=${offset}&count=${count}`);
-	return await response.json();
+	return rememberAlbums(await response.json());
 }
 
 export async function getArtists(): Promise<ArtistHeader[]> {
@@ -252,7 +261,9 @@ export async function getArtists(): Promise<ArtistHeader[]> {
 
 export async function getArtist(name: string): Promise<Artist> {
 	const response = await request(`/artist/${encodeURIComponent(name)}`);
-	return await response.json();
+	const artist: Artist = await response.json();
+	rememberAlbums(artist.albums);
+	return artist;
 }
 
 export async function getAlbum(albumKey: AlbumKey): Promise<Album> {
@@ -373,6 +384,15 @@ export async function get_songs(paths: string[]): Promise<{ songs: Song[], not_f
 		headers: { "Content-Type": "application/json" },
 	});
 	return await response.json();
+}
+
+export async function requestSongTags(paths: string[]): Promise<ServerSongTags[]> {
+	const response = await request("/song_tags", {
+		method: "POST",
+		body: JSON.stringify({ paths }),
+		headers: { "Content-Type": "application/json" },
+	});
+	return response.json();
 }
 
 export async function get_peaks(path: string): Promise<Peaks> {

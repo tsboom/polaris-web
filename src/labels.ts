@@ -4,6 +4,7 @@ import { Song } from "@/api/dto";
 import { readFileLabel } from "@/file-metadata";
 import { createFileQueue } from "@/file-queue";
 import { getFileExtension } from "@/format";
+import { getServerTags } from "@/server-tags";
 
 // Ignore songs which are only scrolled past
 const DELAY = 200;
@@ -11,7 +12,10 @@ const DELAY = 200;
 // In these formats, record labels are usually in the `ORGANIZATION` tag. Polaris reads the `PUBLISHER` tag instead.
 const UNRELIABLE_FORMATS = new Set(["flac", "ogg", "opus"]);
 
-const albumLabels = createFileQueue("record label", readFileLabel, "");
+const albumLabels = createFileQueue("record label", readFileLabel, "", async path => {
+	const known = await getServerTags(path);
+	return known && (known.label || "");
+});
 
 // Songs from an album share the same label, so only one of its files has to be read
 function getAlbumKey(song: Song) {
@@ -32,13 +36,13 @@ export function getLabels(songs: Song[]): string {
 	return [...new Set(songs.map(getLabel).filter(l => l))].join(", ");
 }
 
-export function useLabelRequests(songs: MaybeRefOrGetter<Song[]>) {
+export function useLabelRequests(songs: MaybeRefOrGetter<Song[]>, delay = DELAY) {
 	watch(() => toValue(songs), (newSongs, _, onCleanup) => {
 		let cancels: (() => void)[] = [];
 		const timeout = setTimeout(() => {
 			const albums = new Map(newSongs.filter(isInFile).map(s => [getAlbumKey(s), s.path]));
 			cancels = [...albums].map(([key, path]) => albumLabels.request(key, path));
-		}, DELAY);
+		}, delay);
 		onCleanup(() => {
 			clearTimeout(timeout);
 			cancels.forEach(cancel => cancel());

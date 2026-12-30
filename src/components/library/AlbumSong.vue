@@ -65,7 +65,7 @@ const emit = defineEmits<{ "menu": [event: MouseEvent] }>();
 
 const isTouch = useTouch();
 
-const tags = useSongTags(() => song.path);
+const tags = useSongTags(() => song.path, 0);
 const comment = computed(() => tags.value.comment);
 
 const artists = computed(() => {

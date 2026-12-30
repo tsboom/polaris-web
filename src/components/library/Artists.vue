@@ -5,8 +5,7 @@
         <div v-if="artists.length" class="grow min-h-0 flex flex-col">
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
                 <!-- TODO tooltips -->
-                <InputText class="w-64 xl:w-80" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt"
-                    autofocus clearable />
+                <FilterBar class="grow" v-model:text="filter" v-model:filters="tagFilters" />
                 <!-- TODO tooltips -->
                 <Switch v-model="preferences.artistListMode"
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]"
@@ -51,13 +50,14 @@ import { ArtistHeader } from "@/api/dto";
 import { getArtists } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
-import InputText from "@/components/basic/InputText.vue";
+import FilterBar from "@/components/basic/FilterBar.vue";
 import LetterIndex from "@/components/basic/LetterIndex.vue";
 import Switch from "@/components/basic/Switch.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import ArtistGrid from "@/components/library/ArtistGrid.vue";
 import ArtistList from "@/components/library/ArtistList.vue";
+import { makeTagFilters, useTagFilters } from "@/filters";
 import { saveScrollState, useHistory } from "@/history";
 import { usePreferencesStore } from "@/stores/preferences";
 
@@ -73,6 +73,9 @@ watch(fetchedArtists, (a) => {
 });
 
 const filter = ref("");
+const tagFilters = ref(makeTagFilters());
+const tags = useTagFilters(tagFilters);
+watch(() => !!tags.years.value, isNeeded => isNeeded && tags.load(), { immediate: true });
 
 type ArtistRole = "performer" | "composer" | "lyricist";
 const roleFilter: Ref<ArtistRole> = ref("performer");
@@ -92,7 +95,7 @@ function isRelevant(artist: ArtistHeader) {
 const filtered = computed(() => {
     const query = filter.value.toLowerCase();
     return artists.value.filter(a => {
-        if (!isRelevant(a)) {
+        if (!isRelevant(a) || !tags.matchesArtist(a)) {
             return false;
         }
         switch (roleFilter.value) {
@@ -132,6 +135,6 @@ const saveArtists = {
     restore: (v: ArtistHeader[]) => artists.value = v,
 };
 
-useHistory("artists", [saveArtists, filter, roleFilter, saveScrollState(viewport)]);
+useHistory("artists", [saveArtists, filter, roleFilter, saveScrollState(viewport), tagFilters]);
 
 </script>
