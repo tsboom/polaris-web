@@ -90,6 +90,11 @@ export function useSmoothPlayback(audio: Readonly<Ref<HTMLAudioElement | null>>)
 		isHolding,
 		holdProgress,
 		holdForStart: () => hold(START_CUSHION),
+		// Also starts over when the song was already loading at another position
+		holdForSeek: () => {
+			isHolding.value = false;
+			hold(START_CUSHION);
+		},
 		holdForRefill: () => hold(REFILL_CUSHION),
 		release,
 	};

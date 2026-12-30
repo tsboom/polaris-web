@@ -7,7 +7,8 @@
         </div>
 
         <div
-            class="min-w-0 flex flex-col px-3 py-2 lg:ml-4 lg:p-0 border border-t-0 rounded-b-lg border-ls-200 dark:border-ds-700 lg:border-0 text-md lg:text-sm">
+            class="min-w-0 flex px-3 py-2 lg:ml-4 lg:p-0 border border-t-0 rounded-b-lg border-ls-200 dark:border-ds-700 lg:border-0 text-md lg:text-sm">
+            <div class="min-w-0 flex flex-col">
 
             <div v-if="albumName" v-link="!!albumURL" @click="onAlbumClicked"
                 class="mb-2 text-ls-900 dark:text-ds-200 overflow-hidden text-ellipsis"
@@ -33,6 +34,11 @@
             <div v-else-if="!song" class="rounded-full w-12 h-2.5 my-[5px] bg-ls-200 dark:bg-ds-700" />
 
             <PlayerDetails v-if="song" :path="song.path" class="text-ls-500 dark:text-ds-400" />
+            </div>
+            <!-- In the middle of the space next to the text -->
+            <div v-if="ghost" class="grow shrink-0 pl-3 flex items-center justify-center">
+                <MobileGhost large />
+            </div>
         </div>
     </div>
 </template>
@@ -45,12 +51,15 @@ import { useRouter } from "vue-router";
 import { makeThumbnailURL } from '@/api/endpoints';
 import AlbumArt from '@/components/AlbumArt.vue';
 import PlayerDetails from '@/components/playback/PlayerDetails.vue';
+import MobileGhost from '@/components/terminal/MobileGhost.vue';
 import { isFakeArtist } from '@/format';
 import { usePlaybackStore } from '@/stores/playback';
 import { makeAlbumURLFromSong, makeArtistURL } from '@/router';
 
 const props = defineProps<{
     miniPlayer: boolean,
+    // Next to the name of the album
+    ghost?: boolean,
 }>();
 
 interface Artist {

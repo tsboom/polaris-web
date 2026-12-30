@@ -248,6 +248,76 @@ test("the played part of the waveform has moving colors", async ({ page }) => {
     await expect.poll(getPlayState).toBe('paused');
 });
 
+test("selecting a part of the waveform plays it, and shows loading until it is there", async ({ page }) => {
+    const audio = makeSilence(60);
+    let isSlow = false;
+    await page.route("**/api/audio/**", async route => {
+        // In pieces, like songs that are too large to download at once
+        const start = Number(/bytes=(\d+)-/.exec(route.request().headers()["range"] || "bytes=0-")![1]);
+        const end = Math.min(start + 80000, audio.length) - 1;
+        while (isSlow && start > 0) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        await route.fulfill({
+            status: 206,
+            body: audio.subarray(start, end + 1),
+            headers: { "Content-Type": "audio/wav", "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${audio.length}` },
+        }).catch(() => {});
+    });
+    await page.goto("/#/albums");
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('queue-all').click();
+    const titleBar = page.getByTestId('title-bar');
+    await expect(titleBar).toHaveClass(/is-moving/);
+
+    const waveform = page.getByRole('slider', { name: 'Position in the song' });
+    const time = () => page.evaluate(() => document.querySelector('audio')!.currentTime);
+    const selectAt = async (fraction: number) => {
+        const { width, height } = (await waveform.boundingBox())!;
+        await waveform.click({ position: { x: width * fraction, y: height / 2 } });
+    };
+    isSlow = true;
+    await selectAt(0.75);
+    await expect(titleBar).toContainText('Loading');
+    expect(await time()).toBeCloseTo(45, 0);
+    isSlow = false;
+    await expect(titleBar).toHaveClass(/is-moving/);
+    await expect.poll(time).toBeGreaterThan(45.2);
+    expect(await time()).toBeLessThan(52);
+
+    // Also when the song was paused
+    await page.getByTestId('toggle-playback').click();
+    await expect(titleBar).not.toHaveClass(/is-moving/);
+    await selectAt(0.25);
+    await expect(titleBar).toHaveClass(/is-moving/);
+    expect(await time()).toBeGreaterThan(14);
+    expect(await time()).toBeLessThan(20);
+});
+
+test("the player on small screens has centered buttons, a small volume button and a ghost", async ({ page }) => {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 640 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto("/#/now-playing");
+        const box = (await page.getByTestId('toggle-playback').boundingBox())!;
+        expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
+        const next = (await page.getByTestId('next').boundingBox())!;
+        const button = page.getByTestId('volume-button');
+        expect(next.x + next.width).toBeLessThan((await button.boundingBox())!.x);
+
+        const slider = page.getByTestId('player').getByRole('slider', { name: 'Volume' });
+        await expect(slider).toHaveCount(0);
+        await button.click();
+        await expect(slider).toBeInViewport({ ratio: 1 });
+        await page.getByTestId('mute').click();
+        await expect(slider).toHaveAttribute('aria-valuetext', '0%');
+        await page.getByTestId('mute').click();
+        await expect(slider).not.toHaveAttribute('aria-valuetext', '0%');
+        await page.getByTestId('title-bar').click({ position: { x: viewport.width / 2, y: 20 } });
+        await expect(slider).toHaveCount(0);
+        await expect(page.getByTestId('mobile-ghost').locator('pre')).toBeInViewport({ ratio: 1 });
+    }
+});
+
 test("every album is listed, and LPs are the long ones", async ({ page }) => {
     const makeSongs = (album: string, titles: string[], duration: number) => titles.map((title, i) =>
         ({ path: `${album}/${i}.mp3`, title, album, artists: ['Someone'], duration }));

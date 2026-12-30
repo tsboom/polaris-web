@@ -7,7 +7,7 @@
 			'p-4 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
 		}">
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
-		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
+		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @loadedmetadata="onLoadedMetadata" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
 		<TitleBar v-if="mode == 'mini' && preferences.isTerminal" size="mini" @open="router.push('/now-playing')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
@@ -19,17 +19,16 @@
 		<div v-if="mode == 'full' && preferences.isTerminal" class="absolute z-10 top-[3.25rem] left-4 py-1.5">
 			<MobileListeners />
 		</div>
-		<MobileGhost v-if="mode == 'full' && preferences.isTerminal" class="absolute top-[3.25rem] right-4" />
 		<div v-if="mode == 'full' && !preferences.isTerminal" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />
 			<Button icon="queue_music" severity="tertiary" size="lg" title="Show playlist" aria-label="Show playlist"
 				data-pw="open-queue" @click="router.push('/queue')" />
 		</div>
-		<PlayerAlbum :mini-player="isMiniPlayer" class="lg:basis-80 min-w-0 min-h-0 lg:grow shrink short:row-span-2 short:h-full short:justify-center" />
+		<PlayerAlbum :mini-player="isMiniPlayer" :ghost="mode == 'full' && preferences.isTerminal" class="lg:basis-80 min-w-0 min-h-0 lg:grow shrink short:row-span-2 short:h-full short:justify-center" />
 		<PlayerSong :mini-player="isMiniPlayer" :seconds-played="secondsPlayed" :duration="duration"
-			:progress="trackProgress" @seek="seekTo" class="lg:grow-[8] lg:basis-80 min-w-32 lg:mx-8 xl:mx-16" />
-		<PlayerControls class="lg:basis-80 lg:min-w-0 lg:grow lg:shrink" v-model:volume="volume" :paused="paused"
+			:progress="trackProgress" @seek="seekTo" @select="playFrom" class="lg:grow-[8] lg:basis-80 min-w-32 lg:mx-8 xl:mx-16" />
+		<PlayerControls :compact="mode == 'full'" class="lg:basis-80 lg:min-w-0 lg:grow lg:shrink" v-model:volume="volume" :paused="paused"
 			:buffering="buffering" :error="error" @play="play" @pause="pause" @previous="skipPrevious"
 			@next="skipNext" />
 		</template>
@@ -47,7 +46,6 @@ import MiniPlayer from "@/components/playback/MiniPlayer.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
-import MobileGhost from "@/components/terminal/MobileGhost.vue";
 import MobileListeners from "@/components/terminal/MobileListeners.vue";
 import TitleBar from "@/components/terminal/TitleBar.vue";
 import notify from "@/notify";
@@ -76,9 +74,10 @@ const duration = ref(1);
 const paused = ref(true);
 const waiting = ref(false);
 let playingSince = 0;
+let pendingSeek: number | null = null;
 const error: Ref<string | null> = ref(null);
 const htmlAudio = useTemplateRef("htmlAudio");
-const { isHolding, holdProgress, holdForStart, holdForRefill, release } = useSmoothPlayback(htmlAudio);
+const { isHolding, holdProgress, holdForStart, holdForSeek, holdForRefill, release } = useSmoothPlayback(htmlAudio);
 const buffering = computed(() => (waiting.value || isHolding.value) && !paused.value && !error.value);
 
 watch([paused, buffering, error, () => playback.currentTrack], () => {
@@ -123,7 +122,7 @@ const volume = computed({
 useTimeoutPoll(() => {
 	if (htmlAudio.value) {
 		secondsPlayed.value = htmlAudio.value.currentTime;
-		duration.value = htmlAudio.value.duration || 1;
+		duration.value = getDuration(htmlAudio.value);
 	}
 }, 1000 / 60, { immediate: true });
 
@@ -138,6 +137,7 @@ const trackProgress = computed(() => {
 });
 
 watch(audioURL, url => {
+	pendingSeek = null;
 	audioSource.value = url ? preloader.take(url) : null;
 	playFromStart();
 }, { flush: "sync" });
@@ -168,10 +168,11 @@ function playFromStart() {
 		paused.value = false;
 		waiting.value = false;
 		playingSince = 0;
+		// Not after it starts, when another part of the song may have been selected already
+		htmlAudio.value.currentTime = 0;
 		holdForStart();
 		try {
 			await htmlAudio.value.play();
-			htmlAudio.value.currentTime = 0;
 		} catch (e) {
 			// https://developer.chrome.com/blog/play-request-was-interrupted/
 			// This .play() promise will be rejected if we skip to a different
@@ -231,6 +232,36 @@ function seekTo(seconds: number) {
 		return;
 	}
 	htmlAudio.value.currentTime = seconds;
+	pendingSeek = htmlAudio.value.readyState == HTMLMediaElement.HAVE_NOTHING ? seconds : null;
+	// Shows that the song is loading, until this part of it is there
+	if (!htmlAudio.value.paused) {
+		holdForSeek();
+	}
+}
+
+// Selecting a part of the song also plays it
+function playFrom(seconds: number) {
+	if (!htmlAudio.value || error.value) {
+		return;
+	}
+	seekTo(seconds);
+	if (htmlAudio.value.paused) {
+		play();
+		holdForSeek();
+	}
+}
+
+// Not every browser remembers a position that was set before it knew anything about the song
+function onLoadedMetadata() {
+	if (htmlAudio.value && pendingSeek != null && Math.abs(htmlAudio.value.currentTime - pendingSeek) > 1) {
+		htmlAudio.value.currentTime = pendingSeek;
+	}
+	pendingSeek = null;
+}
+
+// The library knows how long a song is before the browser does
+function getDuration(audio: HTMLAudioElement) {
+	return audio.duration || playback.currentSong?.duration || 1;
 }
 
 function onEnded(event: Event) {

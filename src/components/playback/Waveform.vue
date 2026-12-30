@@ -1,7 +1,7 @@
 <template>
     <div ref="root" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0" :aria-valuemax="Math.round(duration)"
         :aria-valuenow="secondsPlayed" :aria-valuetext="`${formatDuration(secondsPlayed)} of ${formatDuration(Math.round(duration))}`"
-        @keydown="onKeyDown" class="cursor-pointer relative touch:touch-none" :draggable="!isTouch" @click="seekToCursor"
+        @keydown="onKeyDown" class="cursor-pointer relative touch:touch-none" :draggable="!isTouch" @click="onClick"
         @touchstart.passive="beginDrag" @touchend="endDrag" @touchcancel="endDrag" @dragstart="onDragStart"
         @dragend="endDrag">
         <!--
@@ -49,7 +49,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+    // With the keyboard
     "seek": [seconds: number],
+    // With a mouse or finger
+    "select": [seconds: number],
 }>();
 
 const root = useTemplateRef("root");
@@ -73,7 +76,19 @@ function onDragStart(event: DragEvent) {
 }
 
 function seekToCursor() {
-    emit("seek", props.duration * Math.max(0, Math.min(mouseX.value / width.value, 1)));
+    select(mouseX.value / width.value);
+}
+
+// The waveform may have moved since the last time the mouse did
+function onClick(event: MouseEvent) {
+    const { left, width } = root.value!.getBoundingClientRect();
+    select((event.clientX - left) / width);
+}
+
+function select(progress: number) {
+    if (props.path && !isNaN(progress)) {
+        emit("select", props.duration * Math.max(0, Math.min(progress, 1)));
+    }
 }
 
 const secondsPlayed = computed(() => Math.round(props.progress * props.duration));

@@ -1,7 +1,10 @@
 <template>
     <div class="relative lg:static flex gap-4 items-center justify-center lg:justify-end">
-        <PlaybackError v-if="error" :error="error" />
-        <Spinner v-else-if="debouncedBuffering" class="text-ls-700 dark:text-ls-500" />
+        <!-- Next to the buttons on small screens, which keeps these in the middle -->
+        <div v-if="error || debouncedBuffering" :class="{ 'absolute left-2': compact }" data-pw="player-status">
+            <PlaybackError v-if="error" :error="error" />
+            <Spinner v-else class="text-ls-700 dark:text-ls-500" />
+        </div>
         <div class="flex gap-2 items-center">
 
             <button type="button" @click="skipPrevious" :aria-disabled="!playback.hasPrevious()" aria-label="Previous song" data-pw="previous"
@@ -28,7 +31,8 @@
 
         </div>
 
-        <div v-if="canSetVolume" class="flex items-center gap-0.5">
+        <VolumeButton v-if="canSetVolume && compact" v-model="volume" @toggle-mute="toggleMute" class="!absolute right-0" />
+        <div v-else-if="canSetVolume" class="flex items-center gap-0.5">
             <button type="button" @click="toggleMute" :aria-label="isQuiet ? 'Unmute' : 'Mute'" class="flex"
                 :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
                 <Icon :name="isQuiet ? (preferences.isTerminal ? 'volume_off' : 'volume_mute') : 'volume_down'" real />
@@ -45,6 +49,7 @@ import { refDebounced } from "@vueuse/core";
 
 import Slider from "@/components/basic/Slider.vue";
 import Spinner from "@/components/basic/Spinner.vue";
+import VolumeButton from "@/components/playback/VolumeButton.vue";
 import PlaybackError from "@/components/playback/PlaybackError.vue";
 import { usePlaybackStore } from "@/stores/playback";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -56,6 +61,8 @@ const props = defineProps<{
     buffering: boolean,
     error: string | null,
     paused: boolean,
+    // On small screens, where the player fills the screen
+    compact?: boolean,
 }>();
 
 const volume = defineModel<number>("volume", { required: true, });

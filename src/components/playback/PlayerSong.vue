@@ -27,7 +27,7 @@
             <div class="w-10 text-right">
                 {{ currentTrack ? formatDuration(props.secondsPlayed) : "-:--" }}
             </div>
-            <Waveform :path="currentTrack?.path" :duration="duration" :progress="progress" @seek="s => emit('seek', s)"
+            <Waveform :path="currentTrack?.path" :duration="duration" :progress="progress" @seek="s => emit('seek', s)" @select="s => emit('select', s)"
                 class="grow h-8" />
             <div class="w-10">
                 {{ song && song.duration ? formatDuration(song.duration) : "-:--" }}
@@ -66,7 +66,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    "seek": [progress: number],
+    "seek": [seconds: number],
+    "select": [seconds: number],
 }>();
 
 // The artist is also next to the album cover
