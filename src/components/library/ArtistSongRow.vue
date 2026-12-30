@@ -1,5 +1,5 @@
 <template>
-    <div data-pw="artist-song" class="h-full px-3 rounded-sm flex items-center gap-3 whitespace-nowrap text-xs"
+    <div data-pw="artist-song" class="grow min-w-0 h-full px-3 rounded-sm flex items-center gap-3 whitespace-nowrap text-xs"
         :class="rowClass">
         <template v-if="song">
             <button type="button" :class="artistSongColumns.add" data-pw="queue-song" title="Add to playlist"

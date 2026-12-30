@@ -70,3 +70,19 @@ test("Long titles are not cut off in the song table", async ({ page }) => {
     await expect(cell).toBeVisible();
     await expect.poll(() => cell.evaluate(e => e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth)).toBe(true);
 });
+
+test("Song table columns line up with their headers", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto("/");
+    await page.getByTestId('sidebar').getByTestId('artists').click();
+    await page.getByText('Khemmis', { exact: true }).click();
+    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await expect(page.getByTestId('artist-song').getByTestId('queue-song')).toHaveCount(5);
+    const getOffset = () => page.getByTestId('artist-songs').evaluate(table => {
+        const lefts = (e: Element) => [...e.children].map(c => c.getBoundingClientRect().left);
+        const header = lefts(table.querySelector('[data-pw=sort-title]')!.closest('.border-b')!);
+        const rows = [...table.querySelectorAll('[data-pw=artist-song]')].map(lefts);
+        return Math.max(...rows.flatMap(row => row.map((left, i) => Math.abs(left - header[i]))));
+    });
+    await expect.poll(getOffset).toBeLessThan(1);
+});
