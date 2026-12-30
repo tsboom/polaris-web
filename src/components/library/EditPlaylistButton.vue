@@ -1,0 +1,104 @@
+<template>
+    <Button v-bind="$attrs" :label="iconOnly ? undefined : 'Edit'" icon="edit" severity="secondary" :title="title" :aria-label="title"
+        data-pw="edit-playlist" @click="edit" />
+    <Teleport to="body">
+        <!-- Keys typed here must not reach the shortcuts of the page -->
+        <dialog v-if="isAsking" ref="dialog" aria-labelledby="edit-playlist-title" data-pw="edit-playlist-dialog" @close="isAsking = false"
+            @keydown.stop @click.self="dialog?.close()"
+            class="w-96 max-w-[calc(100vw-2rem)] p-0 rounded-md border border-ls-300 dark:border-ds-700 bg-ls-0 dark:bg-ds-900 text-ls-900 dark:text-ds-0 backdrop:bg-black/60">
+            <div class="p-6 flex flex-col gap-4 text-sm">
+                <h2 id="edit-playlist-title" class="term-title text-lg font-semibold">Replace unsaved songs?</h2>
+                <p class="[overflow-wrap:anywhere]">
+                    {{ `The ${pluralize('song', playback.playlist.length)} in “${playback.name || 'New Playlist'}” (${playback.playlist.length}) will be lost unless you save first. Editing “${name}” replaces them.` }}
+                </p>
+                <div class="flex justify-end gap-2">
+                    <Button label="Cancel" severity="secondary" autofocus data-pw="cancel-edit-playlist" @click="dialog?.close()" />
+                    <Button label="Replace" severity="primary" data-pw="confirm-edit-playlist" @click="replace" />
+                </div>
+            </div>
+        </dialog>
+    </Teleport>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, ref, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
+
+import { getPlaylist } from "@/api/endpoints";
+import Button from "@/components/basic/Button.vue";
+import { pluralize } from "@/format";
+import { useMobileLayout } from "@/layout";
+import notify from "@/notify";
+import { usePlaybackStore } from "@/stores/playback";
+import { usePlaylistsStore } from "@/stores/playlists";
+import { usePreferencesStore } from "@/stores/preferences";
+
+defineOptions({ inheritAttrs: false });
+
+// Only for playlists from the current user
+const props = defineProps<{ name: string, iconOnly?: boolean }>();
+
+const isMobile = useMobileLayout();
+const playback = usePlaybackStore();
+const playlists = usePlaylistsStore();
+const preferences = usePreferencesStore();
+const router = useRouter();
+
+const title = computed(() => `Edit ${props.name}`);
+const dialog = useTemplateRef("dialog");
+const isAsking = ref(false);
+
+async function edit() {
+    if (playback.playlist.length && playback.name == props.name) {
+        // Already being edited
+        showPlaylist();
+    } else if (await hasUnsavedSongs()) {
+        isAsking.value = true;
+        await nextTick();
+        dialog.value?.showModal();
+    } else {
+        await open();
+    }
+}
+
+async function hasUnsavedSongs() {
+    const paths = playback.playlist.map(e => e.path);
+    if (!paths.length) {
+        return false;
+    }
+    try {
+        if (!playback.name || !(await playlists.fetchList()).some(p => p.name == playback.name)) {
+            return true;
+        }
+        const saved = (await getPlaylist(playback.name)).songs.paths;
+        return saved.length != paths.length || saved.some((path, i) => path != paths[i]);
+    } catch (e) {
+        return true;
+    }
+}
+
+async function replace() {
+    dialog.value?.close();
+    await open();
+}
+
+async function open() {
+    try {
+        const { songs } = await getPlaylist(props.name);
+        playback.openPlaylist(props.name, songs.paths);
+    } catch (e) {
+        const throttle = false;
+        notify("Playlist Error", null, "This playlist could not be opened.", throttle);
+        return;
+    }
+    showPlaylist();
+}
+
+function showPlaylist() {
+    if (isMobile.value) {
+        router.push("/queue");
+    } else {
+        preferences.setPlaylistCollapsed(false);
+    }
+}
+</script>

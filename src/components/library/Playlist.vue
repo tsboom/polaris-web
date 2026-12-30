@@ -7,6 +7,9 @@
                 <span v-if="playlist" class="ml-4 italic whitespace-nowrap text-xs text-ls-500 dark:text-ds-500"
                     v-text="formatLongDuration(playlist.duration)" />
             </template>
+            <template v-if="!owner" #before-actions>
+                <EditPlaylistButton :name="name" class="grow" />
+            </template>
         </PageHeader>
 
         <PlaylistDescription v-if="playlist?.description != undefined" :name="name" :description="playlist.description"
@@ -67,6 +70,7 @@ import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
 import Toggle from '@/components/basic/Toggle.vue';
 import SongList from '@/components/SongList.vue';
+import EditPlaylistButton from '@/components/library/EditPlaylistButton.vue';
 import PlaylistDescription from '@/components/library/PlaylistDescription.vue';
 import VisibilityIcon from '@/components/library/VisibilityIcon.vue';
 import { makeGenreURL } from '@/router';

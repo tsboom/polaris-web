@@ -64,6 +64,10 @@ export const usePreferencesStore = defineStore("preferences", () => {
 		textScale.value = newScale;
 	}
 
+	function setPlaylistCollapsed(isCollapsed: boolean) {
+		playlistCollapsed.value = isCollapsed;
+	}
+
 	function resetTheme() {
 		theme.value = getDefaultTheme();
 		pickedAccentHue.value = -1;
@@ -91,6 +95,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
 		searchResultsDisplayMode,
 		savedPlaylistDisplayMode,
 
+		setPlaylistCollapsed,
 		setTextScale,
 		setTheme,
 		resetTheme,

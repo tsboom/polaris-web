@@ -6,7 +6,7 @@
 				clearable />
 			<LetterIndex :names="names" :scroll-to-row="scrollToPlaylist">
 			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
-				<div v-if="sorted.length" class="grid gap-x-4 divide-y divide-ls-200 dark:divide-ds-700"
+				<div v-if="sorted.length" class="grid gap-x-2.5 divide-y divide-ls-200 dark:divide-ds-700"
 					:class="{ 'min-w-[36rem]': playlists.canShare && !isPhone }" :style="{ gridTemplateColumns }">
 					<div class="pb-2 grid grid-cols-subgrid col-span-full items-center text-xs font-semibold text-ls-500 dark:text-ds-400">
 						<div />
@@ -19,7 +19,10 @@
 					<div v-for="playlist in sorted" :key="JSON.stringify([playlist.owner, playlist.name])"
 						data-pw="saved-playlist"
 						class="grid grid-cols-subgrid col-span-full items-center py-4 text-xs text-ls-500 dark:text-ds-500">
-						<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" @click="play(playlist)" />
+						<div class="flex gap-2">
+							<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" title="Play" aria-label="Play" @click="play(playlist)" />
+							<EditPlaylistButton v-if="!getOtherOwner(playlist)" :name="playlist.name" icon-only class="w-11 shrink-0" />
+						</div>
 						<div v-for="column of columns" :key="column.key" :class="column.class">
 							<template v-if="column.key == 'name'">
 								<span v-link @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
@@ -27,8 +30,10 @@
 									font-semibold text-sm
 									text-ls-700 dark:text-ds-300
 									hover:text-accent-600 hover:underline" />
-								<div v-if="isPhone && playlists.canShare" class="mt-1"
-									v-text="`${playlist.owner} · ${playlist.num_songs} ${pluralize('song', playlist.num_songs ?? 0)} · ${playlist.is_public ? 'Public' : 'Private'}`" />
+								<div v-if="isPhone && playlists.canShare" class="mt-1">
+									{{ `${playlist.owner} · ${playlist.num_songs} ${pluralize('song', playlist.num_songs ?? 0)} · ` }}
+									<VisibilityIcon :is-public="!!playlist.is_public" class="!text-base" />
+								</div>
 								<div v-if="playlist.description" v-text="playlist.description" :title="playlist.description"
 									class="mt-1 line-clamp-3" data-pw="playlist-description" />
 							</template>
@@ -90,6 +95,7 @@ import LetterIndex from "@/components/basic/LetterIndex.vue";
 import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
+import EditPlaylistButton from "@/components/library/EditPlaylistButton.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
@@ -153,7 +159,7 @@ const { width } = useElementSize(viewport);
 const showGenres = computed(() => width.value >= 960);
 
 const gridTemplateColumns = computed(() => [
-	"2.75rem",
+	"max-content",
 	...columns.value.map(c => c.width),
 	...(showGenres.value ? ["minmax(10rem, auto)"] : []),
 ].join(" "));

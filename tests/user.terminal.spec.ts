@@ -298,6 +298,71 @@ test("albums and genres have no button that replaces the playlist", async ({ pag
     await expect(page.getByRole('button', { name: "Play All" })).toHaveCount(0);
 });
 
+for (const [device, viewport] of [["computers", { width: 1280, height: 800 }], ["phones", { width: 390, height: 844 }]] as const) {
+    test(`saved playlists can be edited on ${device}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const name = `Edited ${Math.random()}`;
+        const isPhone = viewport.width < 960;
+        const songs = () => page.evaluate(() => JSON.parse(localStorage.getItem('testUser.playlist') || "[]").length);
+        const fill = async () => {
+            await page.goto("/#/albums");
+            await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+            const before = await songs();
+            await page.getByTestId('queue-all').click();
+            await expect.poll(songs).toBeGreaterThan(before);
+        };
+        const openQueue = () => isPhone ? page.goto("/#/queue") : Promise.resolve();
+
+        await fill();
+        const saved = await songs();
+        await openQueue();
+        await page.getByTestId('save-playlist').click();
+        await page.getByLabel('playlist name').fill(name);
+        await page.getByTestId('submit-save-playlist').click();
+        await page.goto("/#/playlists");
+        const row = page.getByTestId('saved-playlist').filter({ hasText: name });
+        const lock = row.getByRole('img', { name: 'Private' });
+        await expect(lock).toBeVisible();
+        expect(await lock.evaluate(e => getComputedStyle(e).fontFamily)).toContain('Material Icons');
+
+        // Nothing is lost, so there is no question
+        await openQueue();
+        await page.getByTestId('clear-playlist').click();
+        if (!isPhone) {
+            await page.getByTestId('toggle-playlist').click();
+        }
+        await page.goto("/#/playlists");
+        await row.getByTestId('edit-playlist').click();
+        await expect.poll(songs).toBe(saved);
+        await expect(page.getByTestId('edit-playlist-dialog')).toHaveCount(0);
+        await expect(page.getByTestId('playlist-songs')).toBeVisible();
+        await expect(page.getByRole('heading', { name })).toBeVisible();
+
+        // Unsaved songs are only replaced after a yes
+        await page.getByTestId('clear-playlist').click();
+        await fill();
+        await fill();
+        const unsaved = await songs();
+        await page.goto(`/#/playlists`);
+        await row.getByText(name).click();
+        await page.getByTestId('edit-playlist').click();
+        const dialog = page.getByTestId('edit-playlist-dialog');
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+        expect(await songs()).toBe(unsaved);
+        await page.getByTestId('edit-playlist').click();
+        await page.getByTestId('confirm-edit-playlist').click();
+        await expect.poll(songs).toBe(saved);
+
+        await page.goto("/#/playlists");
+        await row.getByText(name).click();
+        await page.getByTestId('delete-playlist').click();
+        await expect(page).toHaveURL(/#\/playlists$/);
+        await expect(page.getByTestId('saved-playlist').filter({ hasText: name })).toHaveCount(0);
+    });
+}
+
 test("rows of the file browser alternate, also in folders", async ({ page }) => {
     await page.route(/\/api\/browse/, route => {
         const isRoot = /browse\/?$/.test(new URL(route.request().url()).pathname);

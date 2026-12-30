@@ -224,6 +224,15 @@ export const usePlaybackStore = defineStore("playback", () => {
 		savePlaylist();
 	}
 
+	// Replaces the playlist, but not the current song
+	function openPlaylist(newName: string, tracks: string[]) {
+		interruptedKey.value = null;
+		playlist.value = tracks.map(path => { return { key: make_key(), path } });
+		name.value = newName;
+		songs.request(tracks);
+		savePlaylist();
+	}
+
 	function reset() {
 		name.value = "";
 		playbackOrder.value = "default";
@@ -314,6 +323,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 		hasPrevious,
 		hasNext,
 		next,
+		openPlaylist,
 		peekNext,
 		play,
 		playAlone,
