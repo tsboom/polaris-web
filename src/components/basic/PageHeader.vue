@@ -20,7 +20,8 @@
             class="hidden lg:flex xl:hidden border-l-8 border-ls-200 dark:border-ds-700 my-1 pl-2 h-7 items-center">
             <div v-text="caption" class="italic text-sm text-ls-400 dark:text-ds-500" />
         </div>
-        <div v-if="actions?.length" class="flex gap-2">
+        <div v-if="actions?.length" class="flex flex-wrap xl:flex-nowrap short:flex-nowrap gap-2">
+            <slot name="before-actions" />
             <Button v-for="action in actions" :label="action.label" :icon="action.icon" :disabled="action.disabled"
                 @click="action.action" :size="$slots.jumbo ? 'lg' : 'base'"
                 :severity="action.danger ? 'danger' : 'secondary'" :data-pw="action.testID" class="grow" />

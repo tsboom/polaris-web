@@ -34,6 +34,10 @@
 					</div>
 				</div>
 			</template>
+			<template #before-actions>
+				<Select v-if="album" v-model="fileType" :options="fileTypeOptions" class="relative z-20 w-28 shrink-0"
+					data-pw="file-type" title="File type" aria-label="File type" />
+			</template>
 		</PageHeader>
 
 		<div v-if="album" class="grow min-h-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
@@ -67,31 +71,27 @@
 						<span v-text="albumKey.name" /><span v-if="album.year" v-text="` (${album.year})`" />
 					</div>
 				</div>
-				<div class="grow min-w-0 min-h-0 self-stretch flex flex-col gap-6">
-					<Select v-model="fileType" :options="fileTypeOptions" class="relative z-20 w-36 shrink-0" data-pw="file-type"
-						title="File type" aria-label="File type" />
-					<div ref="viewport" class="grow min-h-0 -m-4 mb-0 p-4 overflow-y-auto flex flex-col gap-8"
-						tabindex="-1" @keydown="onKeyDown">
-						<div v-for="[discNumber, songs] of discs" class="flex flex-col">
-							<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
-							<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
-								@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
-								<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
-									:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
-									:is-last="index == songs.length - 1"
-									:file-type="fileType.value == getFileType(song.path) ? undefined : getFileType(song.path)"
-									@click="onSongClicked($event, song)"
-									@dblclick="!isTouch && playSong(song)"
-									@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
-									@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
-								<template #drag-preview="{ payload }">
-									<div class="flex items-center gap-2">
-										<span v-text="`music_note`" class="material-icons-round" />
-										<span v-text="payload.getDescription()" />
-									</div>
-								</template>
-							</Draggable>
-						</div>
+				<div ref="viewport" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto flex flex-col gap-8"
+					tabindex="-1" @keydown="onKeyDown">
+					<div v-for="[discNumber, songs] of discs" class="flex flex-col">
+						<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
+						<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
+							@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
+							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
+								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
+								:is-last="index == songs.length - 1"
+								:file-type="fileType.value == getFileType(song.path) ? undefined : getFileType(song.path)"
+								@click="onSongClicked($event, song)"
+								@dblclick="!isTouch && playSong(song)"
+								@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
+								@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
+							<template #drag-preview="{ payload }">
+								<div class="flex items-center gap-2">
+									<span v-text="`music_note`" class="material-icons-round" />
+									<span v-text="payload.getDescription()" />
+								</div>
+							</template>
+						</Draggable>
 					</div>
 				</div>
 			</div>
