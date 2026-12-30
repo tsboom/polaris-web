@@ -10,6 +10,8 @@
                 <div v-text="formatArtists(song.artists || song.album_artists || ['Unknown Artist'])" class="truncate text-xs"
                     :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" />
             </div>
+            <div v-else-if="song && simple" v-text="`${artistNames} - ${formatTitle(song)}`"
+                :title="`${artistNames} - ${formatTitle(song)}`" :class="wrapClass" />
             <div v-else-if="song" :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
                 {{ formatTrackShort(song) }}
                 <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
@@ -18,10 +20,11 @@
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
         <div v-if="!isTinyScreen" class="grow basis-0 min-w-0 pr-4">
-            <div v-if="song" v-text="formatTrackContext(song)" :title="formatTrackContext(song)" :class="wrapClass" />
+            <div v-if="song" v-text="simple ? artistNames : formatTrackContext(song)" data-pw="song-context"
+                :title="simple ? artistNames : formatTrackContext(song)" :class="wrapClass" />
             <div v-else class="-mr-8 bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
-        <div v-if="!isTinyScreen" class="basis-8 shrink-0 text-right mr-1">
+        <div v-if="!isTinyScreen && !simple" class="basis-8 shrink-0 text-right mr-1">
             <span v-if="song && song.track_number"> {{ formatTrackNumber(song) }}.</span>
         </div>
         <div v-if="!isTinyScreen" class="grow basis-0 min-w-0 pr-4">
@@ -34,11 +37,11 @@
             </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
-        <div v-if="!isTinyScreen" class="grow-[0.6] basis-0 min-w-0">
+        <div v-if="!isTinyScreen && !simple" class="grow-[0.6] basis-0 min-w-0">
             <div v-if="labels" v-text="labels" :title="labels" data-pw="song-label"
                 :class="[wrapClass, selected ? '' : 'text-ls-500 dark:text-ds-500']" />
         </div>
-        <div class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-file-type" title="File type"
+        <div v-if="!simple" class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-file-type" title="File type"
             :class="selected ? '' : 'text-ls-500 dark:text-ds-500'">
             <span v-if="song" v-text="getFileType(path)" />
         </div>
@@ -76,6 +79,8 @@ const props = defineProps<{
     focused: boolean,
     isCurrent?: boolean,
     showBpm?: boolean,
+    // Only the artwork, artists, title and duration
+    simple?: boolean,
 }>();
 
 const isMobile = useMobileLayout();
@@ -85,10 +90,18 @@ const song = computed(() => songs.cache.get(props.path));
 
 const tags = useSongTags(() => props.showBpm ? props.path : "");
 
-useLabelRequests(() => song.value ? [song.value] : []);
+useLabelRequests(() => song.value && !props.simple ? [song.value] : []);
 const labels = computed(() => song.value ? getLabel(song.value) : "");
 
+const artistNames = computed(() => {
+    const { artists, album_artists } = song.value || {};
+    return formatArtists(artists?.length ? artists : album_artists?.length ? album_artists : ["Unknown Artist"]);
+});
+
 const otherArtists = computed(() => {
+    if (props.simple) {
+        return ""; // Already with the other artists
+    }
     const { artists, album_artists } = song.value || {};
     return artists && album_artists && !equals(artists, album_artists) ? formatArtists(artists) : "";
 });

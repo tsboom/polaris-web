@@ -20,6 +20,13 @@ test("Can remove playlist songs", async ({ page }) => {
     await expect(page.getByTestId('playlist-song')).toHaveCount(4);
 });
 
+test("shows only the artist, title and duration of each song", async ({ page }) => {
+    const song = page.getByTestId('playlist-song').filter({ hasText: 'Blueberry' });
+    await expect(song.getByTestId('album-art')).toBeVisible();
+    await expect(song.getByTestId('song')).toHaveText(/^\s*Tobokegao\s*Blueberry.*\d+:\d\d\s*$/);
+    await expect(song).not.toContainText('Picnic');
+});
+
 test("Can jump to a track", async ({ page }) => {
     await page.getByTestId('playlist-song').getByText('Why').click({ clickCount: 2 });
     await expect(page.getByTestId('player')).toContainText('Why');
@@ -75,7 +82,6 @@ test("the player shows the file extension, tempo and comment", async ({ page }) 
     const player = page.getByTestId('player');
     await expect(player.getByTestId('player-file-extension')).toHaveText('.mp3');
     await expect(player.getByTestId('player-bpm')).toContainText('122 BPM');
-    await expect(page.getByTestId('playlist-song').getByTestId('song-bpm')).toHaveText(Array(5).fill('122'));
     await player.getByTestId('song-comment').hover();
     await expect(page.getByTestId('comment-popup')).toHaveText("Recorded on a rainy night");
 
