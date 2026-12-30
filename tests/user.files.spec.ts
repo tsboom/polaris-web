@@ -14,13 +14,14 @@ test("can filter content", async ({ page }) => {
     await expect(page.getByText('Tobokegao')).not.toBeVisible();
 });
 
-test("can double click to queue a song", async ({ page }) => {
+test("can double click to play a song without adding it to the playlist", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('clear-playlist').click({ force: true });
     await page.getByTestId('node').filter({ hasText: 'Khemmis' }).getByTestId('toggle').click();
     await page.getByTestId('node').filter({ hasText: 'Hunted' }).getByTestId('toggle').click();
     await page.getByText('Three Gates').click({ clickCount: 2 });
-    await expect(page.getByTestId('playlist-song')).toHaveCount(1);
+    await expect(page.getByTestId('player')).toContainText('Three Gates');
+    await expect(page.getByTestId('playlist-song')).toHaveCount(0);
 });
 
 test("can drag and drop a song to playlist", async ({ page }) => {

@@ -298,9 +298,7 @@ function onSongClicked(event: MouseEvent, song: Song) {
 }
 
 function playSong(song: Song) {
-	playback.clear();
-	playback.stop();
-	playback.queueTracks([song.path]);
+	playback.playAlone(song.path);
 }
 
 function onSongRightClicked(event: MouseEvent, song: Song) {
@@ -330,10 +328,10 @@ async function queueSelection(replace: boolean) {
 	}
 
 	if (replace) {
-		playback.clear();
-		playback.stop();
+		playback.playSelection(tracks);
+	} else {
+		playback.queueTracks(tracks);
 	}
-	playback.queueTracks(tracks);
 }
 
 function snapScrolling() {

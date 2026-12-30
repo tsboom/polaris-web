@@ -38,6 +38,8 @@ export const usePlaybackStore = defineStore("playback", () => {
 	// Picked in advance, so that the next song can be downloaded before it is needed
 	const nextRandomTrack: Ref<PlaylistEntry | null> = ref(null);
 	const duration = ref(0);
+	// Where the playlist was when a song outside of it started
+	const interruptedKey: Ref<number | null> = ref(null);
 
 	reset();
 
@@ -75,11 +77,13 @@ export const usePlaybackStore = defineStore("playback", () => {
 				newTrack = currentTrack.value || tracks[0];
 			} else {
 				const currentTrackIndex = tracks.findIndex(t => t.key == currentTrack.value?.key);
+				const interruptedIndex = tracks.findIndex(t => t.key == interruptedKey.value);
 
-				if (currentTrackIndex < 0) {
+				if (currentTrackIndex < 0 && interruptedIndex < 0) {
 					newTrack = tracks[0];
 				} else {
-					const newTrackIndex = currentTrackIndex + delta;
+					// Going back from a song outside the playlist returns to the one it interrupted
+					const newTrackIndex = currentTrackIndex >= 0 ? currentTrackIndex + delta : interruptedIndex + Math.max(0, delta);
 					if (newTrackIndex >= 0 && newTrackIndex < numTracks) {
 						newTrack = tracks[newTrackIndex];
 					} else if (order == "repeat-all") {
@@ -112,6 +116,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 	}
 
 	function play(track: PlaylistEntry) {
+		interruptedKey.value = null;
 		if (track != currentTrack.value) {
 			currentTrack.value = track;
 			elapsedSeconds.value = 0;
@@ -119,7 +124,29 @@ export const usePlaybackStore = defineStore("playback", () => {
 		savePlaybackState();
 	}
 
+	// Plays a song without changing the playlist, which continues afterwards
+	function playAlone(path: string) {
+		const isInPlaylist = playlist.value.some(t => t.key == currentTrack.value?.key);
+		const interrupted = isInPlaylist && currentTrack.value ? currentTrack.value.key : interruptedKey.value;
+		currentTrack.value = null; // The same song starts over
+		play({ key: make_key(), path });
+		interruptedKey.value = interrupted;
+		savePlaybackState();
+	}
+
+	// One song leaves the playlist alone. Several songs replace it.
+	function playSelection(paths: string[]) {
+		if (paths.length == 1) {
+			playAlone(paths[0]);
+		} else if (paths.length) {
+			clear();
+			stop();
+			queueTracks(paths);
+		}
+	}
+
 	function stop() {
+		interruptedKey.value = null;
 		currentTrack.value = null;
 		elapsedSeconds.value = 0;
 		savePlaybackState();
@@ -129,6 +156,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 		const newTrack = advance(1);
 		nextRandomTrack.value = null;
 		if (newTrack) {
+			interruptedKey.value = null;
 			currentTrack.value = newTrack;
 			elapsedSeconds.value = 0;
 		}
@@ -139,6 +167,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 	function previous(): PlaylistEntry | null {
 		const newTrack = advance(-1);
 		if (newTrack) {
+			interruptedKey.value = null;
 			currentTrack.value = newTrack;
 			elapsedSeconds.value = 0;
 		}
@@ -199,6 +228,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 		name.value = "";
 		playbackOrder.value = "default";
 		currentTrack.value = null;
+		interruptedKey.value = null;
 		playlist.value = [];
 		elapsedSeconds.value = 0;
 	}
@@ -218,10 +248,14 @@ export const usePlaybackStore = defineStore("playback", () => {
 	}
 
 	function savePlaybackState() {
-		const currentTrackIndex = playlist.value.findIndex(t => t.key == currentTrack.value?.key);
+		let currentTrackIndex = playlist.value.findIndex(t => t.key == currentTrack.value?.key);
+		const isAlone = !!currentTrack.value && currentTrackIndex < 0;
+		if (isAlone) {
+			currentTrackIndex = playlist.value.findIndex(t => t.key == interruptedKey.value);
+		}
 		saveUserValue("currentTrackIndex", currentTrackIndex);
 		saveUserValue("playbackOrder", playbackOrder.value);
-		saveUserValue("elapsedSeconds", elapsedSeconds.value);
+		saveUserValue("elapsedSeconds", isAlone ? 0 : elapsedSeconds.value);
 		saveUserValue("volume", volume.value);
 	}
 
@@ -282,6 +316,8 @@ export const usePlaybackStore = defineStore("playback", () => {
 		next,
 		peekNext,
 		play,
+		playAlone,
+		playSelection,
 		previous,
 		queueTracks,
 		removeTracks,

@@ -131,10 +131,10 @@ async function queueSelection(replace: boolean) {
     }
 
     if (replace) {
-        playback.clear();
-        playback.stop();
+        playback.playSelection(tracks);
+    } else {
+        playback.queueTracks(tracks);
     }
-    playback.queueTracks(tracks);
 }
 
 function onDragStart(event: DragEvent, path: string) {
@@ -151,9 +151,7 @@ function onSongClicked(event: MouseEvent, item: { key: string }) {
 }
 
 function playSong(path: string) {
-    playback.clear();
-    playback.stop();
-    playback.queueTracks([path]);
+    playback.playAlone(path);
 }
 
 function onSongRightClicked(e: MouseEvent, path: string) {

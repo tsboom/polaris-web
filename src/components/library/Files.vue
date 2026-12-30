@@ -246,9 +246,7 @@ function flattenSelectionFiltered(): string[] {
 
 function playSong(node: Node) {
 	if (node.leaf) {
-		playback.clear();
-		playback.stop();
-		playback.queueTracks([node.key]);
+		playback.playAlone(node.key);
 	}
 }
 
@@ -293,10 +291,10 @@ async function sendSelectionToPlaylist(replace: boolean) {
 		return;
 	}
 	if (replace) {
-		playback.clear();
-		playback.stop();
+		playback.playSelection(paths);
+	} else {
+		playback.queueTracks(paths);
 	}
-	playback.queueTracks(paths);
 }
 
 function onNodesRestored() {
