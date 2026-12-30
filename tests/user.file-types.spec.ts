@@ -30,10 +30,10 @@ test("prefers MP3 only on phones away from home", () => {
 });
 
 test("recognizes home addresses", () => {
-    for (const home of ["localhost", "192.168.1.40", "10.0.0.2", "172.16.0.1", "music", "music.local"]) {
+    for (const home of ["localhost", "192.168.0.2", "10.0.0.2", "172.16.0.1", "music", "music.local"]) {
         expect(isHomeAddress(home), home).toBe(true);
     }
-    for (const away of ["music.hugga.boo", "172.32.0.1", "8.8.8.8", "10.example.com"]) {
+    for (const away of ["music.example.com", "172.32.0.1", "8.8.8.8", "10.example.com"]) {
         expect(isHomeAddress(away), away).toBe(false);
     }
 });
