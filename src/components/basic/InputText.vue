@@ -5,7 +5,7 @@
         </label>
         <div :class="{ 'mt-2': label }" class="relative rounded-md shadow-sm">
             <div v-if="icon" class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-                <Icon :name="icon" class="text-ls-400" />
+                <Icon :name="icon" real class="text-ls-400" />
             </div>
             <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
                 :placeholder="placeholder" :aria-label="label ? undefined : placeholder" :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
@@ -17,7 +17,7 @@
                 ring-ls-300 dark:ring-white/10 focus:ring-accent-600 dark:focus:ring-accent-600" />
             <button type="button" v-if="clearable && model" @click="clear" aria-label="Clear"
                 class="absolute cursor-pointer inset-y-0 right-2 flex items-center text-ls-400 hover:text-ls-700 dark:text-ds-400 dark:hover:text-ds-200">
-                <Icon name="close" />
+                <Icon name="close" real />
             </button>
             <div v-if="error" class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                 <Icon name="error" class="text-red-500" />

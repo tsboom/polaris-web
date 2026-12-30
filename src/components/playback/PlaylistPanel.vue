@@ -26,7 +26,7 @@
 				text-ls-700 dark:text-ds-200
 				hover:bg-ls-100 dark:hover:bg-ds-0/20
 				focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600">
-			<Icon name="playlist_play" class="!text-4xl !leading-none" />
+			<Icon name="queue_music" real class="!text-4xl !leading-none" />
 			<Icon :name="collapsed ? 'chevron_left' : 'chevron_right'" class="!text-xl !leading-none" />
 		</button>
 	</div>

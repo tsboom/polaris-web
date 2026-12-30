@@ -1,7 +1,7 @@
 <template>
     <button type="button" :class="buttonClass" :disabled="disabled"
         class="term-button inline-flex items-center justify-center gap-x-1.5 rounded-md text-sm font-semibold whitespace-nowrap">
-        <Icon :name="icon" v-if="icon" :class="iconClass" />
+        <Icon :name="icon" v-if="icon" :real="!label?.length" :class="iconClass" />
         <span v-if="label?.length" v-text="label" />
     </button>
 </template>
@@ -61,6 +61,7 @@ let sizes = {
 const buttonClass = computed(() => {
     const palette = props.disabled ? palettes.disabled : palettes[severity];
     return [
+        props.icon && !props.label?.length ? "is-icon" : "",
         props.disabled ? "cursor-not-allowed" : "cursor-pointer [&>*]:active:translate-y-px",
         sizes[size],
         palette,

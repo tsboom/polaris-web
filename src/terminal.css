@@ -339,17 +339,12 @@ html[data-polaris-style="terminal"] {
         }
     }
 
-    & .term-play .material-icons-round,
-    & :is([data-pw="mini-play"], [data-pw="mini-next"]) .material-icons-round {
-        font-size: 1.25rem !important;
-    }
-
     & .term-titlebar-box .material-icons-round.is-real {
         min-width: 0;
         font-size: 0.875rem;
     }
 
-    & :is(.term-play, [data-pw="mini-play"]) .material-icons-round.is-real {
+    & :is(.term-play, [data-pw="mini-play"], [data-pw="mini-next"]) .material-icons-round.is-real {
         font-size: 2rem !important;
     }
 
@@ -391,6 +386,23 @@ html[data-polaris-style="terminal"] {
         &::after {
             content: "]";
             content: "]" / "";
+        }
+
+        /* Without a label, a box like the ones at the top of small screens */
+        &.is-icon {
+            width: 2.25rem;
+            height: 2.25rem;
+            padding: 0;
+            border: 1px solid var(--term-frame);
+
+            &::before,
+            &::after {
+                content: none;
+            }
+
+            & .material-icons-round {
+                font-size: 1.375rem;
+            }
         }
 
         &.shadow-sm {
@@ -468,14 +480,18 @@ html[data-polaris-style="terminal"] {
             display: inline;
         }
 
-        &[aria-current="page"]::before {
-            content: ">";
-            content: ">" / "";
+        /* A small triangle */
+        &::before {
+            content: "";
+            flex-shrink: 0;
+            width: 0.375rem;
+            height: 0.625rem;
+            margin-right: 0.125rem;
         }
 
-        &:not([aria-current="page"])::before {
-            content: " ";
-            white-space: pre;
+        &[aria-current="page"]::before {
+            background-color: currentColor;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
         }
     }
 
@@ -573,12 +589,25 @@ html[data-polaris-style="terminal"] {
         top: 0.75rem;
         left: 1.75rem;
         width: auto;
-        height: 1.75rem;
-        padding: 0 0.25rem;
+        height: 2.25rem;
+        padding: 0 0.375rem;
         flex-direction: row;
+        border: 1px solid var(--term-frame);
 
         & .material-icons-round {
-            font-size: 1rem !important;
+            font-size: 1.375rem !important;
+        }
+    }
+
+    & [data-pw="back"] {
+        top: -2.75rem;
+        left: 0;
+    }
+
+    & input ~ *,
+    & div:has(+ input) {
+        & .material-icons-round.is-real {
+            font-size: 1.125rem;
         }
     }
 
@@ -593,7 +622,7 @@ html[data-polaris-style="terminal"] {
 
             &.has-back,
             [data-pw="playlist-panel"] & {
-                margin-top: 2.25rem;
+                margin-top: 2.75rem;
             }
         }
     }

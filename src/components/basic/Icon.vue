@@ -1,6 +1,6 @@
 <template>
     <!-- Screen readers would otherwise read the name of the icon -->
-    <span class="material-icons-round" :class="{ 'is-real': real }" :data-glyph="glyphs[name.trim()] || '*'"
+    <span class="material-icons-round" :class="{ 'is-real': real || realIcons.has(name.trim()) }" :data-glyph="glyphs[name.trim()] || '*'"
         :aria-hidden="$attrs['aria-label'] || $attrs.title ? undefined : true">
         <span class="icon-name" v-text="name" />
     </span>
@@ -12,28 +12,19 @@ const glyphs: { [name: string]: string } = {
     access_time: "@",
     add: "+",
     apps: "::",
-    arrow_back: "<-",
-    arrow_downward: "v",
-    arrow_drop_down: "v",
-    arrow_upward: "^",
     audio_file: "~",
     audiotrack: "~",
     auto_awesome: "*",
     bar_chart: "#",
     check: "x",
     checklist: "=",
-    chevron_left: "<",
-    chevron_right: ">",
     clear: "x",
     close: "x",
     compress: "=",
     delete: "x",
-    download: "v",
     edit: "/",
     error: "!",
     error_outline: "!",
-    expand_less: "^",
-    expand_more: "v",
     face: "@",
     filter_alt: ">",
     filter_alt_off: "?",
@@ -44,7 +35,6 @@ const glyphs: { [name: string]: string } = {
     label_off: "?",
     library_music: "O",
     lock: "*",
-    logout: "<-",
     manage_search: "?",
     menu_book: "?",
     more_vert: ":",
@@ -53,26 +43,24 @@ const glyphs: { [name: string]: string } = {
     numbers: "#",
     pause: "||",
     person: "@",
-    play_arrow: "|>",
-    playlist_add: "+",
     playlist_play: "=",
     public: "o",
     queue: "=",
-    queue_music: "=",
     save: "s",
     search: "?",
     search_off: "?",
     settings: "%",
-    shuffle: "><",
-    skip_next: ">>",
-    skip_previous: "<<",
     sync: "@",
     sticky_note_2: "=",
     view_list: "=",
-    upload: "^",
     volume_down: "<)",
     volume_mute: "<x",
 };
+
+// Arrows and the like are clearer as icons, also in terminal themes
+const realIcons = new Set(["arrow_back", "arrow_downward", "arrow_drop_down", "arrow_upward", "chevron_left", "chevron_right",
+    "download", "expand_less", "expand_more", "logout", "play_arrow", "playlist_add", "queue_music", "shuffle",
+    "skip_next", "skip_previous", "upload"]);
 </script>
 
 <script setup lang="ts">
