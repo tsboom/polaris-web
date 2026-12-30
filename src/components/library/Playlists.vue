@@ -4,6 +4,7 @@
 		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
 			<InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />
+			<LetterIndex :names="names" :scroll-to-row="scrollToPlaylist">
 			<div ref="viewport" class="-mx-4 px-4 overflow-auto whitespace-nowrap">
 				<div v-if="sorted.length" class="grid gap-x-4 divide-y divide-ls-200 dark:divide-ds-700"
 					:class="{ 'min-w-[36rem]': playlists.canShare && !isPhone }" :style="{ gridTemplateColumns }">
@@ -53,6 +54,7 @@
 					</BlankStateFiller>
 				</div>
 			</div>
+			</LetterIndex>
 		</div>
 
 		<div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
@@ -83,6 +85,7 @@ import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Button from "@/components/basic/Button.vue";
 import Error from "@/components/basic/Error.vue";
 import InputText from "@/components/basic/InputText.vue";
+import LetterIndex from "@/components/basic/LetterIndex.vue";
 import SortButton from "@/components/basic/SortButton.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
@@ -168,6 +171,15 @@ const sorted = computed(() => {
 			|| compareValues(a.owner, b.owner)
 		);
 });
+
+const names = computed(() => sort.value.key == "name" && !sort.value.descending ? sorted.value.map(p => p.name) : []);
+
+function scrollToPlaylist(index: number) {
+	const playlist = viewport.value?.querySelectorAll("[data-pw=saved-playlist]")[index];
+	if (viewport.value && playlist) {
+		viewport.value.scrollTop += playlist.getBoundingClientRect().top - viewport.value.getBoundingClientRect().top;
+	}
+}
 
 function getSortValue(playlist: PlaylistHeader, key: SortKey): SortValue {
 	switch (key) {

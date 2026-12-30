@@ -47,6 +47,12 @@ const virtualArtists = computed(() => {
     return props.artists.slice(firstVirtual.value, firstVirtual.value + numVirtualItems.value);
 });
 
+function scrollToIndex(index: number) {
+    scrollY.value = Math.floor(index / numColumns.value) * rowHeight.value;
+}
+
+defineExpose({ scrollToIndex });
+
 // Images to try for each artist, in order of preference. Only populated for artists the user stops scrolling at.
 const imageURLs = shallowReactive(new Map<string, string[]>());
 const requested = new Set<string>();

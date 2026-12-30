@@ -5,7 +5,8 @@
         <div v-if="genres && genres.length" class="grow min-h-0 flex flex-col">
             <InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                 clearable />
-            <div v-if="filtered.length" ref="viewport" class="flex flex-wrap gap-2 -mx-4 px-4 overflow-y-auto">
+            <LetterIndex v-if="filtered.length" :names="names" :scroll-to-row="scrollToGenre">
+            <div ref="viewport" class="flex flex-wrap gap-2 -mx-4 px-4 overflow-y-auto">
                 <Draggable v-for="genre of filtered" :make-payload="() => new DndPayloadGenre(genre.name)"
                     class="cursor-pointer !w-fit !h-fit" :key="genre.name" @click="onGenreClicked(genre)">
                     <Badge :label="genre.name" size="lg" auto-color />
@@ -17,6 +18,7 @@
                     </template>
                 </Draggable>
             </div>
+            </LetterIndex>
             <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="label_off">
                     No genres match this filter.
@@ -53,6 +55,7 @@ import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';
 import InputText from '@/components/basic/InputText.vue';
+import LetterIndex from '@/components/basic/LetterIndex.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import { DndPayloadGenre } from '@/dnd';
@@ -78,6 +81,15 @@ const filtered = computed(() => {
 });
 
 const filter = ref("");
+
+const names = computed(() => filtered.value.map(g => g.name));
+
+function scrollToGenre(index: number) {
+    const genre = viewport.value?.children[index];
+    if (viewport.value && genre) {
+        viewport.value.scrollTop += genre.getBoundingClientRect().top - viewport.value.getBoundingClientRect().top;
+    }
+}
 
 function onGenreClicked(genre: GenreHeader) {
     router.push(makeGenreURL(genre.name));

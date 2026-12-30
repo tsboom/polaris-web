@@ -12,10 +12,12 @@
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]"
                     data-pw="artists-display-mode" />
             </div>
-            <ArtistGrid v-if="filtered.length && preferences.artistListMode == 'grid'" ref="list"
+            <LetterIndex v-if="filtered.length" :names="names" :scroll-to-row="row => list?.scrollToIndex(row)" class="grow">
+            <ArtistGrid v-if="preferences.artistListMode == 'grid'" ref="list"
                 class="grow min-h-0 -m-4 p-4 mb-0 pb-0" :artists="filtered" />
-            <ArtistList v-else-if="filtered.length && preferences.artistListMode != 'grid'" ref="list"
+            <ArtistList v-else ref="list"
                 class="grow min-h-0 -mr-4 pr-4" :artists="filtered" :list-mode="preferences.artistListMode" />
+            </LetterIndex>
             <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No artists match this filter.
@@ -50,6 +52,7 @@ import { getArtists } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
 import InputText from "@/components/basic/InputText.vue";
+import LetterIndex from "@/components/basic/LetterIndex.vue";
 import Switch from "@/components/basic/Switch.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
@@ -115,6 +118,8 @@ const filtered = computed(() => {
         return a.name.toLowerCase().includes(query);
     });
 });
+
+const names = computed(() => filtered.value.map(a => a.name));
 
 const list = useTemplateRef("list");
 const viewport = computed(() => list.value?.$el);
