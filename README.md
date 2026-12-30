@@ -10,9 +10,9 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 
 - **Ghost themes:** a terminal look in dark, light and high contrast, with an ASCII ghost that dances while music plays. The original themes are still there.
 - **Phones and tablets:** a layout for small screens that works by touch.
-- **Browsing:** an LPs tab, a page of mixes (files over 30 minutes), a table of all songs, a strip of letters next to long lists, and a file type filter on albums.
+- **Browsing:** an LPs tab, a Mixes page with files over 30 minutes, a sortable table of all songs, albums sorted by title or artist, a strip of letters next to long lists, and a file type filter on albums.
 - **Filters:** by genre and by year, next to the text filter of each list.
-- **Collections:** everyone can choose which music sources they see.
+- **Collections:** each person can turn music sources on or off in the settings, to only see some of the music.
 - **Song details:** file type, BPM, record label and comments, which show up as sticky notes.
 - **Player:** a waveform that follows the loudness of the music, and smoother playback of lossless files on slow connections.
 - **Playlists:** public playlists and descriptions. Playing a song from an album doesn't replace your playlist.
@@ -24,17 +24,21 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 
 The music in these pictures is made up.
 
-| An album | Ghost Light |
+| An album | Ghost Daylight |
 | --- | --- |
-| ![An album in the Ghost theme](docs/screenshots/album.png) | ![Albums in the Ghost Light theme](docs/screenshots/light.png) |
+| ![An album in the Ghost theme](docs/screenshots/album.png) | ![Albums in the Ghost Daylight theme](docs/screenshots/light.png) |
 
-| Dark, one of the original themes | On a phone |
+| Mixes, with filters by genre and year | Dark, one of the original themes |
 | --- | --- |
-| ![Albums in the Dark theme](docs/screenshots/dark.png) | <img src="docs/screenshots/phone-albums.png" width="240" alt="Albums on a phone"> <img src="docs/screenshots/phone-player.png" width="240" alt="The player on a phone"> |
+| ![A table of mixes](docs/screenshots/mixes.png) | ![Albums in the Dark theme](docs/screenshots/dark.png) |
+
+On a phone:
+
+<img src="docs/screenshots/phone-albums.png" width="240" alt="Albums on a phone"> <img src="docs/screenshots/phone-mixes.png" width="240" alt="Mixes on a phone"> <img src="docs/screenshots/phone-player.png" width="240" alt="The player on a phone">
 
 ## Using it
 
-This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback, mixes, genre filters, hidden collections, display names and the list of who is online need changes from that server.
+This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback, mixes, genre filters, choosing collections, display names, changing your own password and the list of who is online need changes from that server.
 
 1. Install [Node.js](https://nodejs.org) version 22 or more.
 2. Build the web client:
