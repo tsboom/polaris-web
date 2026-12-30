@@ -30,6 +30,7 @@ import {
 	UserUpdate,
 } from "@/api/dto";
 import { rememberAlbums } from "@/known-albums";
+import { useCollectionsStore } from "@/stores/collections";
 import { useSongsStore } from "@/stores/songs";
 import { useUserStore } from "@/stores/user";
 
@@ -45,6 +46,12 @@ async function request(endpoint: string, options?: RequestInit): Promise<Respons
 		options.headers.set("Authorization", "Bearer " + getAuthToken());
 	}
 	options.headers.set("Accept-Version", "8")
+	const { hidden } = useCollectionsStore();
+	if (user.isLoggedIn && hidden.length) {
+		// Headers can't have other characters
+		const names = JSON.stringify(hidden).replace(/[^\x20-\x7e]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+		options.headers.set("X-Hidden-Collections", names);
+	}
 
 	const response = await fetch("api" + endpoint, options);
 	if (response.status == 401) {
@@ -89,6 +96,11 @@ export async function putSettings(settings: NewSettings): Promise<void> {
 		body: JSON.stringify(settings),
 		headers: { "Content-Type": "application/json" },
 	});
+}
+
+// Names of the mount directories, for users who can't see the rest of them
+export async function getCollections(): Promise<string[]> {
+	return (await request("/collections")).json();
 }
 
 export async function getMountDirs(): Promise<MountDir[]> {

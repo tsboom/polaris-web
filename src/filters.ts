@@ -3,6 +3,7 @@ import { computed, ref, Ref } from "vue";
 import { AlbumGenres, AlbumHeader, ArtistHeader } from "@/api/dto";
 import { getAlbumGenres } from "@/api/endpoints";
 import { makeAlbumId } from "@/known-albums";
+import { useCollectionsStore } from "@/stores/collections";
 
 export interface TagFilters {
 	// Several genres can be separated by commas
@@ -41,11 +42,14 @@ export function isInYears(range: YearRange | undefined, year: number | undefined
 
 let albums: Promise<AlbumGenres[]> | undefined;
 let requestedAt = 0;
+let requestedFor = "";
 const MAX_AGE = 5 * 60 * 1000;
 
 function requestAlbums() {
-	if (!albums || Date.now() - requestedAt > MAX_AGE) {
+	const hidden = JSON.stringify(useCollectionsStore().hidden);
+	if (!albums || requestedFor != hidden || Date.now() - requestedAt > MAX_AGE) {
 		requestedAt = Date.now();
+		requestedFor = hidden;
 		const request = getAlbumGenres();
 		request.catch(() => {
 			if (albums == request) {

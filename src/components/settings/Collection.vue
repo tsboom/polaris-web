@@ -1,6 +1,9 @@
 <template>
 	<div class="grow overflow-y-auto -mx-4 px-4">
-		<div v-if="!settings || !mountDirs.fetchedInitialState || !indexStatus"
+		<VisibleCollections class="mb-8" />
+
+		<div v-if="!user.isAdmin" />
+		<div v-else-if="!settings || !mountDirs.fetchedInitialState || !indexStatus"
 			class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
@@ -34,7 +37,6 @@
 				</div>
 			</Section>
 		</div>
-
 	</div>
 </template>
 
@@ -50,19 +52,30 @@ import Section from "@/components/basic/Section.vue";
 import SectionTitle from "@/components/basic/SectionTitle.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import IndexStatus from "@/components/settings/IndexStatus.vue";
+import VisibleCollections from "@/components/settings/VisibleCollections.vue";
+import { useCollectionsStore } from "@/stores/collections";
 import { useMountDirsStore } from "@/stores/mount-dirs";
+import { useUserStore } from "@/stores/user";
 
 const mountDirs = useMountDirsStore();
+const user = useUserStore();
+const collections = useCollectionsStore();
 
 const settings: Ref<Settings | undefined> = ref(undefined);
 const indexStatus: Ref<IndexStatusDTO | undefined> = ref(undefined);
 
 onMounted(async () => {
+	if (!user.isAdmin) {
+		return;
+	}
 	settings.value = await getSettings();
 	mountDirs.refresh();
 });
 
 async function fetchIndexState() {
+	if (!user.isAdmin) {
+		return;
+	}
 	indexStatus.value = await getIndexStatus();
 }
 
@@ -86,6 +99,7 @@ async function onTriggerIndex() {
 
 async function apply() {
 	await mountDirs.save();
+	collections.refresh();
 	putSettings({
 		album_art_pattern: settings.value?.album_art_pattern,
 	});

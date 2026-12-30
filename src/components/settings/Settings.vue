@@ -40,8 +40,8 @@ const tabs = computed(() => {
 	if (user.canEditAccount || category.value == "account") {
 		items.push({ label: "Account", value: "account", testID: "account" });
 	}
+	items.push({ label: "Collection", value: "collection", testID: "collection" });
 	if (user.isAdmin) {
-		items.push({ label: "Collection", value: "collection", testID: "collection" });
 		items.push({ label: "Users", value: "users", testID: "users" });
 		items.push({ label: "Dynamic DNS", value: "ddns", testID: "ddns" });
 	}

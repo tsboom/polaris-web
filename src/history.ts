@@ -2,6 +2,8 @@ import { useScroll, watchThrottled, whenever, } from "@vueuse/core";
 import { MaybeRef, Ref, toRaw, WatchSource, } from "vue";
 import { useScrollSizeObserver } from "vue-use-scroll-size-observer";
 
+import { useCollectionsStore } from "@/stores/collections";
+
 export interface HistoryValue {
     save: () => any,
     restore: (v: any) => void,
@@ -18,7 +20,11 @@ export function saveScrollState(el: MaybeRef<HTMLElement | null>): HistoryValue 
     };
 }
 
-export function useHistory(key: string, values: (Ref | HistoryValue)[]) {
+export function useHistory(name: string, values: (Ref | HistoryValue)[]) {
+
+    // Lists of music are out of date after changing which collections are visible
+    const { hidden } = useCollectionsStore();
+    const key = hidden.length ? `${name} ${JSON.stringify(hidden)}` : name;
 
     let pendingRestores = 0;
 
