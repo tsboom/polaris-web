@@ -5,13 +5,9 @@
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
                 <div class="min-w-0 flex items-center">
-                    <h2 v-if="hasBubbles" class="shrink-0">
-						<span class="sr-only" v-text="title" />
-						<BubbleText :text="title" class="text-[0.625rem] lg:text-xs" />
-					</h2>
-					<h2 v-else :title="title" class="term-title text-2xl lg:text-4xl text-ls-500 dark:text-ds-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <h2 :title="title" :class="preferences.hasArt ? 'term-bubble line-clamp-2' : 'term-title whitespace-nowrap overflow-hidden text-ellipsis'" class="text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
-					</h2>
+                    </h2>
                     <slot name="post-title" />
                 </div>
             </slot>
@@ -34,11 +30,9 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { computed } from 'vue';
 
 import BackButton from '@/components/basic/BackButton.vue';
 import Button from '@/components/basic/Button.vue';
-import BubbleText from '@/components/terminal/BubbleText.vue';
 import SwitchText from '@/components/basic/SwitchText.vue';
 
 import { usePreferencesStore } from '@/stores/preferences';
@@ -57,10 +51,8 @@ export type PageViewMode<T> = {
     value: T,
 };
 
-const props = defineProps<{
+defineProps<{
 	title: string,
-	// Writes the title in bubble letters, when using a terminal theme. Only for short titles.
-	bubbles?: boolean,
     caption?: string,
     // Displays a back button, which leads to this URL when there is no previous page
     backTo?: string,
@@ -69,7 +61,6 @@ const props = defineProps<{
 }>();
 
 const preferences = usePreferencesStore();
-const hasBubbles = computed(() => props.bubbles && preferences.isTerminal && preferences.showArt);
 
 const viewMode = defineModel<T>("viewMode", { required: false, });
 

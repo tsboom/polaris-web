@@ -1,7 +1,7 @@
 import { ThemeData } from "@/theming";
 
 export default {
-	name: "White Rabbit Daylight",
+	name: "Ghost Daylight",
 	polarity: "light",
 	style: "terminal",
 	accentHue: 200,

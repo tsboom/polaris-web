@@ -1,13 +1,34 @@
 // Art for the terminal themes, drawn with plain ASCII so that it lines up in every monospace font
 
-/** Writes a word with each letter in its own bubble */
-export function drawBubbles(text: string): string {
-	const letters = [...text];
+/** The eyes and the mouth, which have their own color. Nothing else uses these characters. */
+export const GHOST_FACE = /([@O])/;
+
+const hems = [
+	["   |   .-.   .-.   |   ", "    \\_/   \\_/   \\_/    "],
+	["   |  .-.   .-.    |   ", "    \\/   \\_/   \\__/    "],
+	["   |   .-.   .-.   |   ", "    \\_/   \\_/   \\_/    "],
+	["   |    .-.   .-.  |   ", "    \\__/   \\_/   \\/    "],
+];
+
+/**
+ * One frame of a ghost, with a hem that waves, arms that flap and eyes that blink.
+ * @param frame Counts up from 0, which is the ghost at rest
+ */
+export function drawGhost(frame: number): string {
+	const eye = frame % 16 == 13 ? "-" : "@";
+	const areArmsUp = frame % 4 >= 2;
 	return [
-		letters.map(() => "  _ ").join(""),
-		letters.map(() => " / \\").join(""),
-		`( ${letters.join(" | ")} )`,
-		letters.map(() => " \\_/").join(""),
+		"       .-\"\"\"\"\"-.       ",
+		"     .'         '.     ",
+		"    /   _     _   \\    ",
+		"   |   / \\   / \\   |   ",
+		`   |  ( ${eye} ) ( ${eye} )  |   `,
+		"   |   \\_/   \\_/   |   ",
+		areArmsUp ? " .-|       _       |-. " : "   |       _       |   ",
+		areArmsUp ? "(  |      (O)      |  )" : " .-|      (O)      |-. ",
+		areArmsUp ? " '-|               |-' " : "(  |               |  )",
+		areArmsUp ? "   |               |   " : " '-|               |-' ",
+		...hems[frame % 4],
 	].join("\n");
 }
 

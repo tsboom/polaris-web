@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Playlists" bubbles :actions="pageActions" />
+		<PageHeader title="Playlists" :actions="pageActions" />
 		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
 			<InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />

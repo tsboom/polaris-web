@@ -3,9 +3,9 @@
 		class="3xl:w-80 rounded-r-lg xl:rounded-lg flex flex-col xl:ml-8 border border-l-0 xl:border-l dark:border-0 bg-ls-0 dark:bg-ds-900 border-ls-200 dark:border-ds-700">
 		<div class="grow min-h-0 flex flex-col overflow-x-hidden overflow-y-auto p-4 pb-0">
 		<template v-if="isTerminal">
-			<div class="mt-2 mb-6 flex justify-center text-[0.53125rem]">
+			<div class="mt-2 mb-6 flex justify-center text-[1.75rem]">
 				<span class="sr-only" v-text="siteName" />
-				<SiteName v-if="showArt && relativeHeight >= 672" />
+				<SiteName v-if="showArt && relativeHeight >= 600" />
 				<span v-else class="term-title text-lg" aria-hidden="true" v-text="siteName.toLowerCase()" />
 			</div>
 		</template>
@@ -27,11 +27,11 @@
 			</ul>
 
 			<!-- Dances while music is playing -->
-			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center">
-				<Rabbit :moving="isPlaying" :pixel-size="relativeHeight >= 870 ? 2 : 1.5" data-pw="rabbit" />
+			<div v-if="hasGhost" class="mt-auto -mb-4 flex justify-center">
+				<Ghost :moving="isPlaying" class="text-[0.6875rem]" data-pw="ghost" />
 			</div>
 
-			<div class="-mx-4" :class="{ 'mt-auto': !hasRabbit }">
+			<div class="-mx-4" :class="{ 'mt-auto': !hasGhost }">
 				<button type="button" @click="user.logout" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="w-full cursor-pointer flex items-center gap-x-4 px-6 py-3 text-sm font-semibold
 						text-ls-700 dark:text-ds-400
 						hover:bg-ls-50 dark:hover:bg-ds-900">
@@ -52,7 +52,7 @@ import { storeToRefs } from "pinia";
 import { useWindowSize } from "@vueuse/core";
 
 import SidebarItem from "@/components/SidebarItem.vue";
-import Rabbit from "@/components/terminal/Rabbit.vue";
+import Ghost from "@/components/terminal/Ghost.vue";
 import SiteName from "@/components/terminal/SiteName.vue";
 import { isPlaying } from "@/player-controls";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -68,5 +68,5 @@ const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value
 // The menu itself comes first when the window is short or the text is large
 const { height } = useWindowSize();
 const relativeHeight = computed(() => height.value / textScale.value);
-const hasRabbit = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 830);
+const hasGhost = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 800);
 </script>

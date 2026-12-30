@@ -9,6 +9,8 @@
 }
 
 html[data-polaris-style="terminal"] {
+    /* The bubble letters and the ghost lean the same way */
+    --term-tilt: rotate(-4deg) skewX(-14deg);
     --term-ink: rgb(var(--surface-950));
     --term-paper: rgb(var(--surface-0));
     --term-frame: rgb(var(--surface-300));
@@ -20,6 +22,11 @@ html[data-polaris-style="terminal"] {
     --term-sand: #7a4f0a;
     --term-violet: #6a3f96;
     --term-pattern: #d9cdb6;
+    --term-ghost: rgb(var(--surface-800));
+    --bubble-shine: #ffffff;
+    --bubble-fill: rgb(var(--accent-600));
+    --bubble-edge: rgb(var(--accent-600));
+    --bubble-side: var(--term-violet);
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Atkinson Hyperlegible Mono", Menlo, Consolas, "DejaVu Sans Mono", "Roboto Mono", monospace;
     font-variant-ligatures: none;
 }
@@ -33,6 +40,11 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-sand: #ecc987;
     --term-violet: #c3a6f0;
     --term-pattern: #342c54;
+    --term-ghost: #f5f0ff;
+    --bubble-shine: #e6fbfb;
+    --bubble-fill: rgb(var(--accent-600));
+    --bubble-edge: rgb(var(--surface-950));
+    --bubble-side: #7a5bb5;
 }
 
 html[data-polaris-style="terminal"] {
@@ -456,27 +468,45 @@ html[data-polaris-style="terminal"] {
         }
     }
 
-    & .art-bubbles {
-        color: rgb(var(--accent-600));
+    /* Bubble letters. They stay real text: shadows inflate each letter and outline it, and a filter
+       gives it a side. */
+    & .term-bubble {
+        padding: 0.3em 0.35em 0.4em 0.3em;
+        margin: -0.3em -0.35em -0.4em -0.1em;
+        font-family: InterVariable, sans-serif;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: 0.085em;
+        color: var(--bubble-shine);
+        transform: var(--term-tilt);
+        text-shadow:
+            0.05em 0 var(--bubble-fill), 0.043em 0.025em var(--bubble-fill), 0.025em 0.043em var(--bubble-fill),
+            0 0.05em var(--bubble-fill), -0.025em 0.043em var(--bubble-fill), -0.043em 0.025em var(--bubble-fill),
+            -0.05em 0 var(--bubble-fill), -0.043em -0.025em var(--bubble-fill), -0.025em -0.043em var(--bubble-fill),
+            0 -0.05em var(--bubble-fill), 0.025em -0.043em var(--bubble-fill), 0.043em -0.025em var(--bubble-fill),
+            0.105em 0 var(--bubble-edge), 0.097em 0.04em var(--bubble-edge), 0.074em 0.074em var(--bubble-edge),
+            0.04em 0.097em var(--bubble-edge), 0 0.105em var(--bubble-edge), -0.04em 0.097em var(--bubble-edge),
+            -0.074em 0.074em var(--bubble-edge), -0.097em 0.04em var(--bubble-edge), -0.105em 0 var(--bubble-edge),
+            -0.097em -0.04em var(--bubble-edge), -0.074em -0.074em var(--bubble-edge), -0.04em -0.097em var(--bubble-edge),
+            0 -0.105em var(--bubble-edge), 0.04em -0.097em var(--bubble-edge), 0.074em -0.074em var(--bubble-edge),
+            0.097em -0.04em var(--bubble-edge);
+        filter: drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side))
+            drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side))
+            drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side));
     }
 
-    & .art-puffy pre {
-        margin: 0 0.12em;
+    & h2.term-bubble {
+        font-size: 1.5rem;
+    }
+
+    & .art-ghost {
+        color: var(--term-ghost);
         font-weight: bold;
-        line-height: 1.05;
+        transform: var(--term-tilt);
+    }
+
+    & .art-ghost-face {
         color: rgb(var(--accent-600));
-
-        &:nth-child(4n + 2) {
-            color: var(--term-coral);
-        }
-
-        &:nth-child(4n + 3) {
-            color: var(--term-sand);
-        }
-
-        &:nth-child(4n + 4) {
-            color: var(--term-violet);
-        }
     }
 
     & .art-octagons {

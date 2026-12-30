@@ -60,5 +60,5 @@ test("a theme that no longer exists is replaced", async ({ page }) => {
     });
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-polaris-style', 'terminal');
-    await expect(page.getByTestId('rabbit')).toBeVisible();
+    await expect(page.getByTestId('ghost')).toBeVisible();
 });

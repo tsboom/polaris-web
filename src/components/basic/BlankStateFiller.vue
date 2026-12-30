@@ -1,6 +1,6 @@
 <template>
     <div>
-        <Rabbit v-if="preferences.isTerminal && preferences.showArt" class="mx-auto" />
+        <Ghost v-if="preferences.isTerminal && preferences.showArt" class="mb-4 text-xs" />
         <Icon v-else :name="icon" class="text-5xl text-ls-400 dark:text-ds-600" />
         <p class="mt-1 text-sm leading-6 text-ls-500 dark:text-ds-400">
             <slot />
@@ -16,7 +16,7 @@
 import Icon from "@/components/basic/Icon.vue";
 import { useRouter } from "vue-router";
 
-import Rabbit from "@/components/terminal/Rabbit.vue";
+import Ghost from "@/components/terminal/Ghost.vue";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useUserStore } from "@/stores/user";
 
