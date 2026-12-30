@@ -7,7 +7,7 @@ import { makeAlbumId } from "@/known-albums";
 import { useCollectionsStore } from "@/stores/collections";
 
 export interface TagFilters {
-	// Music with any of these genres is listed
+	// Only music with all of these genres is listed. It may have others too.
 	genres: string[],
 	// Empty for any year
 	from: string,
@@ -49,8 +49,8 @@ export function parseYears({ from, to }: TagFilters): YearRange | undefined {
 	return from || to ? { from: from ? parseInt(from) : -Infinity, to: to ? parseInt(to) : Infinity } : undefined;
 }
 
-export function hasGenre(wanted: string[], genres: string[]) {
-	return !wanted.length || genres.some(genre => wanted.includes(genre));
+export function hasGenres(wanted: string[], genres: string[]) {
+	return wanted.every(genre => genres.includes(genre));
 }
 
 export function isInYears(range: YearRange | undefined, year: number | undefined) {
@@ -104,8 +104,8 @@ export function useTagFilters(filters: Ref<TagFilters>) {
 	return {
 		failed, genres, isActive, load, years,
 		matchesAlbum: (album: AlbumHeader) => isInYears(years.value, album.year)
-			&& (!genres.value.length || hasGenre(genres.value, genresByAlbum.value.get(makeAlbumId(album.name, album.main_artists)) || [])),
-		matchesArtist: (artist: ArtistHeader) => hasGenre(genres.value, Object.keys(artist.num_songs_by_genre))
+			&& (!genres.value.length || hasGenres(genres.value, genresByAlbum.value.get(makeAlbumId(album.name, album.main_artists)) || [])),
+		matchesArtist: (artist: ArtistHeader) => hasGenres(genres.value, Object.keys(artist.num_songs_by_genre))
 			&& (!years.value || artistsInYears.value.has(artist.name)),
 		matchesGenre: (name: string) => !years.value || genresInYears.value.has(name),
 	};

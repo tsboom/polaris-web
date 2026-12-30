@@ -102,10 +102,7 @@ const searchQuery = computed(() => {
 	if (filterQuery.value.length > 2) {
 		terms.push(`path % "${clean(filterQuery.value)}"`);
 	}
-	const { genres } = tagFilters.value;
-	if (genres.length) {
-		terms.push(`(${genres.map(g => `genre = "${clean(g)}"`).join(" || ")})`);
-	}
+	terms.push(...tagFilters.value.genres.map(g => `genre = "${clean(g)}"`));
 	const years = parseYears(tagFilters.value);
 	if (years && isFinite(years.from)) {
 		terms.push(`year >= ${years.from}`);

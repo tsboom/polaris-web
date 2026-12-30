@@ -38,12 +38,22 @@ test("Albums can be filtered by genre and year", async ({ page }) => {
     await expect(listed).toHaveText([/Old Jazz/, /New Jazz/]);
     await pickYear(page, 'from', "2000");
     await expect(listed).toHaveText([/New Jazz/]);
-    await pickGenres(page, ["Soul", "Techno"]);
-    await expect(listed).toHaveText([/New Jazz/, /Techno/]);
-    await pickYear(page, 'to', "2010");
+    // Albums need all of the genres
+    await pickYear(page, 'from', "");
+    await pickGenres(page, ["Jazz", "Soul"]);
     await expect(listed).toHaveText([/New Jazz/]);
+    await pickGenres(page, ["Soul", "Techno"]);
+    await expect(listed).toHaveCount(0);
+    await expect(page.getByText("No albums match this filter.")).toBeVisible();
+    await pickGenres(page, ["Techno"]);
+    await expect(listed).toHaveText([/Techno/, /Undated/]);
+    await pickYear(page, 'from', "2000");
+    await expect(listed).toHaveText([/Techno/]);
+    await pickYear(page, 'to', "2010");
+    await expect(listed).toHaveCount(0);
     await pickYear(page, 'to', "");
-    await expect(listed).toHaveCount(2);
+    await pickGenres(page, []);
+    await expect(listed).toHaveText([/New Jazz/, /Techno/]);
     await page.locator('#filter').fill("tech");
     await expect(listed).toHaveText([/Techno/]);
 });
@@ -60,6 +70,9 @@ test("Artists can be filtered by genre and year", async ({ page }) => {
     await isListed(["Ann", "Ben", "Cat", "Dan"]);
     await pickGenres(page, ["Jazz"]);
     await isListed(["Ann", "Ben"]);
+    await pickGenres(page, ["Jazz", "Soul"]);
+    await isListed(["Ben"]);
+    await pickGenres(page, ["Jazz"]);
     await pickYear(page, 'to', "1999");
     await isListed(["Ann"]);
     await pickGenres(page, []);
@@ -89,9 +102,9 @@ test("Files can be filtered by genre and year", async ({ page }) => {
     await pickGenres(page, ["Jazz", "Soul"]);
     await expect(page.getByRole('treeitem', { name: 'Found' })).toBeVisible();
     await pickYear(page, 'from', "1996");
-    await expect.poll(() => queries.at(-1)).toBe('(genre = "Jazz" || genre = "Soul") && year >= 1996');
+    await expect.poll(() => queries.at(-1)).toBe('genre = "Jazz" && genre = "Soul" && year >= 1996');
     await page.locator('#filter').fill("song");
-    await expect.poll(() => queries.at(-1)).toBe('path % "song" && (genre = "Jazz" || genre = "Soul") && year >= 1996');
+    await expect.poll(() => queries.at(-1)).toBe('path % "song" && genre = "Jazz" && genre = "Soul" && year >= 1996');
 });
 
 test("Saved playlists can be filtered by genre and year", async ({ page }) => {

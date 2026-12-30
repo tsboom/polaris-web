@@ -56,8 +56,12 @@ test("Mixes can be filtered by genre and year", async ({ page }) => {
     await page.route(/\/api\/genres$/, route => route.fulfill({ json: ["Disco", "House", "Techno"].map(name => ({ name })) }));
     await pickGenres(page, ["Disco"]);
     await expect(rows).toHaveText([/Morning/]);
+    await pickGenres(page, ["Disco", "House"]);
+    await expect(rows).toHaveText([/Morning/]);
     await pickGenres(page, ["Disco", "Techno"]);
-    await expect(rows).toHaveText([/Morning/, /Evening/]);
+    await expect(rows).toHaveCount(0);
+    await pickGenres(page, ["Techno"]);
+    await expect(rows).toHaveText([/Evening/]);
     await pickYear(page, 'from', "2010");
     await expect(rows).toHaveText([/Evening/]);
     await pickGenres(page, []);

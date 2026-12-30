@@ -96,7 +96,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import EditPlaylistButton from "@/components/library/EditPlaylistButton.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
-import { hasGenre, isInYears, makeTagFilters, parseYears, saveTagFilters } from "@/filters";
+import { hasGenres, isInYears, makeTagFilters, parseYears, saveTagFilters } from "@/filters";
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
@@ -200,7 +200,7 @@ const sorted = computed(() => {
 	const { key, descending } = sort.value;
 	return allPlaylists.value
 		.filter(p => p.name.toLowerCase().includes(query) || getOwnerName(p).toLowerCase().includes(query))
-		.filter(p => hasGenre(genres.value, Object.keys(p.num_songs_by_genre)) && isFromYears(p))
+		.filter(p => hasGenres(genres.value, Object.keys(p.num_songs_by_genre)) && isFromYears(p))
 		.sort((a, b) =>
 			compareValues(getSortValue(a, key), getSortValue(b, key), descending)
 			|| compareValues(a.name, b.name)
