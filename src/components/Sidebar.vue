@@ -28,7 +28,7 @@
 
 			<!-- Dances while music is playing -->
 			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center">
-				<Rabbit :moving="isPlaying" data-pw="rabbit" />
+				<Rabbit :moving="isPlaying" :pixel-size="relativeHeight >= 870 ? 2 : 1.5" data-pw="rabbit" />
 			</div>
 
 			<div class="-mx-4" :class="{ 'mt-auto': !hasRabbit }">
@@ -68,5 +68,5 @@ const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value
 // The menu itself comes first when the window is short or the text is large
 const { height } = useWindowSize();
 const relativeHeight = computed(() => height.value / textScale.value);
-const hasRabbit = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 832);
+const hasRabbit = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 830);
 </script>

@@ -14,7 +14,7 @@ import { usePreferencesStore } from "@/stores/preferences";
 
 const { moving = false, pixelSize = 2 } = defineProps<{
     moving?: boolean,
-    // Whole numbers keep the pixels square
+    // Whole numbers keep the pixels square, and so do halves on sharp screens
     pixelSize?: number,
 }>();
 
@@ -24,7 +24,8 @@ const visibility = useDocumentVisibility();
 const frame = ref(0);
 const paths = computed(() => drawRabbit(frame.value));
 
-const { pause, resume } = useIntervalFn(() => frame.value++, 240, { immediate: false });
+// A dance step takes about two seconds. Stops where it is.
+const { pause, resume } = useIntervalFn(() => frame.value++, 160, { immediate: false });
 watch(() => moving && preferences.canAnimate && visibility.value == "visible", isMoving => {
     isMoving ? resume() : pause();
 }, { immediate: true });
