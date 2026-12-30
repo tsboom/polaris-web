@@ -22,6 +22,7 @@ test("Can save, retrieve, delete playlist", async ({ page }) => {
         await page.getByTestId('clear-playlist').click();
         await page.getByTestId('queue-all').click();
         await expect(page.getByTestId('playlist-song')).toHaveCount(5);
+        await page.getByTestId('clear-playlist').click();
         await page.getByTestId('delete-playlist').click();
 
         await page.getByTestId('sidebar').getByTestId('playlists').click();
