@@ -1,16 +1,18 @@
 <template>
     <div v-if="listeners.length" ref="root" v-on-click-outside="close" class="shrink-0" data-pw="listeners"
-        @mouseenter="isHovered = true" @mouseleave="isHovered = false" @keydown.esc.stop="close" @focusout="onFocusOut">
+        @pointerenter="isHovered = $event.pointerType == 'mouse'" @pointerleave="isHovered = false" @keydown.esc.stop="close" @focusout="onFocusOut">
         <button ref="button" type="button" @click="isPinned = !isPinned" :aria-expanded="isOpen" aria-controls="listeners-popup"
-            class="flex items-center gap-1.5 px-1 py-0.5 text-ls-600 dark:text-ds-300">
+            :aria-label="compact ? summary : undefined" class="flex items-center gap-1.5 text-ls-600 dark:text-ds-300"
+            :class="compact ? 'h-9 px-2 text-sm font-semibold whitespace-nowrap border border-ls-300 dark:border-ds-700' : 'px-1 py-0.5'">
             <span class="term-key" aria-hidden="true">♪</span>
-            <span v-text="`${numStreaming} listening · ${numOnline} online`" />
+            <span v-text="compact ? `${numStreaming}/${numOnline}` : summary" />
         </button>
         <!-- The padding lets the mouse travel to the list without closing it -->
         <div v-if="isOpen" id="listeners-popup" role="region" aria-label="Who is online" data-pw="listeners-popup"
-            class="fixed z-[90] bottom-6 right-2 pb-1.5">
-            <ul class="w-80 max-h-[50vh] overflow-y-auto p-3 flex flex-col gap-3 text-sm whitespace-normal
+            class="z-[90] right-0" :class="compact ? 'absolute top-full pt-1.5' : 'fixed bottom-6 !right-2 pb-1.5'">
+            <ul class="w-80 max-w-[calc(100vw-2rem)] max-h-[50vh] overflow-y-auto p-3 flex flex-col gap-3 text-sm whitespace-normal
                 border border-ls-300 dark:border-ds-700 bg-ls-0 dark:bg-ds-900 text-ls-800 dark:text-ds-200">
+                <li v-if="compact" v-text="summary" class="text-xs text-ls-500 dark:text-ds-400" />
                 <li v-for="{ username, song } of sortedListeners" :key="`${username}/${song}`" data-pw="listener">
                     <div class="font-semibold term-title [overflow-wrap:anywhere]">{{ username }}{{ username == user.name ? " (you)" : "" }}</div>
                     <template v-if="song">
@@ -36,6 +38,9 @@ import { makeSongURL } from "@/router";
 import { useSongsStore } from "@/stores/songs";
 import { useUserStore } from "@/stores/user";
 
+// For small screens, which have no bottom bar
+defineProps<{ compact?: boolean }>();
+
 const songs = useSongsStore();
 const user = useUserStore();
 
@@ -46,6 +51,7 @@ const isOpen = computed(() => isHovered.value || isPinned.value);
 
 const numOnline = computed(() => new Set(listeners.value.map(l => l.username)).size);
 const numStreaming = computed(() => new Set(listeners.value.filter(l => l.song).map(l => l.username)).size);
+const summary = computed(() => `${numStreaming.value} listening · ${numOnline.value} online`);
 // People who are listening come first
 const sortedListeners = computed(() => [...listeners.value].sort((a, b) => +!!b.song - +!!a.song));
 

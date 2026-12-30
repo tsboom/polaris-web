@@ -263,3 +263,23 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
         await expect(listed).toHaveCount(names.length);
     }
 });
+
+test("small screens show who is online at the top of each page", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me" }] }));
+    const listeners = page.getByTestId('listeners');
+    const popup = page.getByTestId('listeners-popup');
+    for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings"]) {
+        await page.goto(`/#/${name}`);
+        await expect(listeners).toHaveCount(1);
+        await listeners.getByRole('button', { name: "1 listening · 2 online" }).click();
+        await expect(popup.getByTestId('listener')).toHaveCount(2);
+        // Not covered by anything else on the page
+        await popup.getByRole('link', { name: "Some Song.mp3" }).click({ trial: true });
+        await page.keyboard.press('Escape');
+        await expect(popup).toBeHidden();
+    }
+    await listeners.getByRole('button').click();
+    await popup.getByRole('link', { name: "Some Song.mp3" }).click();
+    await expect(page).toHaveURL(/#\/songs\/Somewhere/);
+});
