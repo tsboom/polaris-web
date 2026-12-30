@@ -5,7 +5,7 @@
         <MobileCorner :class="backTo ? '-top-11' : '-top-0.5'" />
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
-                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-14': hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-y-2': wrap }">
+                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-14': hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-x-3 gap-y-2': wrap }">
                     <h2 :title="title" class="term-title whitespace-nowrap overflow-hidden text-ellipsis text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
                     </h2>

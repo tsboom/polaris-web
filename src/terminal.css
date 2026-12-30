@@ -402,33 +402,19 @@ html[data-polaris-style="terminal"] {
 
     & .term-button {
         font-weight: 600;
-
-        &::before {
-            content: "[";
-            content: "[" / "";
-        }
+        border: 1px solid var(--term-frame);
 
         /* The label says it all */
         & .material-icons-round:not(:last-child) {
             display: none;
         }
 
-        &::after {
-            content: "]";
-            content: "]" / "";
-        }
-
         /* Without a label, a box like the ones at the top of small screens */
         &.is-icon {
+            flex-shrink: 0;
             width: 2.25rem;
             height: 2.25rem;
             padding: 0;
-            border: 1px solid var(--term-frame);
-
-            &::before,
-            &::after {
-                content: none;
-            }
 
             & .material-icons-round {
                 font-size: 1.375rem;
@@ -459,9 +445,8 @@ html[data-polaris-style="terminal"] {
         }
 
         /* Told apart by more than a color */
-        &:disabled::before,
-        &:disabled::after {
-            visibility: hidden;
+        &:disabled {
+            border-style: dashed;
         }
     }
 
