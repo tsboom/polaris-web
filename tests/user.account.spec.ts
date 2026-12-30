@@ -148,3 +148,27 @@ test('display names are shown instead of usernames', async ({ page }) => {
     await expect(page.getByTestId('preferences')).toBeVisible();
     await expect(page.getByTestId('account')).toHaveCount(0);
 });
+
+test('tabs of the settings do not move while the account loads', async ({ page }) => {
+    let answer = () => { };
+    const isAnswered = new Promise<void>(resolve => answer = resolve);
+    await page.route("**/api/account", async route => {
+        await isAnswered;
+        await route.fulfill({ json: { username: "someone" } });
+    });
+    await page.goto("/#/settings/preferences");
+    const tab = page.getByTestId('collection');
+    const before = await tab.boundingBox();
+    const response = page.waitForResponse("**/api/account");
+    answer();
+    await response;
+    await expect(page.getByTestId('account')).toBeVisible();
+    expect(await tab.boundingBox()).toEqual(before);
+});
+
+test('servers without accounts have no tab for them', async ({ page }) => {
+    await page.route("**/api/account", route => route.fulfill({ status: 404 }));
+    await page.goto("/#/settings/preferences");
+    await expect(page.getByTestId('collection')).toBeVisible();
+    await expect(page.getByTestId('account')).toHaveCount(0);
+});

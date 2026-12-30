@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { siteName } from "@/site-name";
-import { computed, ComputedRef, onMounted } from 'vue';
+import { computed, ComputedRef, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import PageHeader from '@/components/basic/PageHeader.vue';
@@ -31,13 +31,15 @@ const isMobile = useMobileLayout();
 const router = useRouter();
 const user = useUserStore();
 
-// Older servers don't have this
-onMounted(() => user.fetchAccount().catch(() => { }));
+// Older servers don't have this. The tab is there until proven otherwise, as the others would move under the mouse
+// if it came later.
+const hasAccount = ref(true);
+onMounted(() => user.fetchAccount().catch(() => hasAccount.value = user.canEditAccount));
 
 const tabs = computed(() => {
 	let items: TabItem<Category>[] = [];
 	items.push({ label: "Preferences", value: "preferences", testID: "preferences" });
-	if (user.canEditAccount || category.value == "account") {
+	if (hasAccount.value || category.value == "account") {
 		items.push({ label: "Account", value: "account", testID: "account" });
 	}
 	items.push({ label: "Collection", value: "collection", testID: "collection" });
