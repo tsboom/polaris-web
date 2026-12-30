@@ -20,6 +20,7 @@
                     ({{ formatArtists(song.artists) }})
                 </span>
             </button>
+            <CommentNote v-if="tags.comment" :comment="tags.comment" class="ml-2 shrink-0" />
             <span v-if="!song" class="rounded-full w-40 mt-1 h-3 mb-1 bg-ls-200 dark:bg-ds-700" />
         </div>
         <div class="flex grow items-center gap-4 text-xs text-ls-700 dark:text-ds-400">
@@ -42,10 +43,12 @@ import { computed } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 
+import CommentNote from '@/components/library/CommentNote.vue';
 import Waveform from '@/components/playback/Waveform.vue';
 import { formatArtists, formatDuration, formatTitle, isFakeArtist } from "@/format";
 import { usePlaybackStore } from '@/stores/playback';
 import { makeArtistURL, makeSongURL } from '@/router';
+import { useSongTags } from '@/song-tags';
 
 const router = useRouter();
 const playback = usePlaybackStore();
@@ -72,6 +75,7 @@ const isNarrow = computed(() => props.miniPlayer || isSmallScreen.value);
 
 const currentTrack = computed(() => playback.currentTrack);
 const song = computed(() => playback.currentSong);
+const tags = useSongTags(() => song.value?.path || "");
 
 const artists = computed(() => {
     if (!song.value) {

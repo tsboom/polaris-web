@@ -10,7 +10,10 @@
                 <AlbumArt :url="artworkURL" />
             </div>
             <div v-if="song" class="min-w-0 flex flex-col text-sm">
-                <span class="truncate font-medium text-ls-900 dark:text-ds-200" v-text="formatTitle(song)" />
+                <span class="flex items-center gap-3">
+                    <span class="truncate font-medium text-ls-900 dark:text-ds-200" v-text="formatTitle(song)" />
+                    <CommentNote v-if="tags.comment" :comment="tags.comment" class="shrink-0 !h-5" />
+                </span>
                 <span class="flex items-center gap-1.5 text-xs text-ls-500 dark:text-ds-400">
                     <span v-if="buffering" class="shrink-0" data-pw="mini-loading">Loading...</span>
                     <span v-else class="truncate" v-text="artists" />
@@ -46,8 +49,10 @@ import { useRouter } from "vue-router";
 
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from "@/components/AlbumArt.vue";
+import CommentNote from "@/components/library/CommentNote.vue";
 import PlayerDetails from "@/components/playback/PlayerDetails.vue";
 import { formatArtists, formatTitle } from "@/format";
+import { useSongTags } from "@/song-tags";
 import { usePlaybackStore } from "@/stores/playback";
 
 const router = useRouter();
@@ -67,6 +72,7 @@ const emit = defineEmits<{
 }>();
 
 const song = computed(() => playback.currentSong);
+const tags = useSongTags(() => song.value?.path || "");
 const artists = computed(() => formatArtists(song.value?.artists || song.value?.album_artists || ["Unknown Artist"]));
 const artworkURL = computed(() => song.value?.artwork ? makeThumbnailURL(song.value.artwork, "small") : undefined);
 
