@@ -80,13 +80,15 @@ test("can change ddns update URL", async ({ page }) => {
 
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('settings').click();
+    const loaded = page.waitForResponse(response => response.request().method() == "GET" && response.url().endsWith("/api/settings"));
     await page.getByTestId('ddns').click();
+    await loaded;
 
     await page.getByLabel('update url').fill(url);
 
-    const putRequest = page.waitForRequest(request => request.method() == "PUT" && request.url().endsWith("/api/settings"));
+    const saved = page.waitForResponse(response => response.request().method() == "PUT" && response.url().endsWith("/api/settings"));
     await page.getByTestId('apply').click();
-    await putRequest;
+    await saved;
     await page.reload();
 
     await expect(page.getByLabel('update url')).toHaveValue(url);
