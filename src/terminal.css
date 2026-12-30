@@ -470,6 +470,25 @@ html[data-polaris-style="terminal"] {
         color: rgb(var(--accent-600));
     }
 
+    & .art-puffy pre {
+        margin: 0 0.12em;
+        font-weight: bold;
+        line-height: 1.05;
+        color: rgb(var(--accent-600));
+
+        &:nth-child(4n + 2) {
+            color: var(--term-coral);
+        }
+
+        &:nth-child(4n + 3) {
+            color: var(--term-sand);
+        }
+
+        &:nth-child(4n + 4) {
+            color: var(--term-violet);
+        }
+    }
+
     & .art-octagons {
         color: var(--term-pattern);
     }

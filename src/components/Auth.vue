@@ -5,7 +5,7 @@
 			<div v-if="isTerminal" class="mb-8 flex flex-col items-center gap-3 short:hidden">
 				<h1 class="sr-only" v-text="siteName" />
 				<Rabbit :moving="isMoving" class="text-xs" />
-				<BubbleText :text="siteName.toLowerCase()" class="text-xs sm:text-sm" />
+				<SiteName class="text-xs sm:text-sm" />
 			</div>
 			<div v-else-if="hasCustomName" class="flex items-center justify-center gap-4 mb-12 short:hidden">
 				<img class="h-16" src="/assets/logo_no_text.svg" alt="" />
@@ -33,9 +33,9 @@ import { useTimeout } from "@vueuse/core";
 
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
-import BubbleText from "@/components/terminal/BubbleText.vue";
 import Octagons from "@/components/terminal/Octagons.vue";
 import Rabbit from "@/components/terminal/Rabbit.vue";
+import SiteName from "@/components/terminal/SiteName.vue";
 import { usePreferencesStore } from "@/stores/preferences";
 import { hasCustomName, siteName } from "@/site-name";
 import { useUserStore } from "@/stores/user";

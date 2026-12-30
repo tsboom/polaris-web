@@ -3,9 +3,9 @@
 		class="3xl:w-80 rounded-r-lg xl:rounded-lg flex flex-col xl:ml-8 border border-l-0 xl:border-l dark:border-0 bg-ls-0 dark:bg-ds-900 border-ls-200 dark:border-ds-700">
 		<div class="grow min-h-0 flex flex-col overflow-x-hidden overflow-y-auto p-4 pb-0">
 		<template v-if="isTerminal">
-			<div class="mt-2 mb-6 flex justify-center text-[0.5625rem]">
+			<div class="mt-2 mb-6 flex justify-center text-[0.53125rem]">
 				<span class="sr-only" v-text="siteName" />
-				<BubbleText v-if="showArt" class="tracking-tight" :text="siteName.toLowerCase()" />
+				<SiteName v-if="showArt && relativeHeight >= 672" />
 				<span v-else class="term-title text-lg" aria-hidden="true" v-text="siteName.toLowerCase()" />
 			</div>
 		</template>
@@ -27,11 +27,11 @@
 			</ul>
 
 			<!-- Dances while music is playing -->
-			<div v-if="isTerminal && showArt" class="mt-auto -mb-4 flex justify-center text-[0.625rem] [@media(height<52rem)]:hidden">
+			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center text-[0.625rem]">
 				<Rabbit :moving="isPlaying" data-pw="rabbit" />
 			</div>
 
-			<div class="-mx-4" :class="{ 'mt-auto': !(isTerminal && showArt) }">
+			<div class="-mx-4" :class="{ 'mt-auto': !hasRabbit }">
 				<button type="button" @click="user.logout" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="w-full cursor-pointer flex items-center gap-x-4 px-6 py-3 text-sm font-semibold
 						text-ls-700 dark:text-ds-400
 						hover:bg-ls-50 dark:hover:bg-ds-900">
@@ -49,10 +49,11 @@
 import Icon from "@/components/basic/Icon.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
+import { useWindowSize } from "@vueuse/core";
 
 import SidebarItem from "@/components/SidebarItem.vue";
-import BubbleText from "@/components/terminal/BubbleText.vue";
 import Rabbit from "@/components/terminal/Rabbit.vue";
+import SiteName from "@/components/terminal/SiteName.vue";
 import { isPlaying } from "@/player-controls";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useNavigation } from "@/navigation";
@@ -61,6 +62,11 @@ import { useUserStore } from "@/stores/user";
 
 const user = useUserStore();
 const navigation = useNavigation();
-const { isTerminal, showArt, singleKeyShortcuts } = storeToRefs(usePreferencesStore());
+const { isTerminal, showArt, singleKeyShortcuts, textScale } = storeToRefs(usePreferencesStore());
 const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value);
+
+// The menu itself comes first when the window is short or the text is large
+const { height } = useWindowSize();
+const relativeHeight = computed(() => height.value / textScale.value);
+const hasRabbit = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 832);
 </script>
