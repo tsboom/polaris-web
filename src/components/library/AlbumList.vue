@@ -21,12 +21,12 @@ const props = defineProps<{ albums: AlbumHeader[] }>();
 // Fits two lines each for the name and artists
 const itemHeight = 81;
 const allAlbums = computed(() => props.albums);
-const { list: virtualAlbums, containerProps, wrapperProps } = useVirtualList(allAlbums, { itemHeight });
+const { list: virtualAlbums, containerProps, wrapperProps, scrollTo } = useVirtualList(allAlbums, { itemHeight });
 const { width } = useElementSize(containerProps.ref);
 const isWide = computed(() => width.value >= 640);
 
 const contentHeight = computed(() => props.albums.length * itemHeight);
-defineExpose({ contentHeight });
+defineExpose({ contentHeight, scrollToIndex: scrollTo });
 
 function makeKey(album: AlbumHeader) {
     return JSON.stringify([album.name, album.main_artists]);

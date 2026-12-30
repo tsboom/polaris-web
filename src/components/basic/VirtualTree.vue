@@ -1,6 +1,7 @@
 <template>
     <div class="relative min-h-0">
-        <div :list="visibleNodes" v-bind="containerProps" @keydown="onKeyDown" class="h-full">
+        <LetterIndex :names="siblings.names" :rows="siblings.rows" :scroll-to-row="scrollTo" class="h-full" v-slot="{ hasLetters }">
+        <div :list="visibleNodes" v-bind="containerProps" @keydown="onKeyDown" class="h-full" :class="{ '-mr-4': hasLetters }">
             <div v-bind="wrapperProps" ref="virtualList" tabindex="-1" class="outline-none">
                 <VirtualTreeNode v-for="node in virtualNodes" :style="`height: ${itemHeight}px`" :node="node.data"
                     tabindex="-1" @node-toggle="toggleNode" @click="onNodeClick($event, node.data)" @node-menu="onNodeRightClick($event, node.data)"
@@ -11,6 +12,7 @@
                 </VirtualTreeNode>
             </div>
         </div>
+        </LetterIndex>
         <div v-if="findQuery.length" class="absolute right-0 bottom-0" v-on-click-outside="clearFindQuery">
             <div class="relative text-ls-900 dark:text-ds-400">
                 <label
@@ -25,9 +27,10 @@
 
 <script setup lang="ts" generic="T extends Node">
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { useVirtualList } from '@vueuse/core';
+import { useScroll, useVirtualList } from '@vueuse/core';
 import { vOnClickOutside } from "@vueuse/components";
 
+import LetterIndex from "@/components/basic/LetterIndex.vue";
 import VirtualTreeNode from "@/components/basic/VirtualTreeNode.vue";
 import { saveScrollState, useHistory } from '@/history';
 import useMultiselect from '@/multiselect';
@@ -101,6 +104,48 @@ defineExpose({ selection });
 const overscan = 1;
 const { list: virtualNodes, containerProps, wrapperProps, scrollTo } = useVirtualList(visibleNodes, { itemHeight: itemHeight.value, overscan });
 const viewport = computed(() => containerProps.ref.value);
+
+// Letters are for the largest of the folders at the top of the screen, as each folder is
+// sorted separately
+const { y: scrollY } = useScroll(viewport);
+const topRow = computed(() => Math.floor(scrollY.value / itemHeight.value));
+const siblingsStart = computed(() => {
+    const nodes = visibleNodes.value;
+    if (!nodes.length) {
+        return 0;
+    }
+
+    // First row of each folder that contains the top row, or that starts there
+    const starts = [];
+    let row = Math.min(topRow.value, nodes.length - 1);
+    while (nodes[row + 1]?.depth > nodes[row].depth) {
+        row += 1;
+    }
+    for (let i = row, depth = nodes[row].depth; i >= 0 && depth >= 0; i--) {
+        if (i == 0 || nodes[i - 1].depth < depth) {
+            starts.push(i);
+            depth = i == 0 ? -1 : nodes[i - 1].depth;
+        }
+    }
+
+    const sizes = starts.map(s => listSiblings(s).length);
+    return starts[sizes.indexOf(Math.max(...sizes))];
+});
+const siblings = computed(() => {
+    const rows = listSiblings(siblingsStart.value);
+    return { rows, names: rows.map(r => visibleNodes.value[r].label) };
+});
+
+function listSiblings(start: number) {
+    const nodes = visibleNodes.value;
+    const rows = [];
+    for (let i = start; i < nodes.length && nodes[i].depth >= nodes[start].depth; i++) {
+        if (nodes[i].depth == nodes[start].depth) {
+            rows.push(i);
+        }
+    }
+    return rows;
+}
 
 const findQuery = ref("");
 const findMatch = computed(() => {

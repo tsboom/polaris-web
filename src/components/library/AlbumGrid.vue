@@ -68,5 +68,9 @@ const sampleAlbum = {
     year: 2000,
 };
 
-defineExpose({ contentHeight, numColumns });
+function scrollToIndex(index: number) {
+    scrollY.value = Math.floor(index / numColumns.value) * (itemHeight.value + gapSize.value);
+}
+
+defineExpose({ contentHeight, numColumns, scrollToIndex });
 </script>
