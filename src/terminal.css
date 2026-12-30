@@ -548,6 +548,29 @@ html[data-polaris-style="terminal"] {
         paint-order: stroke fill;
     }
 
+    & .missing-image {
+        container-type: size;
+
+        & .art-ghost {
+            font-size: 5.6cqmin;
+        }
+
+        & .art-ghost.missing-image-small {
+            display: none;
+            font-size: 18cqmin;
+        }
+
+        @container (width < 6rem) {
+            & .art-ghost.missing-image-large {
+                display: none;
+            }
+
+            & .art-ghost.missing-image-small {
+                display: block;
+            }
+        }
+    }
+
     & .art-octagons {
         color: var(--term-pattern);
     }

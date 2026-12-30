@@ -4,15 +4,15 @@
         <img v-if="imageURL" :key="imageURL" :src="imageURL" :alt="name" draggable="false" referrerpolicy="no-referrer"
             @error="numFailed += 1" class="w-full h-full object-cover object-[50%_25%]" />
         <Spinner v-else-if="!imageUrls" class="text-ls-400 dark:text-ds-600" />
-        <Icon name="person" v-else class="!text-5xl text-ls-400 dark:text-ds-700" />
+        <MissingImage icon="person" v-else class="!text-5xl text-ls-400 dark:text-ds-700" />
     </div>
 </template>
 
 <script setup lang="ts">
-import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, watch } from 'vue';
 
 import Spinner from '@/components/basic/Spinner.vue';
+import MissingImage from '@/components/terminal/MissingImage.vue';
 
 const props = defineProps<{
     name: string,

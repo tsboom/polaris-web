@@ -88,3 +88,20 @@ test("choices in a dropdown are readable, also under the mouse", async ({ page }
         expect(Math.min(...contrasts)).toBeGreaterThan(4.5);
     }
 });
+
+test("missing covers have a ghost that fits, or an icon in other themes", async ({ page }) => {
+    await page.route(/\/api\/thumbnail\//, route => route.fulfill({ status: 404 }));
+    await page.goto("/");
+    await page.getByTestId('sidebar').getByTestId('albums').click();
+    const ghost = page.getByTestId('album').first().getByTestId('missing-image').locator('pre:visible');
+    await expect(ghost).toHaveCount(1);
+    const [inner, outer] = [await ghost.boundingBox(), await page.getByTestId('album').first().getByTestId('missing-image').boundingBox()];
+    expect(inner!.width).toBeLessThan(outer!.width);
+    expect(inner!.width).toBeGreaterThan(outer!.width / 2);
+    expect(inner!.height).toBeLessThan(outer!.height);
+
+    await page.evaluate(() => localStorage.setItem('testUser.theme', 'dark'));
+    await page.reload();
+    await expect(page.getByTestId('album').first().getByTestId('missing-image')).toBeVisible();
+    await expect(page.locator('.art-ghost')).toHaveCount(0);
+});

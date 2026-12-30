@@ -184,7 +184,9 @@ function generateSeed() {
     return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
 }
 
-if (!useHistory("full-albums", [albums, filter, viewMode, seed, numListed, saveScrollState(viewport)])) {
+// The list may have been saved before it was loaded
+if (!useHistory("full-albums", [albums, filter, viewMode, seed, numListed, saveScrollState(viewport)]) || !albums.value.length) {
+    numListed.value = 0;
     fetchAlbums();
 }
 

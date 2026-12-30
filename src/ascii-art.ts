@@ -31,6 +31,16 @@ export function drawGhost(frame: number): string {
 	].join("\n");
 }
 
+/** The same ghost with fewer lines, for spaces the size of an icon */
+export function drawSmallGhost(): string {
+	return [
+		"  .--.  ",
+		" /o o \\ ",
+		"|  o   |",
+		"'-'--'-'",
+	].join("\n");
+}
+
 /** Octagons side by side, which leaves diamonds between them */
 export function drawOctagons(columns: number, rows: number): string {
 	const tile = [
