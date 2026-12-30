@@ -50,7 +50,7 @@ export function getThemePolarity(theme: Theme): "light" | "dark" {
 }
 
 export function getDefaultTheme(): Theme {
-	return Theme.LIGHT;
+	return Theme.DARK;
 }
 
 const referenceRamp = [

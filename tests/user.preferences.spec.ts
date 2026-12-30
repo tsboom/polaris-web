@@ -37,18 +37,18 @@ test("can change accent palette", async ({ page }) => {
 
 test("theme choice persists on reload", async ({ page }) => {
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Dark').last().click();
-    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
+    await page.getByTestId('theme').getByText('Light').last().click();
+    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await page.reload();
-    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
+    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
 test("can reset theme", async ({ page }) => {
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Dark').last().click();
+    await page.getByTestId('theme').getByText('Light').last().click();
     await crankAccentColor(page);
 
     await page.getByTestId('reset-color-scheme').click();
-    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
     await expect(page.getByTestId('swatch').last()).toHaveCSS("background-color", "rgb(10, 74, 137)");
 });
