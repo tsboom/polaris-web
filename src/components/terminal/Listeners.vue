@@ -2,19 +2,13 @@
     <div v-if="listeners.length" ref="root" v-on-click-outside="close" class="shrink-0" :class="{ relative: compact }" data-pw="listeners"
         @pointerenter="isHovered = $event.pointerType == 'mouse'" @pointerleave="isHovered = false" @keydown.esc.stop="close" @focusout="onFocusOut">
         <button ref="button" type="button" @click="isPinned = !isPinned" :aria-expanded="isOpen" aria-controls="listeners-popup"
-            class="flex items-center text-ls-600 dark:text-ds-300 whitespace-nowrap" :class="compact ? 'gap-3 h-9 -my-1.5 text-xs' : 'gap-1.5 px-1 py-0.5'">
-            <template v-if="compact">
-                <span class="flex items-center gap-1 term-listening">
-                    <Icon name="headphones" real class="term-bouncing" />{{ numStreaming }} listening
-                </span>
-                <span class="flex items-center gap-1 term-online">
-                    <Icon name="group" real class="term-bouncing" />{{ numOnline }} online
-                </span>
-            </template>
-            <template v-else>
-                <span class="term-key" aria-hidden="true">♪</span>
-                <span><span class="term-listening">{{ numStreaming }} listening</span> · <span class="term-online">{{ numOnline }} online</span></span>
-            </template>
+            class="flex items-center gap-3 whitespace-nowrap" :class="compact ? 'h-9 -my-1.5 text-xs' : 'px-1 py-0.5'">
+            <span class="flex items-center gap-1 term-listening">
+                <Icon name="headphones" real class="term-bouncing" />{{ numStreaming }} listening
+            </span>
+            <span class="flex items-center gap-1 term-online">
+                <Icon name="group" real class="term-bouncing" />{{ numOnline }} online
+            </span>
         </button>
         <!-- The padding lets the mouse travel to the list without closing it -->
         <div v-if="isOpen" id="listeners-popup" role="region" aria-label="Who is online" data-pw="listeners-popup"

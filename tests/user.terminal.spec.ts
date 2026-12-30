@@ -188,11 +188,11 @@ test("shows who is online and what they are playing", async ({ page }) => {
     await page.route("**/api/audio/**", route => route.fulfill({ contentType: "audio/wav", body: makeSilence(60) }));
     await page.goto("/#/albums");
     const listeners = page.getByTestId('listeners');
-    await expect(listeners).toContainText('1 listening · 2 online');
+    await expect(listeners).toContainText(/1 listening.*2 online/);
 
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
-    await expect(listeners).toContainText('2 listening · 2 online');
+    await expect(listeners).toContainText(/2 listening.*2 online/);
     expect(reports[reports.length - 1].song).toBeTruthy();
     expect(new Set(reports.map(r => r.client_id)).size).toBe(1);
 
