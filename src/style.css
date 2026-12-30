@@ -35,7 +35,7 @@ html[data-polaris-theme-polarity="dark"] {
 }
 /* iPhones zoom in on smaller text fields, and stay zoomed in */
 @media (pointer: coarse) {
-    :is(input, textarea) {
+    :is(input, textarea, select) {
         font-size: max(1rem, 16px) !important;
     }
 }

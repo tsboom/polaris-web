@@ -1,18 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 import { pickGenres } from './genres';
-
-// Only shows both years when there is space, or while they are being entered
-async function fillYear(page: Page, id: "from" | "to", year: string) {
-    await expect(page.locator('#filter-from').or(page.getByTestId('open-years'))).toBeVisible();
-    // Knows its width by now
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    const open = page.getByTestId('open-years');
-    if (await open.isVisible()) {
-        await open.click();
-    }
-    await page.locator(`#filter-${id}`).fill(year);
-}
+import { pickYear } from './years';
 
 const albums = [
     { name: "Old Jazz", main_artists: ["Ann"], year: 1960, genres: ["Jazz"] },
@@ -47,14 +36,13 @@ test("Albums can be filtered by genre and year", async ({ page }) => {
 
     await pickGenres(page, ["Jazz"]);
     await expect(listed).toHaveText([/Old Jazz/, /New Jazz/]);
-    await fillYear(page, 'from', "2000");
+    await pickYear(page, 'from', "2000");
     await expect(listed).toHaveText([/New Jazz/]);
     await pickGenres(page, ["Soul", "Techno"]);
     await expect(listed).toHaveText([/New Jazz/, /Techno/]);
-    await fillYear(page, 'to', "2010");
+    await pickYear(page, 'to', "2010");
     await expect(listed).toHaveText([/New Jazz/]);
-    // Nothing happens while a year is being typed
-    await fillYear(page, 'to', "20");
+    await pickYear(page, 'to', "");
     await expect(listed).toHaveCount(2);
     await page.locator('#filter').fill("tech");
     await expect(listed).toHaveText([/Techno/]);
@@ -72,10 +60,10 @@ test("Artists can be filtered by genre and year", async ({ page }) => {
     await isListed(["Ann", "Ben", "Cat", "Dan"]);
     await pickGenres(page, ["Jazz"]);
     await isListed(["Ann", "Ben"]);
-    await fillYear(page, 'to', "1999");
+    await pickYear(page, 'to', "1999");
     await isListed(["Ann"]);
     await pickGenres(page, []);
-    await fillYear(page, 'to', "2010");
+    await pickYear(page, 'to', "2010");
     await isListed(["Ann", "Ben"]);
 });
 
@@ -85,7 +73,7 @@ test("Genres can be filtered by year", async ({ page }) => {
     const content = page.locator('#main-content');
     await expect(content.getByText("Techno", { exact: true })).toBeVisible();
     await expect(page.locator('#filter-genre')).toHaveCount(0);
-    await fillYear(page, 'to', "2010");
+    await pickYear(page, 'to', "2010");
     await expect(content.getByText("Techno", { exact: true })).toHaveCount(0);
     await expect(content.getByText("Soul", { exact: true })).toBeVisible();
 });
@@ -100,10 +88,10 @@ test("Files can be filtered by genre and year", async ({ page }) => {
     await page.goto("/#/files");
     await pickGenres(page, ["Jazz", "Soul"]);
     await expect(page.getByRole('treeitem', { name: 'Found' })).toBeVisible();
-    await fillYear(page, 'from', "1990");
-    await expect.poll(() => queries.at(-1)).toBe('(genre = "Jazz" || genre = "Soul") && year >= 1990');
+    await pickYear(page, 'from', "1996");
+    await expect.poll(() => queries.at(-1)).toBe('(genre = "Jazz" || genre = "Soul") && year >= 1996');
     await page.locator('#filter').fill("song");
-    await expect.poll(() => queries.at(-1)).toBe('path % "song" && (genre = "Jazz" || genre = "Soul") && year >= 1990');
+    await expect.poll(() => queries.at(-1)).toBe('path % "song" && (genre = "Jazz" || genre = "Soul") && year >= 1996');
 });
 
 test("Saved playlists can be filtered by genre and year", async ({ page }) => {
@@ -125,7 +113,7 @@ test("Saved playlists can be filtered by genre and year", async ({ page }) => {
     await pickGenres(page, ["Metal"]);
     await expect(listed).toHaveText([/Loud/]);
     await pickGenres(page, []);
-    await fillYear(page, 'to', "2000");
+    await pickYear(page, 'to', "2000");
     await expect(listed).toHaveText([/Calm/]);
 });
 
@@ -262,12 +250,62 @@ for (const [name, width] of [["small phone", 320], ["phone", 390], ["tablet", 76
             await expectOneLine();
             await pickGenres(page, ["Jazz", "Techno", "Soul"]);
             await expectOneLine();
-            await fillYear(page, "from", "1990");
-            await fillYear(page, "to", "2004");
+            await pickYear(page, "from", "1996");
+            await pickYear(page, "to", "2004");
             await expectOneLine();
             await expect.poll(() => getWidth('#filter-to')).toBeGreaterThan(50);
+            // Phones can take away the focus after a year was chosen
             await page.locator('#filter-to').blur();
+            await expect(page.locator('#filter-to')).toBeVisible();
+            await page.locator('h2').first().click();
             await expectOneLine();
+            if (width < 500) {
+                await expect(page.locator('#filter-to')).toHaveCount(0);
+            }
         }
     });
 }
+
+test("Years go from 1994 to the current one, and start at any", async ({ page }) => {
+    await mockCollection(page);
+    await page.clock.setFixedTime(new Date("2031-03-01T12:00:00"));
+    await page.setViewportSize({ width: 1920, height: 800 });
+    await page.goto("/#/artists");
+    for (const id of ["from", "to"]) {
+        const select = page.locator(`#filter-${id}`);
+        await expect(select).toHaveValue("");
+        const options = await select.locator('option').allTextContents();
+        expect(options).toHaveLength(39);
+        expect([options[0], options[1], options.at(-1)]).toEqual(["Any", "1994", "2031"]);
+    }
+
+    // The other year makes way
+    await pickYear(page, 'to', "2000");
+    await pickYear(page, 'from', "2010");
+    await expect(page.locator('#filter-to')).toHaveValue("");
+    await pickYear(page, 'to', "2010");
+    await expect(page.locator('#filter-from')).toHaveValue("2010");
+    await pickYear(page, 'to', "2001");
+    await expect(page.locator('#filter-from')).toHaveValue("");
+});
+
+test("Filters saved by an older version of the page don't break it", async ({ page }) => {
+    await mockCollection(page);
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    page.on('console', m => m.type() == 'error' && errors.push(m.text()));
+    await page.goto("/#/artists");
+    await page.locator('#filter').fill("ann");
+    await expect.poll(() => page.evaluate(() => history.state["artists"]?.[1])).toBe("ann");
+    await page.evaluate(() => {
+        const saved = [...history.state["artists"]];
+        saved[saved.length - 1] = { genre: "jazz", from: "19", to: "2004" };
+        history.replaceState({ ...history.state, artists: saved }, "");
+    });
+    await page.getByTestId('sidebar').getByTestId('genres').click();
+    await expect(page).toHaveURL(/#\/genres$/);
+    await page.goBack();
+    await expect(page.locator('#filter')).toHaveValue("ann");
+    await expect(page.getByTestId('genre-filter')).toHaveAccessibleName("Genres");
+    expect(errors).toEqual([]);
+});

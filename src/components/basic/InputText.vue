@@ -8,9 +8,9 @@
                 <Icon :name="icon" real :class="compact && model ? 'text-accent-600 dark:text-accent-500' : 'text-ls-400'" />
             </div>
             <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
-                :placeholder="placeholder" :aria-label="label ? undefined : labelText || placeholder"
-                :inputmode="numeric ? 'numeric' : undefined" :maxlength="numeric ? 4 : undefined" :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
-                :class="[inputClass, compact ? 'pr-0 placeholder:!text-transparent' : numeric || (clearable && !model) ? 'pr-2' : 'pr-8']" class="w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
+                :placeholder="placeholder" :aria-label="label ? undefined : placeholder"
+                :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
+                :class="[inputClass, compact ? 'pr-0 placeholder:!text-transparent' : clearable && !model ? 'pr-2' : 'pr-8']" class="w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
                 ring-1 ring-inset focus:ring-2 focus:ring-inset 
                 dark:bg-white/5
                 text-ls-900 dark:text-ds-0
@@ -57,9 +57,6 @@ const props = defineProps<{
     required?: boolean,
     clearable?: boolean,
     error?: boolean,
-    // For screen readers, when there is no visible label
-    labelText?: string,
-    numeric?: boolean,
     // Too narrow for more than the icon
     compact?: boolean,
 }>();
@@ -79,7 +76,7 @@ const inputClass = computed(() => {
             placeholder:text-red-300 dark:placeholder:text-red-300
             focus:ring-red-500 dark:focus:ring-red-500`
             : "",
-        props.icon ? "pl-10" : props.numeric ? "pl-2" : ""
+        props.icon ? "pl-10" : ""
     ];
 });
 </script>

@@ -64,7 +64,7 @@ import PageHeader from '@/components/basic/PageHeader.vue';
 import GenreKindsButton from '@/components/library/GenreKindsButton.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import { DndPayloadGenre } from '@/dnd';
-import { makeTagFilters, useTagFilters } from '@/filters';
+import { makeTagFilters, saveTagFilters, useTagFilters } from '@/filters';
 import { useGenreFamilies } from '@/genre-families';
 import { saveScrollState, useHistory } from '@/history';
 import { makeGenreURL } from '@/router';
@@ -109,7 +109,7 @@ function onGenreClicked(genre: { name: string }) {
     router.push(makeGenreURL(genre.name));
 }
 
-if (!useHistory("genres", [genres, filter, saveScrollState(viewport), tagFilters])) {
+if (!useHistory("genres", [genres, filter, saveScrollState(viewport), saveTagFilters(tagFilters)])) {
     fetchGenres();
 }
 

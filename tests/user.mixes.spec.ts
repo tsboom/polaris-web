@@ -1,18 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 import { pickGenres } from './genres';
-
-// Only shows both years when there is space, or while they are being entered
-async function fillYear(page: Page, id: "from" | "to", year: string) {
-    await expect(page.locator('#filter-from').or(page.getByTestId('open-years'))).toBeVisible();
-    // Knows its width by now
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    const open = page.getByTestId('open-years');
-    if (await open.isVisible()) {
-        await open.click();
-    }
-    await page.locator(`#filter-${id}`).fill(year);
-}
+import { pickYear } from './years';
 
 const mixes = [
     { path: "Mixes/Morning.mp3", title: "Morning Mix", artists: ["Someone"], album: "Radio", year: 2004, genres: ["House", "Disco"], duration: 3723 },
@@ -69,11 +58,11 @@ test("Mixes can be filtered by genre and year", async ({ page }) => {
     await expect(rows).toHaveText([/Morning/]);
     await pickGenres(page, ["Disco", "Techno"]);
     await expect(rows).toHaveText([/Morning/, /Evening/]);
-    await fillYear(page, 'from', "2010");
+    await pickYear(page, 'from', "2010");
     await expect(rows).toHaveText([/Evening/]);
     await pickGenres(page, []);
-    await fillYear(page, 'from', "2000");
-    await fillYear(page, 'to', "2004");
+    await pickYear(page, 'from', "2000");
+    await pickYear(page, 'to', "2004");
     await expect(rows).toHaveText([/Morning/]);
 });
 
@@ -112,3 +101,38 @@ test("Mixes explain when the server is too old", async ({ page }) => {
     await page.goto("/#/mixes");
     await expect(page.getByText("needs a newer version of the Polaris server")).toBeVisible();
 });
+
+test("Mixes mention collections that are turned off", async ({ page }) => {
+    await openMixes(page);
+    await expect(page.getByTestId('mix')).toHaveCount(mixes.length);
+    await expect(page.getByTestId('hidden-collections')).toHaveCount(0);
+
+    await page.route(/\/api\/collections$/, route => route.fulfill({ json: ["Sets", "Mixes"] }));
+    await page.goto("/#/settings/collection");
+    await page.getByTestId('visible-collections').getByRole('switch', { name: 'Sets', exact: true }).click();
+    await page.goto("/#/mixes");
+    await expect(page.getByTestId('hidden-collections')).toContainText("Without Sets, which is turned off");
+    await page.getByTestId('hidden-collections').getByRole('link').click();
+    await expect(page).toHaveURL(/#\/settings\/collection$/);
+});
+
+for (const [width, height] of [[1920, 1080], [1920, 960], [1440, 900], [2560, 1300]] as const) {
+    test(`Mixes fill the page at ${width} x ${height}`, async ({ page }) => {
+        const paths = Array.from({ length: 17 }, (_, i) => `Sets/Recording ${i + 10}.mp3`);
+        // Answers after the page knows its size
+        await page.route("**/api/mixes", async route => {
+            await new Promise(resolve => setTimeout(resolve, 100));
+            await route.fulfill({ json: { paths, first_songs: paths.map(path => ({ path, duration: 3600 })) } });
+        });
+        await page.setViewportSize({ width, height });
+        await page.goto("/#/mixes");
+        await expect(page.getByTestId('num-mixes')).toHaveText("17 mixes");
+        const rows = page.getByTestId('mix');
+        await expect(rows.first()).toBeVisible();
+        // Without scrolling, there is a row at the bottom of the list, or all of them are there
+        await expect.poll(() => rows.evaluateAll(all => {
+            const list = all[0].closest('[role=listbox]')!.getBoundingClientRect();
+            return all.length == 17 || all[all.length - 1].getBoundingClientRect().bottom >= list.bottom;
+        })).toBe(true);
+    });
+}

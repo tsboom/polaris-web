@@ -41,7 +41,7 @@ import FilterBar from '@/components/basic/FilterBar.vue';
 import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumGrid from '@/components/library/AlbumGrid.vue';
-import { makeTagFilters, useTagFilters } from '@/filters';
+import { makeTagFilters, saveTagFilters, useTagFilters } from '@/filters';
 import { saveScrollState, useHistory } from '@/history';
 
 const props = defineProps<{ name: string }>();
@@ -84,7 +84,7 @@ const filteredAlbums = computed(() => {
 
 const names = computed(() => filteredAlbums.value.map(a => a.name));
 
-if (!useHistory("genre-albums", [albums, filter, saveScrollState(viewport), tagFilters])) {
+if (!useHistory("genre-albums", [albums, filter, saveScrollState(viewport), saveTagFilters(tagFilters)])) {
     fetchAlbums(0, props.name);
 }
 

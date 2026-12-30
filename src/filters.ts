@@ -1,13 +1,15 @@
-import { computed, ref, Ref } from "vue";
+import { computed, ref, Ref, toRaw } from "vue";
 
 import { AlbumGenres, AlbumHeader, ArtistHeader } from "@/api/dto";
 import { getAlbumGenres } from "@/api/endpoints";
+import type { HistoryValue } from "@/history";
 import { makeAlbumId } from "@/known-albums";
 import { useCollectionsStore } from "@/stores/collections";
 
 export interface TagFilters {
 	// Music with any of these genres is listed
 	genres: string[],
+	// Empty for any year
 	from: string,
 	to: string,
 }
@@ -21,11 +23,30 @@ export function makeTagFilters(): TagFilters {
 	return { genres: [], from: "", to: "" };
 }
 
-// Undefined when there is nothing to filter, such as while a year is being typed
+const FIRST_YEAR = 1994;
+
+// From the first year that can be chosen to the current one
+export function getYears(): string[] {
+	const numYears = Math.max(1, new Date().getFullYear() - FIRST_YEAR + 1);
+	return Array.from({ length: numYears }, (_, i) => String(FIRST_YEAR + i));
+}
+
+// The browser may remember filters of an older version of this page
+export function saveTagFilters(filters: Ref<TagFilters>): HistoryValue {
+	const getYear = (year: unknown) => getYears().find(y => y == year) || "";
+	return {
+		save: () => toRaw(filters.value),
+		restore: saved => filters.value = {
+			genres: Array.isArray(saved?.genres) ? saved.genres : [],
+			from: getYear(saved?.from),
+			to: getYear(saved?.to),
+		},
+	};
+}
+
+// Undefined when there is nothing to filter
 export function parseYears({ from, to }: TagFilters): YearRange | undefined {
-	const parse = (text: string) => /^\s*\d{4}\s*$/.test(text) ? parseInt(text) : undefined;
-	const [start, end] = [parse(from), parse(to)];
-	return start == undefined && end == undefined ? undefined : { from: start ?? -Infinity, to: end ?? Infinity };
+	return from || to ? { from: from ? parseInt(from) : -Infinity, to: to ? parseInt(to) : Infinity } : undefined;
 }
 
 export function hasGenre(wanted: string[], genres: string[]) {
@@ -65,7 +86,7 @@ export function useTagFilters(filters: Ref<TagFilters>) {
 
 	const albums = ref<AlbumGenres[]>();
 	const failed = ref(false);
-	// Only needed once something is typed
+	// Only needed once something is chosen
 	async function load() {
 		try {
 			failed.value = false;

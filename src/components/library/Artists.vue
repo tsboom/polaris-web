@@ -57,7 +57,7 @@ import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import ArtistGrid from "@/components/library/ArtistGrid.vue";
 import ArtistList from "@/components/library/ArtistList.vue";
-import { makeTagFilters, useTagFilters } from "@/filters";
+import { makeTagFilters, saveTagFilters, useTagFilters } from "@/filters";
 import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from "@/history";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -137,6 +137,6 @@ const saveArtists = {
     restore: (v: ArtistHeader[]) => artists.value = v,
 };
 
-useHistory("artists", [saveArtists, filter, roleFilter, saveScrollState(viewport), tagFilters]);
+useHistory("artists", [saveArtists, filter, roleFilter, saveScrollState(viewport), saveTagFilters(tagFilters)]);
 
 </script>

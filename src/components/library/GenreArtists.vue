@@ -48,7 +48,7 @@ import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
 import ArtistList from '@/components/library/ArtistList.vue';
-import { makeTagFilters, useTagFilters } from '@/filters';
+import { makeTagFilters, saveTagFilters, useTagFilters } from '@/filters';
 import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from '@/history';
 import { ArtistListMode } from '@/stores/preferences';
@@ -97,7 +97,7 @@ const filteredArtists = computed(() => {
 
 const names = computed(() => filteredArtists.value.map(a => a.name));
 
-if (!useHistory("genre-artists", [artists, filter, saveScrollState(viewport), tagFilters])) {
+if (!useHistory("genre-artists", [artists, filter, saveScrollState(viewport), saveTagFilters(tagFilters)])) {
     fetchArtists(0, props.name);
 }
 

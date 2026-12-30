@@ -72,7 +72,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
-import { makeTagFilters, useTagFilters } from "@/filters";
+import { makeTagFilters, saveTagFilters, useTagFilters } from "@/filters";
 import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from "@/history";
 import { listLongAlbums } from "@/long-albums";
@@ -181,7 +181,7 @@ function generateSeed() {
 }
 
 // The list may have been saved before it was loaded
-if (!useHistory("albums-by-view", [albums, filter, viewMode, seed, saveScrollState(viewport), tagFilters]) || !albums.value.length) {
+if (!useHistory("albums-by-view", [albums, filter, viewMode, seed, saveScrollState(viewport), saveTagFilters(tagFilters)]) || !albums.value.length) {
     fetchAlbums();
 }
 

@@ -96,7 +96,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import EditPlaylistButton from "@/components/library/EditPlaylistButton.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
-import { hasGenre, isInYears, makeTagFilters, parseYears } from "@/filters";
+import { hasGenre, isInYears, makeTagFilters, parseYears, saveTagFilters } from "@/filters";
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
@@ -305,5 +305,5 @@ function importPlaylists() {
 	input.click();
 }
 
-useHistory("playlists", [filter, sort, saveScrollState(viewport), tagFilters]);
+useHistory("playlists", [filter, sort, saveScrollState(viewport), saveTagFilters(tagFilters)]);
 </script>

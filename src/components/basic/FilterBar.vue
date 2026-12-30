@@ -7,11 +7,10 @@
             :compact="isCompact('genre')" :class="getFieldClass('genre', !!filters.genres.length)" />
         <div v-if="areYearsOpen" class="flex items-center gap-1 text-sm text-ls-500 dark:text-ds-400" role="group" aria-label="Years"
             :class="isWide ? 'shrink-0' : 'grow basis-0 min-w-0'" @focusin="active = 'years'" data-pw="year-filter">
-            <InputText :class="yearClass" :model-value="filters.from" @update:model-value="from => update({ from })" id="filter-from"
-                placeholder="From" label-text="From year" numeric />
-            <span aria-hidden="true">–</span>
-            <InputText :class="yearClass" :model-value="filters.to" @update:model-value="to => update({ to })" id="filter-to"
-                placeholder="To" label-text="To year" numeric />
+            <label for="filter-from">From</label>
+            <YearSelect :class="yearClass" :model-value="filters.from" @update:model-value="setFrom" id="filter-from" aria-label="From year" />
+            <label for="filter-to">to</label>
+            <YearSelect :class="yearClass" :model-value="filters.to" @update:model-value="setTo" id="filter-to" aria-label="To year" />
         </div>
         <!-- Pressing it doesn't take away the focus, as the button would move before the click -->
         <button v-else type="button" @mousedown.prevent @click="openYears" :aria-label="yearsText ? `Years: ${yearsText}` : 'Years'" aria-expanded="false"
@@ -28,11 +27,12 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import { useElementSize } from "@vueuse/core";
+import { onClickOutside, useElementSize } from "@vueuse/core";
 
 import GenrePicker from "@/components/basic/GenrePicker.vue";
 import Icon from "@/components/basic/Icon.vue";
 import InputText from "@/components/basic/InputText.vue";
+import YearSelect from "@/components/basic/YearSelect.vue";
 import { TagFilters } from "@/filters";
 import { useTouch } from "@/layout";
 
@@ -50,6 +50,17 @@ function update(changes: Partial<TagFilters>) {
     filters.value = { ...filters.value, ...changes };
 }
 
+// The other year makes way when nothing could be in between
+function setFrom(from: string) {
+    const { to } = filters.value;
+    update({ from, to: from && to && from > to ? "" : to });
+}
+
+function setTo(to: string) {
+    const { from } = filters.value;
+    update({ to, from: from && to && from > to ? "" : from });
+}
+
 const isTouch = useTouch();
 const bar = useTemplateRef<HTMLElement>("bar");
 const { width } = useElementSize(bar);
@@ -62,10 +73,14 @@ const active = ref<Field>();
 let isOpening = false;
 
 function onFocusOut(event: FocusEvent) {
-    if (!isOpening && !bar.value?.contains(event.relatedTarget as Node | null)) {
+    // Closing the list of years on a phone can take away the focus, and the other year may still have to be chosen
+    const isChoosingYear = active.value == "years" && !event.relatedTarget;
+    if (!isOpening && !isChoosingYear && !bar.value?.contains(event.relatedTarget as Node | null)) {
         active.value = undefined;
     }
 }
+
+onClickOutside(bar, () => active.value = undefined);
 
 // Only the icon
 function isCompact(field: Field) {
@@ -87,10 +102,10 @@ function getFieldClass(field: Field, isFilled: boolean) {
 }
 
 const areYearsOpen = computed(() => isWide.value || active.value == "years");
-const yearClass = computed(() => isWide.value ? "w-16" : "grow basis-0 min-w-0");
+const yearClass = computed(() => isWide.value ? "w-[4.75rem]" : "grow basis-0 min-w-0");
 const yearsText = computed(() => {
     const { from, to } = filters.value;
-    return from || to ? `${from}–${to}` : "";
+    return from && to ? (from == to ? from : `${from}–${to}`) : from ? `From ${from}` : to ? `To ${to}` : "";
 });
 
 async function openYears() {

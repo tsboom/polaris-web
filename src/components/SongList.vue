@@ -88,6 +88,10 @@ const { clickItem, focusedKey, multiselect, pivotKey, selectedKeys, selectItem, 
 const listId = useId();
 const focusedIndex = computed(() => items.value.findIndex(i => i.key == focusedKey.value));
 
+// Otherwise, only scrolling or resizing the list counts how many rows fit on the screen
+const totalHeight = computed(() => items.value.reduce((sum, _, index) => sum + getItemHeight(index), 0));
+watch(totalHeight, () => containerProps.onScroll(), { flush: "post" });
+
 watch(itemHeight, (to, from) => {
     const halfHeight = viewportHeight.value / 2;
     const y = (scrollY.value + halfHeight) * to / from - halfHeight;

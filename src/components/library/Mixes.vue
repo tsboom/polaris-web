@@ -8,6 +8,11 @@
                 v-text="`${filtered.length} ${filtered.length == 1 ? 'mix' : 'mixes'}`" />
         </div>
 
+        <p v-if="collections.hidden.length" class="mb-4 text-sm text-ls-500 dark:text-ds-400" data-pw="hidden-collections">
+            Without {{ collections.hidden.join(", ") }}, which {{ collections.hidden.length == 1 ? "is" : "are" }} turned off in your
+            <RouterLink to="/settings/collection" class="text-accent-600 dark:text-accent-500 underline">Collection settings</RouterLink>.
+        </p>
+
         <!-- Keeps its size while there are no results, which the list needs to know how many rows fit -->
         <div v-show="mixes.length" class="relative grow min-h-0 flex flex-col">
         <div ref="table" class="grow min-h-0 flex flex-col" :class="{ invisible: !filtered.length }">
@@ -70,14 +75,16 @@ import Spinner from "@/components/basic/Spinner.vue";
 import MixRow, { getMixArtist, mixColumns } from "@/components/library/MixRow.vue";
 import SongList from "@/components/SongList.vue";
 import { getFileType } from "@/file-types";
-import { hasGenre, isInYears, makeTagFilters, parseYears } from "@/filters";
+import { hasGenre, isInYears, makeTagFilters, parseYears, saveTagFilters } from "@/filters";
 import { formatTitle } from "@/format";
 import { useHistory } from "@/history";
 import { useTouch } from "@/layout";
 import { compareValues, SortState, SortValue } from "@/sort";
+import { useCollectionsStore } from "@/stores/collections";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useSongsStore } from "@/stores/songs";
 
+const collections = useCollectionsStore();
 const preferences = usePreferencesStore();
 const songs = useSongsStore();
 
@@ -156,5 +163,5 @@ watch([list, filter, tagFilters, sort, () => songs.cache.size], () => {
     }
 });
 
-useHistory("mixes", [filter, tagFilters, sort]);
+useHistory("mixes", [filter, saveTagFilters(tagFilters), sort]);
 </script>

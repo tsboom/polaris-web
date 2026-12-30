@@ -625,7 +625,7 @@ html[data-polaris-style="terminal"] {
         justify-content: center;
     }
 
-    & :is(input, textarea, [aria-haspopup="listbox"]) {
+    & :is(input, textarea, select, [aria-haspopup="listbox"]) {
         box-shadow: inset 0 0 0 1px var(--term-frame);
     }
 

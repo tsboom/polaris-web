@@ -70,7 +70,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import VirtualTree from "@/components/basic/VirtualTree.vue";
 import { Node } from "@/components/basic/VirtualTree.vue";
 import { DndPayloadFiles, useDragAndDrop } from '@/dnd';
-import { makeTagFilters, parseYears } from '@/filters';
+import { makeTagFilters, parseYears, saveTagFilters } from '@/filters';
 import { getPathTail } from '@/format';
 import { useHistory } from "@/history";
 import { makeSongURL } from "@/router";
@@ -329,5 +329,5 @@ function onNodesRestored() {
 	songs.request(treeModel.value.filter(n => n.leaf).map(n => n.key))
 }
 
-useHistory("files", [filterQuery, tagFilters]);
+useHistory("files", [filterQuery, saveTagFilters(tagFilters)]);
 </script>
