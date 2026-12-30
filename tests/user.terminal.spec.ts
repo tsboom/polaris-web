@@ -93,15 +93,15 @@ test("missing covers have a ghost that fits, or an icon in other themes", async 
     await page.route(/\/api\/thumbnail\//, route => route.fulfill({ status: 404 }));
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('albums').click();
-    const ghost = page.getByTestId('album').first().getByTestId('missing-image').locator('pre:visible');
+    const ghost = page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('missing-image').locator('pre:visible');
     await expect(ghost).toHaveCount(1);
-    const [inner, outer] = [await ghost.boundingBox(), await page.getByTestId('album').first().getByTestId('missing-image').boundingBox()];
+    const [inner, outer] = [await ghost.boundingBox(), await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('missing-image').boundingBox()];
     expect(inner!.width).toBeLessThan(outer!.width);
     expect(inner!.width).toBeGreaterThan(outer!.width / 2);
     expect(inner!.height).toBeLessThan(outer!.height);
 
     // The covers in the playlist are too small for a ghost
-    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
     const small = page.getByTestId('playlist-song').first().getByTestId('missing-image');
     await expect(small).toBeVisible();
@@ -110,7 +110,7 @@ test("missing covers have a ghost that fits, or an icon in other themes", async 
 
     await page.evaluate(() => localStorage.setItem('testUser.theme', 'dark'));
     await page.reload();
-    await expect(page.getByTestId('album').first().getByTestId('missing-image')).toBeVisible();
+    await expect(page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('missing-image')).toBeVisible();
     await expect(page.locator('.art-ghost')).toHaveCount(0);
 });
 
@@ -134,7 +134,7 @@ test("the player has a title bar that moves with the music and shows loading", a
     await expect(titleBar).toContainText('Now playing');
     await expect(titleBar).not.toHaveClass(/is-moving/);
 
-    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
     await expect(titleBar).toContainText('Loading');
     isSlow = false;
@@ -154,7 +154,7 @@ test("the player has a title bar that moves with the music and shows loading", a
 test("the whole album page scrolls to the end of the cover and the songs", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 600 });
     await page.goto("/#/albums");
-    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     const albumPage = page.getByTestId('album-page');
     const songs = albumPage.getByRole('listbox', { name: "Songs" });
     await songs.getByRole('option').first().hover();
@@ -188,7 +188,7 @@ test("shows who is online and what they are playing", async ({ page }) => {
     const listeners = page.getByTestId('listeners');
     await expect(listeners).toContainText('1 listening · 2 online');
 
-    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
     await expect(listeners).toContainText('2 listening · 2 online');
     expect(reports[reports.length - 1].song).toBeTruthy();
@@ -222,7 +222,7 @@ test("hides who is online when the server doesn't know", async ({ page }) => {
 
 test("the played part of the waveform has moving colors", async ({ page }) => {
     await page.goto("/#/albums");
-    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
     const colors = page.getByTestId('waveform-colors');
     const getPlayState = () => colors.locator('.term-colors').evaluate(e => getComputedStyle(e).animationPlayState);

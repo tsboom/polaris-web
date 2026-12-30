@@ -6,8 +6,8 @@ test.beforeEach(async ({ page }) => {
     await page.getByTestId('clear-playlist').click({ force: true });
 });
 
-test("can see albums with enough songs", async ({ page }) => {
-    await expect(page.getByTestId('album')).toHaveCount(2);
+test("can see all albums", async ({ page }) => {
+    await expect(page.getByTestId('album')).toHaveCount(3);
     await expect(page.getByTestId('album').filter({ hasText: "Remixes" })).toHaveCount(0);
 });
 
@@ -64,7 +64,7 @@ test("can drag and drop album art to playlist", async ({ page }) => {
 
 test("can browse and queue albums from detailed list", async ({ page }) => {
     await page.getByTestId('album-display-mode').getByRole('button', { name: 'List' }).click();
-    await expect(page.getByTestId('album-row')).toHaveCount(2);
+    await expect(page.getByTestId('album-row')).toHaveCount(3);
     const row = page.getByTestId('album-row').filter({ hasText: "Hunted" });
     await expect(row).toContainText('5 songs');
     await row.getByTestId('queue-album').click();
