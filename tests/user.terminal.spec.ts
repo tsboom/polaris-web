@@ -151,14 +151,30 @@ test("the player has a title bar that moves with the music and shows loading", a
     expect(Math.abs(ink - paper)).toBeGreaterThan(120);
 });
 
-test("the end of a tall album cover can be reached", async ({ page }) => {
+test("the whole album page scrolls to the end of the cover and the songs", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 600 });
     await page.goto("/#/albums");
     await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
-    const cover = page.getByTestId('album-cover');
-    await cover.hover();
-    await page.mouse.wheel(0, 2000);
-    await expect(cover.locator(':scope > :last-child')).toBeInViewport({ ratio: 1 });
+    const albumPage = page.getByTestId('album-page');
+    const songs = albumPage.getByRole('listbox', { name: "Songs" });
+    await songs.getByRole('option').first().hover();
+    const coverTop = (await page.getByTestId('album-cover').boundingBox())!.y;
+    await page.mouse.wheel(0, 100);
+    await expect.poll(async () => (await page.getByTestId('album-cover').boundingBox())!.y).toBeLessThan(coverTop);
+    await page.mouse.wheel(0, 5000);
+    await expect.poll(() => albumPage.evaluate(e => Math.abs(e.scrollHeight - e.clientHeight - e.scrollTop))).toBeLessThan(2);
+    const bottoms = await albumPage.evaluate(e => [e, e.querySelector('[data-pw=album-cover] > :last-child')!, [...e.querySelectorAll('[role=option]')].pop()!]
+        .map(element => element.getBoundingClientRect().bottom));
+    expect(bottoms[1]).toBeLessThanOrEqual(bottoms[0] + 1);
+    expect(bottoms[2]).toBeLessThanOrEqual(bottoms[0] + 1);
+
+    // The keyboard brings songs back into view
+    await songs.focus();
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 8; i++) {
+        await page.keyboard.press('ArrowUp');
+    }
+    await expect(songs.getByRole('option').first()).toBeInViewport({ ratio: 1 });
 });
 
 test("shows who is online and what they are playing", async ({ page }) => {

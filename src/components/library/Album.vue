@@ -1,5 +1,7 @@
 <template>
 	<div class="flex flex-col">
+	<!-- With a large cover, everything scrolls together. Otherwise, only the songs do. -->
+	<div ref="page" class="grow min-h-0 flex flex-col xl:overflow-y-auto xl:-mx-4 xl:px-4 xl:-mt-3 xl:pt-3" data-pw="album-page">
 		<PageHeader :title="header" back-to="/albums" :actions="pageActions">
 			<template #jumbo v-if="album && isTinyScreen">
 				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
@@ -40,7 +42,7 @@
 			</template>
 		</PageHeader>
 
-		<div v-if="album" class="grow min-h-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
+		<div v-if="album" class="grow min-h-0 xl:min-h-fit xl:shrink-0 flex flex-col gap-4 lg:gap-8 xl:gap-0">
 
 			<div class="basis-10 shrink-0 flex gap-8 items-center mb-8 hidden xl:inline-flex">
 				<div class="shrink-[1] text-xs xl:text-sm uppercase font-medium text-ls-500 dark:text-ds-400">
@@ -59,8 +61,7 @@
 			</div>
 
 			<div class="min-h-0 flex items-start gap-8">
-				<!-- Scrolls when the cover is taller than the window -->
-				<div class="basis-2/5 shrink-0 hidden xl:block max-h-full overflow-y-auto pb-4" data-pw="album-cover">
+				<div class="basis-2/5 shrink-0 hidden xl:block pb-4" data-pw="album-cover">
 					<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
 						<AlbumArt :url="artworkURL" :preview="smallArtworkURL" rounding="rounded-lg"
 							class="shadow-lg shadow-ls-100 dark:shadow-ds-900" />
@@ -72,7 +73,7 @@
 						<span v-text="albumKey.name" /><span v-if="album.year" v-text="` (${album.year})`" />
 					</div>
 				</div>
-				<div ref="viewport" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto flex flex-col gap-8"
+				<div ref="list" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto xl:overflow-visible flex flex-col gap-8"
 					tabindex="0" role="listbox" aria-label="Songs" aria-multiselectable="true"
 					:aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown">
 					<div v-for="[discNumber, songs] of discs" class="flex flex-col">
@@ -107,6 +108,7 @@
 		<Error v-else-if="error">
 			Something went wrong while listing songs.
 		</Error>
+	</div>
 	</div>
 </template>
 
@@ -146,12 +148,14 @@ const router = useRouter();
 
 const props = defineProps<{ albumKey: AlbumKey }>();
 
-const viewport = useTemplateRef("viewport");
+const list = useTemplateRef("list");
+const page = useTemplateRef("page");
 const albumSongs = useTemplateRef("albumSongs");
 const contextMenu = useTemplateRef("contextMenu");
 
 const isTouch = useTouch();
 const isTinyScreen = useMediaQuery("(width < 80rem)");
+const viewport = computed(() => isTinyScreen.value ? list.value : page.value);
 
 const { state: album, isLoading, error, execute: fetchAlbum } = useAsyncState(
 	(key: AlbumKey) => getAlbum(key),
@@ -337,33 +341,23 @@ async function queueSelection(replace: boolean) {
 }
 
 function snapScrolling() {
-	if (!viewport.value) {
+	const songElement = albumSongs.value?.find(s => s?.song.path == focusedKey.value)?.$el as HTMLElement | undefined;
+	if (!viewport.value || !songElement) {
 		return;
 	}
 
-	const songElement = albumSongs.value?.find(s => s?.song.path == focusedKey.value);
-	if (!songElement) {
-		return;
+	const viewportRect = viewport.value.getBoundingClientRect();
+	const songRect = songElement.getBoundingClientRect();
+	const padding = 4 * songRect.height;
+
+	let delta = 0;
+	if (songRect.top < viewportRect.top + padding) {
+		delta = songRect.top - viewportRect.top - padding;
+	} else if (songRect.bottom > viewportRect.bottom - padding) {
+		delta = songRect.bottom - viewportRect.bottom + padding;
 	}
 
-	const viewportTop = viewport.value.scrollTop;
-	const viewportHeight = viewport.value.clientHeight;
-	const viewportBottom = viewportTop + viewportHeight;
-
-	const elementTop = (songElement.$el as HTMLElement).offsetTop - viewport.value.offsetTop;
-	const elementHeight = (songElement.$el as HTMLElement).offsetHeight;
-	const elementBottom = elementTop + elementHeight;
-
-	const padding = 4 * elementHeight;
-
-	let scrollY = viewportTop;
-	if (elementTop < viewportTop + padding) {
-		scrollY = Math.min(scrollY, elementTop - padding);
-	} else if (elementBottom > viewportBottom - padding) {
-		scrollY = Math.max(scrollY, elementTop - viewportHeight + padding);
-	}
-
-	viewport.value.scrollTo({ top: scrollY, behavior: "instant" });
+	viewport.value.scrollBy({ top: delta, behavior: "instant" });
 }
 
 </script>
