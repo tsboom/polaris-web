@@ -43,7 +43,7 @@ This version is made for the matching server fork, [tsboom/polaris](https://gith
    ```
 3. Start Polaris with `-w` followed by the path of the `dist` directory.
 
-To show your own name instead of Polaris, set `VITE_SITE_NAME` when building, such as `VITE_SITE_NAME="My Music" npm run build`.
+To show your own name instead of Polaris, set `VITE_SITE_NAME` when building, such as `VITE_SITE_NAME="My Music" npm run build`. To show other names than the ones people sign in with, set `VITE_DISPLAY_NAMES`, such as `VITE_DISPLAY_NAMES="alice=Alice Smith, bob=Bobby"`.
 
 To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

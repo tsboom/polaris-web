@@ -77,6 +77,7 @@ import { makeGenreURL } from '@/router';
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from '@/format';
 import notify from '@/notify';
 import { usePlaybackStore } from '@/stores/playback';
+import { getDisplayName } from "@/site-name";
 import { makePlaybackName, usePlaylistsStore } from '@/stores/playlists';
 import { usePreferencesStore } from '@/stores/preferences';
 import { useUserStore } from '@/stores/user';
@@ -132,7 +133,7 @@ const info = computed(() => {
     const numSongs = songs.value.length;
     return [
         // Older servers don't mention the owner, but only list playlists from the current user
-        `By ${owner || user.name}`,
+        `By ${getDisplayName(owner || user.name || "")}`,
         created_at ? `Created ${formatRecentDate(created_at, now.value)}` : "Unknown creation date",
         `${numSongs} ${pluralize("song", numSongs)}`,
     ].join(" · ");

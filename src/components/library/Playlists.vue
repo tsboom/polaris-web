@@ -31,7 +31,7 @@
 									text-ls-700 dark:text-ds-300
 									hover:text-accent-600 hover:underline" />
 								<div v-if="isPhone && playlists.canShare" class="mt-1">
-									{{ `${playlist.owner} · ${playlist.num_songs} ${pluralize('song', playlist.num_songs ?? 0)} · ` }}
+									{{ `${getOwnerName(playlist)} · ${playlist.num_songs} ${pluralize('song', playlist.num_songs ?? 0)} · ` }}
 									<VisibilityIcon :is-public="!!playlist.is_public" class="!text-base" />
 								</div>
 								<div v-if="playlist.description" v-text="playlist.description" :title="playlist.description"
@@ -41,7 +41,7 @@
 								class="!text-xl" />
 							<span v-else-if="column.key == 'songs'" v-text="playlist.num_songs" />
 							<span v-else-if="column.key == 'duration'" v-text="formatLongDuration(playlist.duration)" />
-							<span v-else-if="column.key == 'owner'" v-text="playlist.owner" :title="playlist.owner" />
+							<span v-else-if="column.key == 'owner'" v-text="getOwnerName(playlist)" :title="getOwnerName(playlist)" />
 							<span v-else-if="column.key == 'created'"
 								v-text="playlist.created_at ? formatRecentDate(playlist.created_at, now) : 'Unknown'"
 								:title="playlist.created_at ? formatDate(playlist.created_at) : undefined" />
@@ -103,6 +103,7 @@ import notify from "@/notify";
 import { makeGenreURL, makePlaylistURL } from "@/router";
 import { compareValues, SortState, SortValue } from "@/sort";
 import { usePlaybackStore } from "@/stores/playback";
+import { getDisplayName } from "@/site-name";
 import { makePlaybackName, usePlaylistsStore } from "@/stores/playlists";
 import { useUserStore } from "@/stores/user";
 
@@ -171,7 +172,7 @@ const sorted = computed(() => {
 	const query = filter.value.toLowerCase();
 	const { key, descending } = sort.value;
 	return allPlaylists.value
-		.filter(p => p.name.toLowerCase().includes(query) || p.owner?.toLowerCase().includes(query))
+		.filter(p => p.name.toLowerCase().includes(query) || getOwnerName(p).toLowerCase().includes(query))
 		.sort((a, b) =>
 			compareValues(getSortValue(a, key), getSortValue(b, key), descending)
 			|| compareValues(a.name, b.name)
@@ -193,10 +194,14 @@ function getSortValue(playlist: PlaylistHeader, key: SortKey): SortValue {
 		case "name": return playlist.name;
 		case "songs": return playlist.num_songs;
 		case "duration": return playlist.duration;
-		case "owner": return playlist.owner;
+		case "owner": return getOwnerName(playlist);
 		case "created": return playlist.created_at;
 		case "visibility": return playlist.is_public ? "Public" : "Private";
 	}
+}
+
+function getOwnerName(playlist: PlaylistHeader) {
+	return playlist.owner ? getDisplayName(playlist.owner) : "";
 }
 
 // Undefined for playlists from the current user

@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-2" data-pw="user">
         <div class="grow basis-24 min-w-0 flex gap-2 items-center">
             <Icon name="face" class="shrink-0 text-ls-500 dark:text-ds-400" />
-            <div v-text="user.name" :title="user.name" class="truncate text-sm font-medium text-ls-600 dark:text-ds-300" />
+            <div v-text="label" :title="label" class="truncate text-sm font-medium text-ls-600 dark:text-ds-300" />
         </div>
 
         <Toggle v-model="isAdmin" label="Admin" :disabled="isSelf" title="Grants access to all settings" />
@@ -27,6 +27,7 @@ import Icon from "@/components/basic/Icon.vue";
 import { computed, ref } from 'vue';
 
 import { User } from '@/api/dto';
+import { getDisplayName } from "@/site-name";
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
 import Toggle from "@/components/basic/Toggle.vue";
@@ -41,6 +42,11 @@ const users = useUsersStore();
 const props = defineProps<{
     user: User,
 }>();
+
+const label = computed(() => {
+    const displayName = getDisplayName(props.user.name);
+    return displayName == props.user.name ? displayName : `${displayName} (signs in as ${props.user.name})`;
+});
 
 const isSelf = computed(() => props.user.name == currentUser.name);
 

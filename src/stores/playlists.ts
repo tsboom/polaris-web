@@ -1,3 +1,4 @@
+import { getDisplayName } from "@/site-name";
 import { defineStore, acceptHMRUpdate } from "pinia";
 import { computed, markRaw, Ref, ref } from "vue";
 
@@ -12,7 +13,7 @@ export type PlaylistsState = {
 
 // Avoids overwriting one's own playlists when saving a copy of someone else's
 export function makePlaybackName(name: string, owner?: string) {
-	return owner ? `${name} (${owner})` : name;
+	return owner ? `${name} (${getDisplayName(owner)})` : name;
 }
 
 export const usePlaylistsStore = defineStore("playlists", () => {
