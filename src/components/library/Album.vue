@@ -4,7 +4,7 @@
 			<template #jumbo v-if="album && isTinyScreen">
 				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
 					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
-						<Draggable :make-payload="() => new DndPayloadAlbum(album as AlbumDTO)" class="cursor-grab">
+						<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
 							<AlbumArt :url="artworkURL" />
 							<template #drag-preview>
 								<AlbumDragPreview :album="album" />
@@ -56,7 +56,7 @@
 
 			<div class="min-h-0 flex items-start gap-8">
 				<div class="basis-2/5 shrink-0 hidden xl:block">
-					<Draggable :make-payload="() => new DndPayloadAlbum(album as AlbumDTO)" class="cursor-grab">
+					<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
 						<AlbumArt :url="artworkURL" rounding="rounded-lg"
 							class="shadow-lg shadow-ls-100 dark:shadow-ds-900" />
 						<template #drag-preview>
@@ -67,26 +67,31 @@
 						<span v-text="albumKey.name" /><span v-if="album.year" v-text="` (${album.year})`" />
 					</div>
 				</div>
-				<div ref="viewport" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto flex flex-col gap-8"
-					tabindex="-1" @keydown="onKeyDown">
-					<div v-for="[discNumber, songs] of discs" class="flex flex-col">
-						<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
-						<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
-							@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
-							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
-								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
-								:is-last="index == songs.length - 1"
-								@click="onSongClicked($event, song)"
-								@dblclick="!isTouch && playSong(song)"
-								@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
-								@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
-							<template #drag-preview="{ payload }">
-								<div class="flex items-center gap-2">
-									<span v-text="`music_note`" class="material-icons-round" />
-									<span v-text="payload.getDescription()" />
-								</div>
-							</template>
-						</Draggable>
+				<div class="grow min-w-0 min-h-0 self-stretch flex flex-col gap-6">
+					<Select v-model="fileType" :options="fileTypeOptions" class="relative z-20 w-36 shrink-0" data-pw="file-type"
+						title="File type" aria-label="File type" />
+					<div ref="viewport" class="grow min-h-0 -m-4 mb-0 p-4 overflow-y-auto flex flex-col gap-8"
+						tabindex="-1" @keydown="onKeyDown">
+						<div v-for="[discNumber, songs] of discs" class="flex flex-col">
+							<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
+							<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
+								@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
+								<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
+									:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
+									:is-last="index == songs.length - 1"
+									:file-type="fileType.value == getFileType(song.path) ? undefined : getFileType(song.path)"
+									@click="onSongClicked($event, song)"
+									@dblclick="!isTouch && playSong(song)"
+									@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
+									@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
+								<template #drag-preview="{ payload }">
+									<div class="flex items-center gap-2">
+										<span v-text="`music_note`" class="material-icons-round" />
+										<span v-text="payload.getDescription()" />
+									</div>
+								</template>
+							</Draggable>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -104,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef, watch, } from "vue";
+import { computed, Ref, ref, useTemplateRef, watch, } from "vue";
 import { useAsyncState, useMediaQuery } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
@@ -117,10 +122,12 @@ import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import SectionTitle from '@/components/basic/SectionTitle.vue';
+import Select, { SelectOption } from '@/components/basic/Select.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
 import AlbumSong from '@/components/library/AlbumSong.vue';
 import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
+import { filterByFileType, getFileType, getPreferredTypes, isHomeAddress, listFileTypes } from "@/file-types";
 import { isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import { getLabels, useLabelRequests } from "@/labels";
@@ -174,12 +181,34 @@ const contextMenuItems = computed(() => {
 
 const artworkURL = computed(() => album.value?.artwork ? makeThumbnailURL(album.value.artwork, "large") : undefined);
 
+const ALL_FILE_TYPES = "all";
+const preferredTypes = computed(() => getPreferredTypes(isTouch.value, isHomeAddress(location.hostname)));
+const chosenFileType: Ref<string | null> = ref(null);
+
+const fileTypeOptions = computed((): SelectOption<string>[] => {
+	const types = listFileTypes(album.value?.songs || [], preferredTypes.value);
+	const options = types.map(t => ({ label: t, value: t, key: t }));
+	return [...options, { label: "All files", value: ALL_FILE_TYPES, key: ALL_FILE_TYPES }];
+});
+
+const fileType = computed({
+	get: () => fileTypeOptions.value.find(o => o.value == chosenFileType.value) || fileTypeOptions.value[0],
+	set: (option: SelectOption<string>) => { chosenFileType.value = option.value; },
+});
+
+const visibleSongs = computed(() => album.value ? filterSongs(album.value.songs) : []);
+
+function filterSongs(songs: Song[]) {
+	const type = chosenFileType.value || listFileTypes(songs, preferredTypes.value)[0];
+	return type == ALL_FILE_TYPES ? songs : filterByFileType(songs, type, preferredTypes.value);
+}
+
 const discs = computed(() => {
 	if (!album.value) {
 		return undefined;
 	}
 	let discs = new Map<number | undefined, Song[]>();
-	for (const song of album.value.songs) {
+	for (const song of visibleSongs.value) {
 		let disc = discs.get(song.disc_number);
 		if (!disc) {
 			disc = [];
@@ -210,18 +239,19 @@ const genres = computed(() => {
 
 const { clickItem, selection, selectItem, selectedKeys, focusedKey, multiselect, pivotKey } = useMultiselect(
 	() => {
-		return album.value?.songs.map(s => ({ key: s.path, ...s })) || [];
+		return visibleSongs.value.map(s => ({ key: s.path, ...s }));
 	},
 	{ onMove: snapScrolling }
 );
 
-if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollState(viewport)])) {
+if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollState(viewport), chosenFileType])) {
 	fetchAlbum(0, props.albumKey);
 } else {
 	songs.ingest(album.value?.songs ?? []);
 }
 
 watch(() => props.albumKey, () => {
+	chosenFileType.value = null;
 	fetchAlbum(0, props.albumKey);
 });
 
@@ -239,9 +269,9 @@ async function queue() {
 
 async function listSongs() {
 	if (album.value) {
-		return album.value.songs.map(s => s.path);
+		return visibleSongs.value.map(s => s.path);
 	}
-	return getAlbum(props.albumKey).then(a => a.songs.map(s => s.path));
+	return getAlbum(props.albumKey).then(a => filterSongs(a.songs).map(s => s.path));
 }
 
 function onArtistClicked(name: string) {
