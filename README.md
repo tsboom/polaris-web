@@ -10,7 +10,9 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 
 - **Ghost themes:** a terminal look in dark, light and high contrast, with an ASCII ghost that dances while music plays. The original themes are still there.
 - **Phones and tablets:** a layout for small screens that works by touch.
-- **Browsing:** an LPs tab, a table of all songs, a strip of letters next to long lists, and a file type filter on albums.
+- **Browsing:** an LPs tab, a page of mixes (files over 30 minutes), a table of all songs, a strip of letters next to long lists, and a file type filter on albums.
+- **Filters:** by genre and by year, next to the text filter of each list.
+- **Collections:** everyone can choose which music sources they see.
 - **Song details:** file type, BPM, record label and comments, which show up as sticky notes.
 - **Player:** a waveform that follows the loudness of the music, and smoother playback of lossless files on slow connections.
 - **Playlists:** public playlists and descriptions. Playing a song from an album doesn't replace your playlist.
@@ -32,7 +34,7 @@ The music in these pictures is made up.
 
 ## Using it
 
-This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback, display names and the list of who is online need changes from that server.
+This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback, mixes, genre filters, hidden collections, display names and the list of who is online need changes from that server.
 
 1. Install [Node.js](https://nodejs.org) version 22 or more.
 2. Build the web client:
