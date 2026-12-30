@@ -20,7 +20,6 @@ html[data-polaris-style="terminal"] {
     --term-sand: #7a4f0a;
     --term-violet: #6a3f96;
     --term-pattern: #d9cdb6;
-    --term-rabbit: rgb(var(--surface-800));
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Atkinson Hyperlegible Mono", Menlo, Consolas, "DejaVu Sans Mono", "Roboto Mono", monospace;
     font-variant-ligatures: none;
 }
@@ -34,7 +33,6 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-sand: #ecc987;
     --term-violet: #c3a6f0;
     --term-pattern: #342c54;
-    --term-rabbit: #f5f0ea;
 }
 
 html[data-polaris-style="terminal"] {
@@ -456,14 +454,6 @@ html[data-polaris-style="terminal"] {
         & pre {
             font-family: inherit;
         }
-    }
-
-    & .art-rabbit {
-        color: var(--term-rabbit);
-    }
-
-    & .art-rabbit-pink {
-        color: var(--term-coral);
     }
 
     & .art-bubbles {

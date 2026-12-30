@@ -2,9 +2,9 @@
 	<div class="relative overflow-hidden flex flex-col items-center justify-center p-4 bg-ls-50 dark:bg-ds-800">
 		<Octagons v-if="isTerminal" :columns="60" :rows="90" class="absolute inset-0 text-sm" />
 		<div role="main" :data-window="isTerminal ? 'Sign in' : undefined" class="relative w-full max-w-[480px] bg-ls-0 dark:bg-ds-900 p-6 sm:p-12 rounded-lg shadow">
-			<div v-if="isTerminal" class="mb-8 flex flex-col items-center gap-3 short:hidden">
-				<h1 class="sr-only" v-text="siteName" />
-				<Rabbit :moving="isMoving" class="text-xs" />
+			<h1 v-if="isTerminal" class="sr-only" v-text="siteName" />
+			<div v-if="isTerminal" v-show="room >= 580" class="mb-8 flex flex-col items-center gap-3">
+				<Rabbit :moving="isMoving" :pixel-size="room >= 800 ? 3 : 2" v-if="room >= 720" />
 				<SiteName class="text-xs sm:text-sm" />
 			</div>
 			<div v-else-if="hasCustomName" class="flex items-center justify-center gap-4 mb-12 short:hidden">
@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useTimeout } from "@vueuse/core";
+import { useTimeout, useWindowSize } from "@vueuse/core";
 
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
@@ -47,6 +47,10 @@ const isTerminal = computed(() => preferences.isTerminal);
 // Anything that moves for more than five seconds would need a button to stop it
 const isDone = useTimeout(4800);
 const isMoving = computed(() => !isDone.value);
+
+// The form comes first in short windows. It takes less space on phones.
+const { width, height } = useWindowSize();
+const room = computed(() => height.value + (width.value < 640 ? 80 : 0));
 
 const username = ref("");
 const password = ref("");

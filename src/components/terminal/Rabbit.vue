@@ -1,27 +1,29 @@
 <template>
-    <pre class="art art-rabbit inline-block text-left leading-none" aria-hidden="true"><span v-for="part of parts"
-        v-text="part" :class="{ 'art-rabbit-pink': RABBIT_PINK.test(part) }" /></pre>
+    <svg class="art shrink-0" aria-hidden="true" shape-rendering="crispEdges" :width="SPRITE_WIDTH * pixelSize"
+        :height="SPRITE_HEIGHT * pixelSize" :viewBox="`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`">
+        <path v-for="{ color, path } of paths" :key="color" :fill="color" :d="path" />
+    </svg>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useDocumentVisibility, useIntervalFn } from "@vueuse/core";
 
-import { drawRabbit, RABBIT_PINK } from "@/ascii-art";
+import { drawRabbit, SPRITE_HEIGHT, SPRITE_WIDTH } from "@/rabbit-sprite";
 import { usePreferencesStore } from "@/stores/preferences";
 
-const { moving = false, headOnly = false } = defineProps<{
+const { moving = false, pixelSize = 2 } = defineProps<{
     moving?: boolean,
-    headOnly?: boolean,
+    // Whole numbers keep the pixels square
+    pixelSize?: number,
 }>();
 
 const preferences = usePreferencesStore();
 const visibility = useDocumentVisibility();
 
 const frame = ref(0);
-const parts = computed(() => drawRabbit(frame.value, headOnly).split(RABBIT_PINK));
+const paths = computed(() => drawRabbit(frame.value));
 
-// Slow enough to stay in the background: the ears take about five seconds to sway
 const { pause, resume } = useIntervalFn(() => frame.value++, 240, { immediate: false });
 watch(() => moving && preferences.canAnimate && visibility.value == "visible", isMoving => {
     isMoving ? resume() : pause();

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <Rabbit v-if="preferences.isTerminal && preferences.showArt" head-only class="text-[0.6875rem]" />
+        <Rabbit v-if="preferences.isTerminal && preferences.showArt" class="mx-auto" />
         <Icon v-else :name="icon" class="text-5xl text-ls-400 dark:text-ds-600" />
         <p class="mt-1 text-sm leading-6 text-ls-500 dark:text-ds-400">
             <slot />

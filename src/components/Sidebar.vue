@@ -27,7 +27,7 @@
 			</ul>
 
 			<!-- Dances while music is playing -->
-			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center text-[0.625rem]">
+			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center">
 				<Rabbit :moving="isPlaying" data-pw="rabbit" />
 			</div>
 
