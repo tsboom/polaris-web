@@ -28,7 +28,7 @@
             </div>
             <div v-text="getFileType(song.path)" title="File type" data-pw="album-song-file-type"
                 class="min-w-8 shrink-0 text-right text-xs leading-6 text-ls-400 dark:text-ds-500" />
-            <div class="basis-6 shrink-0" :class="{ 'hidden sm:block': !comment }">
+            <div class="basis-6 shrink-0" :class="comment ? 'touch:mx-1' : 'hidden sm:block'">
                 <CommentNote v-if="comment" :comment="comment" />
             </div>
             <div class="basis-12 shrink-0 text-right text-sm leading-6" data-pw="album-song-duration"

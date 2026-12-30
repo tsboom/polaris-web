@@ -13,7 +13,7 @@
                 <span class="flex items-center gap-1">
                     <span class="truncate font-medium text-ls-900 dark:text-ds-200" v-text="formatTitle(song)" />
                     <span class="shrink-0 text-xs text-ls-500 dark:text-ds-400" v-text="fileExtension" data-pw="player-file-extension" />
-                    <CommentNote v-if="comment" :comment="comment" class="shrink-0 !h-5" />
+                    <CommentNote v-if="comment" :comment="comment" class="mx-1 shrink-0 !h-5" />
                 </span>
                 <span class="flex gap-1 text-xs text-ls-500 dark:text-ds-400">
                     <span class="truncate" v-text="artists" />

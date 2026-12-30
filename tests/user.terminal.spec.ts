@@ -100,6 +100,14 @@ test("missing covers have a ghost that fits, or an icon in other themes", async 
     expect(inner!.width).toBeGreaterThan(outer!.width / 2);
     expect(inner!.height).toBeLessThan(outer!.height);
 
+    // The covers in the playlist are too small for a ghost
+    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('play-all').click();
+    const small = page.getByTestId('playlist-song').first().getByTestId('missing-image');
+    await expect(small).toBeVisible();
+    await expect(small.locator('pre')).toBeHidden();
+    await page.getByTestId('sidebar').getByTestId('albums').click();
+
     await page.evaluate(() => localStorage.setItem('testUser.theme', 'dark'));
     await page.reload();
     await expect(page.getByTestId('album').first().getByTestId('missing-image')).toBeVisible();

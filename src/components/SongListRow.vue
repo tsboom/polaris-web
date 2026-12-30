@@ -8,7 +8,7 @@
             <div v-if="song && isMobile" class="text-sm leading-tight">
                 <div class="flex items-center">
                     <div v-text="formatTitle(song)" class="truncate" />
-                    <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0 !h-4" />
+                    <CommentNote v-if="comment" :comment="comment" class="mx-2 shrink-0 !h-4" />
                 </div>
                 <div v-text="formatArtists(song.artists || song.album_artists || ['Unknown Artist'])" class="truncate text-xs"
                     :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" />
@@ -21,7 +21,7 @@
                     <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
                         :class="selected ? '' : 'text-ls-400 dark:text-ds-600'" />
                 </div>
-                <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0" />
+                <CommentNote v-if="comment" :comment="comment" class="mx-2 shrink-0" />
             </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
@@ -41,7 +41,7 @@
                         ({{ otherArtists }})
                     </span>
                 </div>
-                <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0" />
+                <CommentNote v-if="comment" :comment="comment" class="mx-2 shrink-0" />
             </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>

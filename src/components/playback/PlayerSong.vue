@@ -29,7 +29,7 @@
                 <span v-if="tags.bpm" v-text="`· ${tags.bpm} BPM`" data-pw="player-bpm" class="ml-1 shrink-0 text-ls-500 dark:text-ds-400" />
                 <div v-if="comment" class="flex-1 flex justify-end">
                     <!-- Icons have a small margin of their own -->
-                    <CommentNote :comment="comment" class="shrink-0" :class="{ '-mr-0.5': !preferences.isTerminal }" />
+                    <CommentNote :comment="comment" class="ml-2 shrink-0" :class="{ '-mr-0.5': !preferences.isTerminal }" />
                 </div>
             </template>
             <span v-else class="rounded-full w-40 mt-1 h-3 mb-1 bg-ls-200 dark:bg-ds-700" />

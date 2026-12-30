@@ -555,18 +555,13 @@ html[data-polaris-style="terminal"] {
             font-size: 5.6cqmin;
         }
 
-        & .art-ghost.missing-image-small {
-            display: none;
-            font-size: 18cqmin;
-        }
-
         @container (width < 6rem) {
-            & .art-ghost.missing-image-large {
+            & .art-ghost {
                 display: none;
             }
 
-            & .art-ghost.missing-image-small {
-                display: block;
+            & .missing-image-box {
+                border: 1px solid var(--term-frame);
             }
         }
     }
