@@ -113,3 +113,10 @@ test("missing covers have a ghost that fits, or an icon in other themes", async 
     await expect(page.getByTestId('album').first().getByTestId('missing-image')).toBeVisible();
     await expect(page.locator('.art-ghost')).toHaveCount(0);
 });
+
+test("the number of each page is in front of its name", async ({ page }) => {
+    await page.goto("/");
+    const item = page.getByTestId('sidebar').getByTestId('files');
+    const [number, name] = [await item.locator('kbd').boundingBox(), await item.getByText('Files').boundingBox()];
+    expect(number!.x + number!.width).toBeLessThan(name!.x);
+});
