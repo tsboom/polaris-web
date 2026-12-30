@@ -15,8 +15,8 @@
             class="z-[90]" :class="compact ? 'absolute top-full left-0' : 'fixed bottom-6 right-2 pb-1.5'">
             <ul class="w-80 max-w-[calc(100vw-2rem)] max-h-[50vh] overflow-y-auto p-3 flex flex-col gap-3 text-sm whitespace-normal
                 border border-ls-300 dark:border-ds-700 bg-ls-0 dark:bg-ds-900 text-ls-800 dark:text-ds-200">
-                <li v-for="{ username, song } of sortedListeners" :key="`${username}/${song}`" data-pw="listener">
-                    <div class="font-semibold term-title [overflow-wrap:anywhere]">{{ getDisplayName(username) }}{{ username == user.name ? " (you)" : "" }}</div>
+                <li v-for="{ username, display_name, song } of sortedListeners" :key="`${username}/${song}`" data-pw="listener">
+                    <div class="font-semibold term-title [overflow-wrap:anywhere]">{{ display_name || username }}{{ username == user.name ? " (you)" : "" }}</div>
                     <template v-if="song">
                         <RouterLink :to="makeSongURL(song)" @click="close" title="View this song"
                             class="underline text-accent-700 dark:text-accent-400 [overflow-wrap:anywhere]" v-text="getTitle(song)" />
@@ -35,7 +35,6 @@ import { RouterLink } from "vue-router";
 import { vOnClickOutside } from "@vueuse/components";
 
 import Icon from "@/components/basic/Icon.vue";
-import { getDisplayName } from "@/site-name";
 import { formatArtists, formatTitle, getPathTail } from "@/format";
 import { listeners } from "@/listeners";
 import { makeSongURL } from "@/router";

@@ -14,6 +14,7 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 - **Song details:** file type, BPM, record label and comments, which show up as sticky notes.
 - **Player:** a waveform that follows the loudness of the music, and smoother playback of lossless files on slow connections.
 - **Playlists:** public playlists and descriptions. Playing a song from an album doesn't replace your playlist.
+- **Accounts:** people can choose a display name and change their own password.
 - **Who is online:** see who else is listening, and to what.
 - **Keyboard and motion:** single-key shortcuts that can be turned off, and no animations if your system asks for reduced motion.
 
@@ -31,7 +32,7 @@ The music in these pictures is made up.
 
 ## Using it
 
-This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback and the list of who is online need changes from that server.
+This version is made for the matching server fork, [tsboom/polaris](https://github.com/tsboom/polaris). Public playlists, playlist descriptions, AIFF playback, display names and the list of who is online need changes from that server.
 
 1. Install [Node.js](https://nodejs.org) version 22 or more.
 2. Build the web client:
@@ -43,7 +44,7 @@ This version is made for the matching server fork, [tsboom/polaris](https://gith
    ```
 3. Start Polaris with `-w` followed by the path of the `dist` directory.
 
-To show your own name instead of Polaris, set `VITE_SITE_NAME` when building, such as `VITE_SITE_NAME="My Music" npm run build`. To show other names than the ones people sign in with, set `VITE_DISPLAY_NAMES`, such as `VITE_DISPLAY_NAMES="alice=Alice Smith, bob=Bobby"`.
+To show your own name instead of Polaris, set `VITE_SITE_NAME` when building, such as `VITE_SITE_NAME="My Music" npm run build`.
 
 To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

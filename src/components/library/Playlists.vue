@@ -103,7 +103,6 @@ import notify from "@/notify";
 import { makeGenreURL, makePlaylistURL } from "@/router";
 import { compareValues, SortState, SortValue } from "@/sort";
 import { usePlaybackStore } from "@/stores/playback";
-import { getDisplayName } from "@/site-name";
 import { makePlaybackName, usePlaylistsStore } from "@/stores/playlists";
 import { useUserStore } from "@/stores/user";
 
@@ -201,7 +200,7 @@ function getSortValue(playlist: PlaylistHeader, key: SortKey): SortValue {
 }
 
 function getOwnerName(playlist: PlaylistHeader) {
-	return playlist.owner ? getDisplayName(playlist.owner) : "";
+	return playlist.owner_display_name || playlist.owner || "";
 }
 
 // Undefined for playlists from the current user
@@ -227,7 +226,7 @@ async function play(playlist: PlaylistHeader) {
 	playback.clear();
 	playback.stop();
 	playback.queueTracks(songs);
-	playback.setName(makePlaybackName(playlist.name, getOtherOwner(playlist)));
+	playback.setName(makePlaybackName(playlist.name, getOtherOwner(playlist) && getOwnerName(playlist)));
 }
 
 function onGenreClicked(name: string) {

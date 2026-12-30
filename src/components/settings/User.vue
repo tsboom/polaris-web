@@ -27,7 +27,6 @@ import Icon from "@/components/basic/Icon.vue";
 import { computed, ref } from 'vue';
 
 import { User } from '@/api/dto';
-import { getDisplayName } from "@/site-name";
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
 import Toggle from "@/components/basic/Toggle.vue";
@@ -44,8 +43,8 @@ const props = defineProps<{
 }>();
 
 const label = computed(() => {
-    const displayName = getDisplayName(props.user.name);
-    return displayName == props.user.name ? displayName : `${displayName} (signs in as ${props.user.name})`;
+    const { name, display_name } = props.user;
+    return display_name ? `${display_name} (signs in as ${name})` : name;
 });
 
 const isSelf = computed(() => props.user.name == currentUser.name);

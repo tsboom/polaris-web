@@ -17,8 +17,15 @@ export type MountDir = {
 
 export type User = {
 	name: string;
+	display_name?: string;
 	is_admin: boolean;
 };
+
+export interface Account {
+	username: string;
+	// Shown to other people instead of the username
+	display_name?: string;
+}
 
 export type NewUser = {
 	name: string;
@@ -105,6 +112,7 @@ export interface Album extends AlbumHeader {
 
 export interface Listener {
 	username: string;
+	display_name?: string;
 	song?: string;
 }
 
@@ -145,6 +153,7 @@ export interface PlaylistHeader {
 	// Since API version 8.2
 	num_songs?: number;
 	owner?: string;
+	owner_display_name?: string;
 	is_public?: boolean;
 	created_at?: number;
 	// Since API version 8.3

@@ -22,6 +22,7 @@ import NowPlaying from "@/components/playback/NowPlaying.vue";
 import Queue from "@/components/playback/Playlist.vue";
 import InitialSetup from "@/components/initial-setup/InitialSetup.vue";
 import Settings from "@/components/settings/Settings.vue";
+import SettingsAccount from "@/components/settings/Account.vue";
 import SettingsCollection from "@/components/settings/Collection.vue";
 import SettingsDDNS from "@/components/settings/DDNS.vue";
 import SettingsPreferences from "@/components/settings/Preferences.vue";
@@ -97,6 +98,7 @@ const routes = [
 				path: "/settings",
 				component: Settings,
 				children: [
+					{ path: "account", component: SettingsAccount },
 					{ path: "collection", component: SettingsCollection },
 					{ path: "ddns", component: SettingsDDNS },
 					{ path: "users", component: SettingsUsers },

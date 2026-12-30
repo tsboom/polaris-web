@@ -1,4 +1,5 @@
 import {
+	Account,
 	Album,
 	AlbumHeader,
 	AlbumKey,
@@ -130,6 +131,28 @@ export async function updateUser(name: string, userUpdate: UserUpdate): Promise<
 
 export async function deleteUser(name: string) {
 	await request("/user/" + name, { method: "DELETE" });
+}
+
+export async function getAccount(): Promise<Account> {
+	return (await request("/account")).json();
+}
+
+export async function putDisplayName(displayName: string): Promise<void> {
+	await request("/account/display_name", {
+		method: "PUT",
+		body: JSON.stringify({ display_name: displayName }),
+		headers: { "Content-Type": "application/json" },
+	});
+}
+
+// Signs out every other device, and returns what this one needs to stay signed in
+export async function putPassword(currentPassword: string, newPassword: string): Promise<Authorization> {
+	const response = await request("/account/password", {
+		method: "PUT",
+		body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+		headers: { "Content-Type": "application/json" },
+	});
+	return response.json();
 }
 
 // File browser

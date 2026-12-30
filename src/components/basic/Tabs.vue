@@ -1,5 +1,5 @@
 <template>
-    <div class="mb-4 lg:mb-8 shrink-0 flex space-x-4 whitespace-nowrap overflow-x-auto">
+    <div class="mb-4 lg:mb-8 shrink-0 flex flex-wrap gap-x-4 gap-y-2 whitespace-nowrap touch:flex-nowrap touch:overflow-x-auto">
         <button type="button" v-for="tab in tabs" @click="current = tab.value" :aria-current="tab.value == current ? 'page' : undefined" :data-pw="tab.testID"
             class="term-choice h-10 flex items-center cursor-pointer rounded-md px-3 text-sm font-medium" :class="tab.value == current
                 ? 'bg-accent-100 text-accent-700 dark:bg-ds-700 dark:text-ds-50'

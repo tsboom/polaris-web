@@ -250,12 +250,13 @@ test("the played part of the waveform has moving colors", async ({ page }) => {
 
 test("selecting a part of the waveform plays it, and shows loading until it is there", async ({ page }) => {
     const audio = makeSilence(60);
-    let isSlow = false;
+    // The second half doesn't arrive until it is needed
+    let isSlow = true;
     await page.route("**/api/audio/**", async route => {
         // In pieces, like songs that are too large to download at once
         const start = Number(/bytes=(\d+)-/.exec(route.request().headers()["range"] || "bytes=0-")![1]);
         const end = Math.min(start + 80000, audio.length) - 1;
-        while (isSlow && start > 0) {
+        while (isSlow && start > audio.length / 2) {
             await new Promise(resolve => setTimeout(resolve, 50));
         }
         await route.fulfill({
@@ -276,7 +277,6 @@ test("selecting a part of the waveform plays it, and shows loading until it is t
         const { width, height } = (await waveform.boundingBox())!;
         await waveform.click({ position: { x: width * fraction, y: height / 2 } });
     };
-    isSlow = true;
     await selectAt(0.75);
     await expect(titleBar).toContainText('Loading');
     expect(await time()).toBeCloseTo(45, 0);

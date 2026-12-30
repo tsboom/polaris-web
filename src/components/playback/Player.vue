@@ -136,7 +136,14 @@ const trackProgress = computed(() => {
 	return Math.max(0, Math.min(secondsPlayed.value / duration.value, 1));
 });
 
+let sourceKey = playback.currentTrack?.key;
 watch(audioURL, url => {
+	const isSameTrack = sourceKey !== undefined && playback.currentTrack?.key === sourceKey;
+	sourceKey = playback.currentTrack?.key;
+	if (url && isSameTrack && htmlAudio.value) {
+		renewSource(url);
+		return;
+	}
 	pendingSeek = null;
 	audioSource.value = url ? preloader.take(url) : null;
 	playFromStart();
@@ -158,6 +165,25 @@ onMounted(() => {
 		navigator.mediaSession.setActionHandler("nexttrack", skipNext);
 	}
 });
+
+// Addresses change when the password does, which must not interrupt the song
+function renewSource(url: string) {
+	const audio = htmlAudio.value!;
+	if (audioSource.value?.startsWith("blob:")) {
+		return; // Already downloaded
+	}
+	const seconds = audio.currentTime;
+	const wasPlaying = !paused.value;
+	audioSource.value = url;
+	nextTick(() => {
+		audio.currentTime = seconds;
+		pendingSeek = seconds;
+		if (wasPlaying) {
+			audio.play().catch(() => { });
+			holdForSeek();
+		}
+	});
+}
 
 function playFromStart() {
 	nextTick(async () => {

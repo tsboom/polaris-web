@@ -1,9 +1,9 @@
 import { defineStore, acceptHMRUpdate } from "pinia";
-import { computed, Ref, watch } from "vue";
+import { computed, Ref, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { StorageSerializers, useLocalStorage } from "@vueuse/core";
 
-import { login as doLogin } from "@/api/endpoints";
+import { getAccount, login as doLogin, putDisplayName, putPassword } from "@/api/endpoints";
 
 interface CurrentUser {
 	name: string,
@@ -31,17 +31,43 @@ export const useUserStore = defineStore("user", () => {
 		};
 	}
 
+	// Undefined until `fetchAccount` succeeds, which it doesn't with servers that lack this feature
+	const displayName: Ref<string | undefined> = ref();
+	const canEditAccount = computed(() => displayName.value !== undefined);
+	watch(name, () => displayName.value = undefined, { flush: "sync" });
+
+	async function fetchAccount() {
+		displayName.value = (await getAccount()).display_name || "";
+	}
+
+	async function setDisplayName(newName: string) {
+		await putDisplayName(newName);
+		await fetchAccount();
+	}
+
+	async function changePassword(currentPassword: string, newPassword: string) {
+		const authorization = await putPassword(currentPassword, newPassword);
+		if (user.value) {
+			user.value = { ...user.value, authToken: authorization.token };
+		}
+	}
+
 	function logout() {
 		user.value = null;
 	}
 
 	return {
 		authToken,
+		canEditAccount,
+		displayName,
 		isAdmin,
 		isLoggedIn,
 		name,
+		changePassword,
+		fetchAccount,
 		login,
 		logout,
+		setDisplayName,
 	};
 });
 
