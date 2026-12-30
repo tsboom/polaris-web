@@ -3,7 +3,7 @@
         <LetterIndex :names="siblings.names" :rows="siblings.rows" :scroll-to-row="scrollTo" class="h-full" v-slot="{ hasLetters }">
         <div :list="visibleNodes" v-bind="containerProps" tabindex="0" role="tree" aria-label="Files" aria-multiselectable="true"
             :aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown" class="h-full" :class="{ '-mr-4': hasLetters }">
-            <div v-bind="wrapperProps" ref="virtualList" tabindex="-1" class="outline-none">
+            <div v-bind="wrapperProps" ref="virtualList" tabindex="-1" class="outline-none min-w-fit touch:min-w-0">
                 <VirtualTreeNode v-for="node in virtualNodes" :style="`height: ${itemHeight}px`" :node="node.data" role="treeitem"
                     :id="`${listId}-${node.index}`" :aria-level="node.data.depth + 1" :aria-selected="selectedKeys.has(node.data.key)"
                     :aria-expanded="node.data.leaf ? undefined : expandedKeys.has(node.data.key)" :aria-label="node.data.label"
@@ -11,7 +11,7 @@
                     @contextmenu="onNodeRightClick($event, node.data)" @dblclick="onNodeDoubleClick($event, node.data)"
                     :draggable="!isTouch" @dragstart="onDragStart($event, node.data)" @drag="onDrag($event)"
                     @dragend="onDragEnd($event)" :expanded="expandedKeys.has(node.data.key)"
-                    :focused="focusedKey == node.data.key" :selected="selectedKeys.has(node.data.key)">
+                    :striped="node.index % 2 == 1" :focused="focusedKey == node.data.key" :selected="selectedKeys.has(node.data.key)">
                 </VirtualTreeNode>
             </div>
         </div>
@@ -38,6 +38,7 @@ import VirtualTreeNode from "@/components/basic/VirtualTreeNode.vue";
 import { saveScrollState, useHistory } from '@/history';
 import useMultiselect from '@/multiselect';
 import { useTouch } from '@/layout';
+import { usePreferencesStore } from '@/stores/preferences';
 
 export interface Node {
     depth: number,
@@ -49,7 +50,7 @@ export interface Node {
 }
 
 const isTouch = useTouch();
-const itemHeight = ref(isTouch.value ? 48 : 36);
+const itemHeight = ref(Math.round((isTouch.value ? 44 : 32) * usePreferencesStore().textScale));
 
 const nodes = defineModel<T[]>({ required: true });
 

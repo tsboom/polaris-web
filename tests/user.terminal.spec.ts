@@ -279,6 +279,27 @@ test("LPs come from the server, without asking for every song", async ({ page })
     expect(requests.filter(path => path == "/api/albums" || path.startsWith("/api/flatten"))).toEqual([]);
 });
 
+test("rows of the file browser alternate, also in folders", async ({ page }) => {
+    await page.route(/\/api\/browse/, route => {
+        const isRoot = /browse\/?$/.test(new URL(route.request().url()).pathname);
+        return route.fulfill({ json: isRoot ? [{ path: "A", is_directory: true }, { path: "B", is_directory: true }] : [1, 2, 3].map(i => ({ path: `A/${i}.mp3`, is_directory: false })) });
+    });
+    await page.goto("/#/files");
+    const rows = page.getByTestId('node');
+    await expect(rows).toHaveCount(2);
+    await rows.first().getByTestId('toggle').click();
+    await expect(rows).toHaveCount(5);
+    await page.mouse.move(0, 0);
+    const looks = await rows.evaluateAll(rows => rows.map(row => {
+        const { left, right } = row.getBoundingClientRect();
+        return { left, right, color: getComputedStyle(row).backgroundColor };
+    }));
+    expect(new Set(looks.map(l => `${l.left} ${l.right}`)).size).toBe(1);
+    expect(looks[1].color).not.toBe(looks[2].color);
+    expect(looks[3].color).toBe(looks[1].color);
+    expect(looks[4].color).toBe(looks[2].color);
+});
+
 test("small screens show who is online at the top of each page", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me" }] }));
