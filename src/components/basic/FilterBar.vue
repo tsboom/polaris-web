@@ -5,11 +5,11 @@
             :compact="isCompact('text')" :class="getFieldClass('text', !!text)" @focusin="active = 'text'" />
         <GenrePicker v-if="!yearsOnly" :model-value="filters.genres" @update:model-value="genres => update({ genres })"
             :compact="isCompact('genre')" :class="getFieldClass('genre', !!filters.genres.length)" />
-        <div v-if="areYearsOpen" class="flex items-center gap-1 text-sm text-ls-500 dark:text-ds-400" role="group" aria-label="Years"
+        <div v-if="areYearsOpen" class="flex items-center gap-1.5 text-sm text-ls-500 dark:text-ds-400" role="group" aria-label="Years"
             :class="isWide ? 'shrink-0' : 'grow basis-0 min-w-0'" @focusin="active = 'years'" data-pw="year-filter">
-            <label for="filter-from">From</label>
+            <label v-if="width >= 340" for="filter-from">From</label>
             <YearSelect :class="yearClass" :model-value="filters.from" @update:model-value="setFrom" id="filter-from" aria-label="From year" />
-            <label for="filter-to">to</label>
+            <label for="filter-to" v-text="width >= 340 ? 'to' : '–'" />
             <YearSelect :class="yearClass" :model-value="filters.to" @update:model-value="setTo" id="filter-to" aria-label="To year" />
         </div>
         <!-- Pressing it doesn't take away the focus, as the button would move before the click -->

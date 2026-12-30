@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { onClickOutside, useElementBounding, useWindowSize } from "@vueuse/core";
 
 import { getGenres } from "@/api/endpoints";
@@ -95,6 +95,7 @@ function toggle() {
     families.close();
     isOpen.value = true;
     updateBounds();
+    openedAt.value = left.value;
     load();
 }
 
@@ -114,11 +115,14 @@ const margin = 8;
 const maxWidth = 800;
 const { bottom, left, update: updateBounds } = useElementBounding(button);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
+// The button moves when it gets more space for the first genre, but genres shouldn't move away from the mouse
+const openedAt = ref(0);
+watch(windowWidth, () => openedAt.value = left.value, { flush: "post" });
 const position = computed(() => {
     const width = Math.min(maxWidth, windowWidth.value - 2 * margin);
     const top = Math.min(bottom.value + 4, windowHeight.value / 2);
     return {
-        left: `${Math.max(margin, Math.min(left.value, windowWidth.value - width - margin))}px`,
+        left: `${Math.max(margin, Math.min(openedAt.value, windowWidth.value - width - margin))}px`,
         top: `${top}px`,
         width: `${width}px`,
         maxHeight: `${windowHeight.value - top - margin}px`,

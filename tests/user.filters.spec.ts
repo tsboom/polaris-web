@@ -133,8 +133,12 @@ test("Genres can be turned on and off in a list", async ({ page }) => {
     await expect(options).toHaveText(["Trip Hop"]);
     await picker.locator('#find-genre').fill("");
     const house = picker.getByRole('button', { name: "House", exact: true });
+    const { x } = (await picker.boundingBox())!;
     await house.click();
     await expect(house).toHaveAttribute('aria-pressed', "true");
+    // Stays below the mouse when the button gets wider
+    await expect(button).toHaveText(/House/);
+    expect((await picker.boundingBox())!.x).toBe(x);
     await expect(options).toHaveText(["House", "Deep House", "Jazz", "Techno", "Trip Hop"]);
     await expect(picker.getByRole('button', { name: "Deep House" })).toHaveAttribute('aria-pressed', "false");
     await picker.getByRole('button', { name: "Jazz" }).click();
@@ -253,7 +257,7 @@ for (const [name, width] of [["small phone", 320], ["phone", 390], ["tablet", 76
             await pickYear(page, "from", "1996");
             await pickYear(page, "to", "2004");
             await expectOneLine();
-            await expect.poll(() => getWidth('#filter-to')).toBeGreaterThan(50);
+            await expect.poll(() => getWidth('#filter-to')).toBeGreaterThan(75);
             // Phones can take away the focus after a year was chosen
             await page.locator('#filter-to').blur();
             await expect(page.locator('#filter-to')).toBeVisible();
