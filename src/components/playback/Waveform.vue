@@ -31,6 +31,7 @@ import { blankElement } from '@/dnd';
 import { formatDuration } from '@/format';
 import { useTouch } from '@/layout';
 import { usePreferencesStore } from '@/stores/preferences';
+import { computeWaveform } from '@/waveform';
 
 const isTouch = useTouch();
 const preferences = usePreferencesStore();
@@ -117,26 +118,6 @@ function redraw() {
     }
 }
 
-// Bars as wide as a character, split into blocks
-function drawColumns(context: CanvasRenderingContext2D, data: Peaks, w: number, h: number) {
-    const columnWidth = 6;
-    const blockHeight = 4;
-    const numPeaks = Math.floor(data.length / 2);
-    const numColumns = Math.floor(w / columnWidth);
-    for (let column = 0; column < numColumns; column++) {
-        const first = Math.floor(column / numColumns * numPeaks);
-        const last = Math.max(first + 1, Math.floor((column + 1) / numColumns * numPeaks));
-        let loudest = 0;
-        for (let i = first; i < last; i++) {
-            loudest = Math.max(loudest, Math.abs(data[2 * i] / 128 - 1), Math.abs(data[2 * i + 1] / 128 - 1));
-        }
-        const numBlocks = Math.max(1, Math.round(loudest * h / blockHeight));
-        for (let block = 0; block < numBlocks; block++) {
-            context.fillRect(column * columnWidth, h - (block + 1) * blockHeight + 1, columnWidth - 2, blockHeight - 1);
-        }
-    }
-}
-
 function draw(canvas: HTMLCanvasElement, color: string) {
     const w = width.value;
     const h = height.value;
@@ -146,9 +127,10 @@ function draw(canvas: HTMLCanvasElement, color: string) {
         return;
     }
 
-    canvas.width = w;
-    canvas.height = h;
-    context.clearRect(0, 0, w, h);
+    const pixelRatio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * pixelRatio);
+    canvas.height = Math.round(h * pixelRatio);
+    context.scale(pixelRatio, pixelRatio);
     context.fillStyle = `rgb(${color})`;
 
     if (loading.value || !peaks.value) {
@@ -156,56 +138,15 @@ function draw(canvas: HTMLCanvasElement, color: string) {
         return;
     }
 
-    let data = peaks.value;
-
-    if (preferences.isTerminal) {
-        drawColumns(context, data, w, h);
-        return;
-    }
-
-    const numPeaks = Math.floor(data.length / 2);
-    const read = (i: number) => data[i] / 128 - 1;
-    const halfHeight = h / 2;
-
+    // Separate lines in terminal themes, and a solid shape in the others
+    const spacing = preferences.isTerminal ? 3 : 1;
+    const barWidth = preferences.isTerminal ? 2 : 1;
+    const bars = computeWaveform(peaks.value, Math.floor((w + spacing - barWidth) / spacing));
     context.beginPath();
-    if (numPeaks > w) {
-        let x = 0;
-        let min = 1;
-        let max = -1;
-
-        // Downsample (expected codepath)
-        for (let i = 0; i < numPeaks; i++) {
-            if ((x / w) < (i / numPeaks)) {
-                const y = halfHeight * (1 - max);
-                const height = Math.max(1, halfHeight * Math.abs(max - min));
-                context.rect(x, y, 1, height);
-                min = 1;
-                max = -1;
-                x += 1;
-            }
-            min = Math.min(min, read(2 * i));
-            max = Math.max(max, read(2 * i + 1));
-        }
-
-    } else {
-
-        // Upsample (only for very short songs and/or very wide screens)
-        for (let x = 0; x < w; x++) {
-            const floatIndex = (x + 0.5) / w * (numPeaks - 1);
-            const sampleLeft = Math.floor(floatIndex);
-            const sampleRight = Math.ceil(floatIndex);
-            const t = floatIndex - sampleLeft;
-            const min = t * read(2 * sampleLeft) + (1 - t) * read(2 * sampleRight);
-            const max = t * read(2 * sampleLeft + 1) + (1 - t) * read(2 * sampleRight + 1);
-            const y = halfHeight * (1 - max);
-            const height = Math.max(1, halfHeight * Math.abs(max - min));
-            context.rect(x, y, 1, height);
-        }
-
-    }
-
+    bars.forEach((bar, index) => {
+        const barHeight = Math.max(barWidth, bar * h);
+        context.rect(index * spacing, (h - barHeight) / 2, barWidth, barHeight);
+    });
     context.fill();
-    context.closePath();
-
 }
 </script>
