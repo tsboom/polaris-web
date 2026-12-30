@@ -540,6 +540,27 @@ test("shuffle and the ways to display lists are icons with a name", async ({ pag
     await expect(compact).toHaveAttribute('aria-pressed', 'true');
 });
 
+test("the letters next to a list keep their color after they were selected", async ({ page }) => {
+    await page.route("**/api/artists", async route => {
+        const [artist] = await (await route.fetch()).json();
+        await route.fulfill({ json: [..."ABCDEFGHIKLMNOPRST"].flatMap(l => [1, 2, 3, 4].map(n => ({ ...artist, name: `${l}rtist ${n}` }))) });
+    });
+    await page.goto("/#/artists");
+    const letters = page.getByTestId('letter-index');
+    const letter = letters.locator(':scope > div', { hasText: /^M$/ }).first(); // The bubble comes after the letters
+    const color = () => letter.evaluate(e => getComputedStyle(e).color);
+    await expect(letter).toBeVisible();
+    const before = await color();
+    await letter.hover();
+    await page.mouse.down();
+    await expect(page.getByTestId('letter-bubble')).toHaveText('M');
+    expect(await color()).toBe(before);
+    await page.mouse.up();
+    await expect(page.getByTestId('letter-bubble')).toHaveCount(0);
+    expect(await color()).toBe(before);
+    await expect(page.getByRole('main').getByText('Mrtist 1')).toBeInViewport();
+});
+
 test("rows of the file browser alternate, also in folders", async ({ page }) => {
     await page.route(/\/api\/browse/, route => {
         const isRoot = /browse\/?$/.test(new URL(route.request().url()).pathname);
@@ -638,14 +659,15 @@ test("small screens have a title bar and a ghost that move with the music", asyn
         for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings/preferences", "queue"]) {
             await page.goto(`/#/${name}`);
             await expect(ghost).toBeVisible();
-            const overlaps = await ghost.evaluate(ghost => {
+            const getOverlaps = () => ghost.evaluate(ghost => {
                 const g = ghost.querySelector("pre")!.getBoundingClientRect();
                 return [...ghost.closest(".term-header")!.querySelectorAll("h2, button")].filter(e => {
                     const r = e.getBoundingClientRect();
                     return r.width && r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top;
                 }).map(e => e.textContent);
             });
-            expect(overlaps, `${name} at ${viewport.width}`).toEqual([]);
+            // The page needs a moment to adapt to the new size
+            await expect.poll(getOverlaps, `${name} at ${viewport.width}`).toEqual([]);
         }
     }
 });

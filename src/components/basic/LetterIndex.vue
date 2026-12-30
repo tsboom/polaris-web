@@ -10,9 +10,8 @@
             @wheel="onWheel" @pointerdown.prevent="onPointerDown"
             @pointermove="onPointerMove" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
             <div v-for="({ letter, row }, index) of letters" :key="letter"
-                class="grow basis-0 min-h-0 flex items-center justify-center text-[0.6875rem] leading-none font-semibold
-                    hover:text-accent-600 dark:hover:text-accent-400"
-                :class="letter == activeLetter ? 'text-accent-600 dark:text-accent-400' : getColor(row != undefined)"
+                class="grow basis-0 min-h-0 flex items-center justify-center text-[0.6875rem] leading-none font-medium"
+                :class="getColor(row != undefined)"
                 v-text="getLabel(letter, index)" />
             <div v-if="activeLetter" data-pw="letter-bubble" v-text="activeLetter" class="absolute right-10 size-14 -mt-7 rounded-full
                 flex items-center justify-center pointer-events-none
@@ -105,12 +104,9 @@ function getLabel(letter: string, index: number) {
     return position == 0 ? letter : position == Math.floor(step.value / 2) ? "·" : "";
 }
 
-// With a mouse, the letters are the same grey as the handle of the scrollbar next to them
+// Quiet, as the list itself matters more. Letters never change color: the bubble shows which one is selected.
 function getColor(hasRow: boolean) {
-    if (isTouch.value) {
-        return hasRow ? "text-ls-500 dark:text-ds-400" : "text-ls-300 dark:text-ds-600";
-    }
-    return hasRow ? "text-ls-400 dark:text-ds-500" : "text-ls-200 dark:text-ds-700";
+    return hasRow ? "text-ls-500/80 dark:text-ds-400/50" : "text-ls-500/30 dark:text-ds-400/20";
 }
 
 function onPointerDown(event: PointerEvent) {
