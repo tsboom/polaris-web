@@ -1,4 +1,5 @@
-import { createSharedComposable, useMediaQuery } from "@vueuse/core";
+import { computed } from "vue";
+import { createSharedComposable, useMediaQuery, useWindowSize } from "@vueuse/core";
 
 import { usePreferencesStore } from "@/stores/preferences";
 
@@ -8,6 +9,13 @@ export const useMobileLayout = createSharedComposable(() => useMediaQuery("(widt
 
 // Navigation goes along the side when there is enough width, or not enough height
 export const useNavigationRail = createSharedComposable(() => useMediaQuery("(width >= 40rem), (height < 30rem)"));
+
+// Hardly any room next to the title of a page, such as with large text on a phone
+export const useTinyLayout = createSharedComposable(() => {
+	const { width } = useWindowSize();
+	const preferences = usePreferencesStore();
+	return computed(() => width.value / preferences.textScale < 310);
+});
 
 // Fingers can't double click, right click or drag and drop. Matches "touch" in tailwind.config.js.
 export const useTouch = createSharedComposable(() => useMediaQuery("(pointer: coarse)"));

@@ -1,5 +1,5 @@
 <template>
-    <div class="leading-7 flex gap-x-8 text-sm font-semibold">
+    <div class="leading-7 flex gap-x-[min(2rem,4vw)] text-sm font-semibold">
         <button type="button" v-for="item of items" :key="item.label" @click="onItemClicked(item)" :aria-pressed="isSelected(item)" class="term-choice cursor-pointer touch:py-2">
             <span v-text="item.label" :class="itemClass(item)" />
         </button>

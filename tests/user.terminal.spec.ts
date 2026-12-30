@@ -272,6 +272,7 @@ test("small screens show who is online at the top of each page", async ({ page }
     for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings"]) {
         await page.goto(`/#/${name}`);
         await expect(listeners).toHaveCount(1);
+        await expect(listeners).toContainText(/1 listening\s*2 online/);
         await listeners.getByRole('button', { name: "1 listening · 2 online" }).click();
         await expect(popup.getByTestId('listener')).toHaveCount(2);
         // Not covered by anything else on the page
