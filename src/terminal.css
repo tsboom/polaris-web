@@ -290,6 +290,14 @@ html[data-polaris-style="terminal"] {
         animation: term-bounce 1.12s ease-in-out infinite;
     }
 
+    & .term-listening {
+        color: rgb(var(--accent-600));
+    }
+
+    & .term-online {
+        color: var(--term-coral);
+    }
+
     /* In turns, and only while the list is closed */
     & :not([aria-expanded="true"]) > * > .term-bouncing {
         animation: term-bounce 1.12s ease-in-out infinite;

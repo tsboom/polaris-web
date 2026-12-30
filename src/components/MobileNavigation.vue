@@ -4,7 +4,7 @@
 		: 'border-t px-1 py-1'">
 		<button v-for="item of navigation" :key="item.label" type="button" @click="item.action" :data-pw="item.testID"
 			:aria-current="item.current ? 'page' : undefined"
-			class="flex flex-col items-center justify-center rounded-md text-[0.625rem] leading-3 font-medium" :class="[
+			class="flex flex-col items-center justify-center rounded-md text-[max(0.625rem,9.5px)] leading-3 font-medium" :class="[
 				rail ? 'min-h-11 short:min-h-9 grow max-h-14' : 'h-12 basis-0 grow min-w-0',
 				item.current ? 'text-accent-600 dark:text-accent-500' : 'text-ls-500 dark:text-ds-400',
 			]">

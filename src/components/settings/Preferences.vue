@@ -73,6 +73,7 @@ const theme = computed({
 });
 
 const textScaleOptions: SelectOption<number>[] = [
+	{ label: "Small", value: 0.85 },
 	{ label: "Normal", value: 1 },
 	{ label: "Large", value: 1.15 },
 	{ label: "Larger", value: 1.3 },
@@ -83,7 +84,7 @@ const textScale = computed({
 		preferences.setTextScale(option.value);
 	},
 	get() {
-		return textScaleOptions.find(o => o.value == preferences.textScale) || textScaleOptions[0];
+		return textScaleOptions.find(o => o.value == preferences.textScale) || textScaleOptions[1];
 	},
 });
 

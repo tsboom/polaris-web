@@ -328,3 +328,15 @@ test("the icons for listeners bounce until the list is opened", async ({ page })
     await listeners.click();
     await expect(page.getByTestId('listener')).toHaveCount(1);
 });
+
+test("small text fits more on the screen", async ({ page }) => {
+    await page.goto("/#/settings/preferences");
+    const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const normal = await size();
+    await page.getByTestId('text-size').getByRole('button').click();
+    await page.getByRole('option', { name: "Small" }).click();
+    await expect.poll(size).toBeCloseTo(normal * 0.85, 1);
+    await page.reload();
+    await expect(page.getByTestId('text-size')).toContainText("Small");
+    await expect.poll(size).toBeCloseTo(normal * 0.85, 1);
+});

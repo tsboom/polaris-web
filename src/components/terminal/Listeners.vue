@@ -4,16 +4,16 @@
         <button ref="button" type="button" @click="isPinned = !isPinned" :aria-expanded="isOpen" aria-controls="listeners-popup"
             class="flex items-center text-ls-600 dark:text-ds-300 whitespace-nowrap" :class="compact ? 'gap-3 h-9 -my-1.5 text-xs' : 'gap-1.5 px-1 py-0.5'">
             <template v-if="compact">
-                <span class="flex items-center gap-1">
+                <span class="flex items-center gap-1 term-listening">
                     <Icon name="headphones" real class="term-bouncing" />{{ numStreaming }} listening
                 </span>
-                <span class="flex items-center gap-1">
+                <span class="flex items-center gap-1 term-online">
                     <Icon name="group" real class="term-bouncing" />{{ numOnline }} online
                 </span>
             </template>
             <template v-else>
                 <span class="term-key" aria-hidden="true">♪</span>
-                <span v-text="`${numStreaming} listening · ${numOnline} online`" />
+                <span><span class="term-listening">{{ numStreaming }} listening</span> · <span class="term-online">{{ numOnline }} online</span></span>
             </template>
         </button>
         <!-- The padding lets the mouse travel to the list without closing it -->

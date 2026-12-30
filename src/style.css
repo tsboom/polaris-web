@@ -33,3 +33,9 @@ html[data-polaris-theme-polarity="dark"] {
     font-display: swap;
     src: url('../assets/InterVariable-Italic.woff2?v=4.0') format('woff2');
 }
+/* iPhones zoom in on smaller text fields, and stay zoomed in */
+@media (pointer: coarse) {
+    :is(input, textarea) {
+        font-size: max(1rem, 16px) !important;
+    }
+}
