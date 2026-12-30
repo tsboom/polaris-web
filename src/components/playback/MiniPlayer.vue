@@ -1,7 +1,7 @@
 <template>
     <div data-pw="mini-player" class="relative h-16 flex items-center gap-1 px-2 whitespace-nowrap">
         <div class="absolute inset-x-0 top-0 h-0.5 bg-ls-200 dark:bg-ds-700">
-            <div class="h-full bg-accent-600 dark:bg-accent-700" :style="{ width: `${100 * progress}%` }" />
+            <div class="h-full bg-accent-600 dark:bg-accent-700" :class="{ 'animate-pulse': buffering }" :style="{ width: `${100 * progress}%` }" />
         </div>
 
         <button type="button" @click="router.push('/now-playing')" aria-label="Show player" data-pw="open-player"
@@ -16,7 +16,8 @@
                     <CommentNote v-if="comment" :comment="comment" class="mx-1 shrink-0 !h-5" />
                 </span>
                 <span class="flex gap-1 text-xs text-ls-500 dark:text-ds-400">
-                    <span class="truncate" v-text="artists" />
+                    <span v-if="buffering" class="shrink-0" data-pw="mini-loading">Loading...</span>
+                    <span v-else class="truncate" v-text="artists" />
                     <span v-if="tags.bpm" v-text="`· ${tags.bpm} BPM`" data-pw="player-bpm" class="shrink-0" />
                 </span>
             </div>
@@ -58,6 +59,7 @@ const playback = usePlaybackStore();
 
 defineProps<{
     paused: boolean,
+    buffering: boolean,
     progress: number,
     error: string | null,
 }>();

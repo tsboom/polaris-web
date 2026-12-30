@@ -2,14 +2,17 @@
 	<div data-pw="player"
 		class="relative flex flex-col justify-center items-stretch min-h-0 bg-ls-0 dark:bg-ds-900 whitespace-nowrap" :class="{
 			'lg:flex-row lg:items-center p-4 lg:px-8 gap-y-8': mode == 'bar',
+			'has-titlebar': preferences.isTerminal && mode != 'mini',
 			'p-4 pt-14 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
 		}">
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
-		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :error="error" :progress="trackProgress" @play="play"
+		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :buffering="buffering" :error="error" :progress="trackProgress" @play="play"
 			@pause="pause" @next="skipNext" />
 		<template v-else>
+		<TitleBar v-if="preferences.isTerminal" :class="mode == 'full' ? 'absolute top-4 inset-x-20' : 'absolute top-0 inset-x-0'"
+			:moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<div v-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />
@@ -37,15 +40,20 @@ import MiniPlayer from "@/components/playback/MiniPlayer.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
+import TitleBar from "@/components/terminal/TitleBar.vue";
 import notify from "@/notify";
 import { useSongPreloader } from "@/preload";
+import { getSecondsAhead } from "@/audio-traffic";
 import { isPlaying, playerControls } from "@/player-controls";
+import { useSmoothPlayback } from "@/smooth-playback";
 import { usePlaybackStore } from "@/stores/playback";
+import { usePreferencesStore } from "@/stores/preferences";
 import { useTimeoutPoll } from "@vueuse/core";
 import { formatArtists, formatSong, formatTitle, getFileExtension, getPathTail } from "@/format";
 
 const router = useRouter();
 const playback = usePlaybackStore();
+const preferences = usePreferencesStore();
 
 defineProps<{
 	// Respectively: along the bottom of large screens, along the bottom of small screens, and filling small screens
@@ -57,9 +65,12 @@ const isMiniPlayer = useMediaQuery("(width < 64rem)");
 const secondsPlayed = ref(0);
 const duration = ref(1);
 const paused = ref(true);
-const buffering = ref(false);
+const waiting = ref(false);
+let playingSince = 0;
 const error: Ref<string | null> = ref(null);
 const htmlAudio = useTemplateRef("htmlAudio");
+const { isHolding, holdProgress, holdForStart, holdForRefill, release } = useSmoothPlayback(htmlAudio);
+const buffering = computed(() => (waiting.value || isHolding.value) && !paused.value && !error.value);
 
 watch([paused, buffering, error, () => playback.currentTrack], () => {
 	isPlaying.value = !paused.value && !buffering.value && !error.value && !!playback.currentTrack;
@@ -146,7 +157,9 @@ function playFromStart() {
 		}
 		error.value = null;
 		paused.value = false;
-		buffering.value = false;
+		waiting.value = false;
+		playingSince = 0;
+		holdForStart();
 		try {
 			await htmlAudio.value.play();
 			htmlAudio.value.currentTime = 0;
@@ -176,7 +189,8 @@ function pause() {
 	}
 	htmlAudio.value.pause();
 	paused.value = true;
-	buffering.value = false;
+	waiting.value = false;
+	release();
 }
 
 async function skipPrevious() {
@@ -212,23 +226,27 @@ function seekTo(seconds: number) {
 
 function onEnded(event: Event) {
 	paused.value = true;
-	buffering.value = false;
+	waiting.value = false;
 	skipNext();
 }
 
 function onPaused(event: Event) {
-	buffering.value = false;
+	playingSince = 0;
+	waiting.value = false;
 	paused.value = true;
 }
 
 function onPlaying(event: Event) {
+	playingSince = playingSince || Date.now();
 	paused.value = false;
-	buffering.value = false;
+	waiting.value = false;
 }
 
 function onWaiting(event: Event) {
 	paused.value = false;
-	buffering.value = true;
+	waiting.value = true;
+	const isStall = playingSince > 0 && Date.now() - playingSince > 500 && !htmlAudio.value?.seeking;
+	isStall ? holdForRefill() : holdForStart();
 }
 
 function onTimeUpdate(event: Event) {
@@ -247,13 +265,8 @@ function preloadNextSong(audio: HTMLAudioElement) {
 		return;
 	}
 	// The current song comes first: wait until it has enough data to keep playing
-	const { buffered, currentTime } = audio;
-	for (let i = 0; i < buffered.length; i++) {
-		const isCurrentRange = buffered.start(i) <= currentTime && currentTime <= buffered.end(i);
-		if (isCurrentRange && buffered.end(i) >= Math.min(currentTime + 10, audio.duration - 1)) {
-			preloader.preload(makeAudioURL(nextTrack.path));
-			return;
-		}
+	if (getSecondsAhead(audio) >= Math.min(10, audio.duration - 1 - audio.currentTime)) {
+		preloader.preload(makeAudioURL(nextTrack.path));
 	}
 }
 

@@ -8,7 +8,8 @@
                 hover:opacity-90
                 ">
                 <Draggable :make-payload="() => new DndPayloadAlbumKey(album.name, album.main_artists)">
-                    <AlbumArt :url="album.artwork ? makeThumbnailURL(album.artwork, 'small') : undefined" />
+                    <AlbumArt :url="album.artwork ? makeThumbnailURL(album.artwork, 'small') : undefined"
+                        :preview="album.artwork ? makeThumbnailURL(album.artwork, 'tiny') : undefined" />
                     <template #drag-preview>
                         <AlbumDragPreview :album="album" />
                     </template>

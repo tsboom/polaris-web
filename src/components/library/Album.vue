@@ -5,7 +5,7 @@
 				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
 					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
 						<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
-							<AlbumArt :url="artworkURL" />
+							<AlbumArt :url="smallArtworkURL" />
 							<template #drag-preview>
 								<AlbumDragPreview :album="album" />
 							</template>
@@ -59,9 +59,10 @@
 			</div>
 
 			<div class="min-h-0 flex items-start gap-8">
-				<div class="basis-2/5 shrink-0 hidden xl:block">
+				<!-- Scrolls when the cover is taller than the window -->
+				<div class="basis-2/5 shrink-0 hidden xl:block max-h-full overflow-y-auto pb-4" data-pw="album-cover">
 					<Draggable :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
-						<AlbumArt :url="artworkURL" rounding="rounded-lg"
+						<AlbumArt :url="artworkURL" :preview="smallArtworkURL" rounding="rounded-lg"
 							class="shadow-lg shadow-ls-100 dark:shadow-ds-900" />
 						<template #drag-preview>
 							<AlbumDragPreview :album="album" />
@@ -181,6 +182,7 @@ const contextMenuItems = computed(() => {
 	return items;
 });
 
+const smallArtworkURL = computed(() => album.value?.artwork ? makeThumbnailURL(album.value.artwork, "small") : undefined);
 const artworkURL = computed(() => album.value?.artwork ? makeThumbnailURL(album.value.artwork, "large") : undefined);
 
 const ALL_FILE_TYPES = "all";

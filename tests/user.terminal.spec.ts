@@ -120,3 +120,37 @@ test("the number of each page is in front of its name", async ({ page }) => {
     const [number, name] = [await item.locator('kbd').boundingBox(), await item.getByText('Files').boundingBox()];
     expect(number!.x + number!.width).toBeLessThan(name!.x);
 });
+
+test("the player has a title bar that moves with the music and shows loading", async ({ page }) => {
+    let isSlow = true;
+    await page.route(/api\/audio\/(?!.*original)/, async route => {
+        while (isSlow) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        await route.continue().catch(() => { });
+    });
+    await page.goto("/#/albums");
+    const titleBar = page.getByTestId('title-bar');
+    await expect(titleBar).toContainText('Now playing');
+    await expect(titleBar).not.toHaveClass(/is-moving/);
+
+    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('play-all').click();
+    await expect(titleBar).toContainText('Loading');
+    isSlow = false;
+    await expect(titleBar).toHaveClass(/is-moving/);
+    await expect(titleBar).toContainText('Now playing');
+
+    await page.getByTestId('toggle-playback').click();
+    await expect(titleBar).not.toHaveClass(/is-moving/);
+});
+
+test("the end of a tall album cover can be reached", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 600 });
+    await page.goto("/#/albums");
+    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    const cover = page.getByTestId('album-cover');
+    await cover.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(cover.locator(':scope > :last-child')).toBeInViewport({ ratio: 1 });
+});

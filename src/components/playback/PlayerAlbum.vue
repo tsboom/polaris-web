@@ -3,7 +3,7 @@
         <!-- TODO tooltips -->
         <div @click="onAlbumClicked" :class="albumURL ? 'cursor-pointer' : ''"
             class="min-h-0 lg:shrink-0 lg:w-24 lg:h-24">
-            <AlbumArt :url="artworkURL" :rounding="miniPlayer ? 'rounded-t-md' : undefined" />
+            <AlbumArt :url="artworkURL" :preview="previewURL" :rounding="miniPlayer ? 'rounded-t-md' : undefined" />
         </div>
 
         <div
@@ -68,6 +68,8 @@ const artworkURL = computed(() => {
     const size = props.miniPlayer ? "large" : "small";
     return makeThumbnailURL(song.value.artwork, size);
 });
+
+const previewURL = computed(() => props.miniPlayer && song.value?.artwork ? makeThumbnailURL(song.value.artwork, "small") : undefined);
 
 const albumName = computed(() => {
     if (!song.value) {
