@@ -87,7 +87,7 @@ test("the player shows the file extension, tempo and comment", async ({ page }) 
 
     // Also in the list of all songs by an artist
     await page.getByTestId('sidebar').getByTestId('artists').click();
-    await page.getByText('Khemmis', { exact: true }).first().click();
+    await page.getByText('Khemmis', { exact: true }).and(page.locator(':not([data-pw="playlist-panel"] *, [data-pw="player"] *)')).click();
     await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     await expect(page.getByTestId('artist-song').first().getByTestId('song-bpm')).toHaveText('122');
 });
