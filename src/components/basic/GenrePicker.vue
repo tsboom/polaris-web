@@ -19,14 +19,18 @@
                     <button type="button" :class="actionClass" :disabled="!selected.length" @click="selected = []" data-pw="clear-genres">Clear</button>
                     <button type="button" :class="actionClass" @click="close" data-pw="close-genres">Done</button>
                 </div>
-                <div class="min-h-0 overflow-y-auto flex flex-wrap gap-1.5 p-0.5" role="group" aria-label="Genres">
-                    <button v-for="genre of listed" :key="genre" type="button" @click="toggleGenre(genre)" :aria-pressed="selected.includes(genre)" data-pw="genre-option"
-                        class="px-2 py-1 touch:px-3 touch:py-2 rounded-md text-xs touch:text-sm font-medium whitespace-nowrap ring-1 ring-inset
-                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600"
-                        :class="selected.includes(genre)
-                            ? 'bg-accent-600 ring-accent-600 text-ls-0 dark:bg-accent-500 dark:ring-accent-500 dark:text-ds-950'
-                            : 'ring-ls-200 dark:ring-white/10 hover:bg-ls-100 hover:dark:bg-ds-700'"
-                        v-text="genre" />
+                <div class="min-h-0 overflow-y-auto flex flex-wrap gap-1 touch:gap-1.5 p-0.5" role="group" aria-label="Genres" @pointerleave="families.onPointerLeave">
+                    <div v-for="entry of families.entries.value" :key="entry.name" class="flex" @pointerenter="families.onPointerEnter($event, entry)">
+                        <button type="button" @click="toggleGenre(entry.name)" :aria-pressed="selected.includes(entry.name)" data-pw="genre-option"
+                            class="px-1.5 py-0.5 touch:px-2 touch:py-1.5 rounded-md text-[0.6875rem] leading-4 touch:text-xs font-medium whitespace-nowrap ring-1 ring-inset
+                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600"
+                            :class="selected.includes(entry.name)
+                                ? 'bg-accent-600 ring-accent-600 text-ls-0 dark:bg-accent-500 dark:ring-accent-500 dark:text-ds-950'
+                                : [entry.family ? 'bg-accent-500/10 ring-accent-500/40' : 'ring-ls-200 dark:ring-white/10', 'hover:bg-ls-100 hover:dark:bg-ds-700']"
+                            v-text="entry.name" />
+                        <GenreKindsButton v-if="entry.numKinds" :genre="entry.name" :count="entry.numKinds" :is-open="families.open.value == entry.name"
+                            @click="families.onToggle($event, entry)" />
+                    </div>
                     <div v-if="!listed.length" class="py-1 text-sm text-ls-500 dark:text-ds-400"
                         v-text="hasFailed ? 'Genres could not be loaded.' : genres ? 'No genres found.' : 'Loading…'" />
                 </div>
@@ -42,6 +46,8 @@ import { onClickOutside, useElementBounding, useWindowSize } from "@vueuse/core"
 import { getGenres } from "@/api/endpoints";
 import Icon from "@/components/basic/Icon.vue";
 import InputText from "@/components/basic/InputText.vue";
+import GenreKindsButton from "@/components/library/GenreKindsButton.vue";
+import { useGenreFamilies } from "@/genre-families";
 
 defineProps<{
     // Too narrow for more than the icon
@@ -68,6 +74,9 @@ const listed = computed(() => {
     return all.filter(genre => simplify(genre).includes(wanted));
 });
 
+// Searching looks through all genres, and selected ones always stay visible
+const families = useGenreFamilies(() => listed.value, { isFlat: () => !!query.value.trim(), getPinned: () => selected.value });
+
 async function load() {
     try {
         hasFailed.value = false;
@@ -83,6 +92,7 @@ function toggle() {
         return;
     }
     query.value = "";
+    families.close();
     isOpen.value = true;
     updateBounds();
     load();

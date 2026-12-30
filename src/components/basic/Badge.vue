@@ -46,8 +46,8 @@ const palettes = {
 };
 
 const sizes = {
-    md: "gap-x-1.5 px-2 py-1 font-medium text-xs",
-    lg: "gap-x-2 px-3 py-1.5 font-medium text-sm",
+    md: "gap-x-1 px-1.5 py-0.5 font-medium text-[0.6875rem] leading-4",
+    lg: "gap-x-1.5 px-2 py-1 font-medium text-xs",
 };
 
 // https://en.wikipedia.org/wiki/Pearson_hashing

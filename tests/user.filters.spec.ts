@@ -138,7 +138,7 @@ test("Genres can be turned on and off in a list", async ({ page }) => {
     const options = picker.getByTestId('genre-option');
     await expect(picker).toHaveCount(0);
     await button.click();
-    await expect(options).toHaveText(["Deep House", "House", "Jazz", "Techno", "Trip Hop"]);
+    await expect(options).toHaveText(["House", "Jazz", "Techno", "Trip Hop"]);
     await expect(picker.getByTestId('clear-genres')).toBeDisabled();
 
     await picker.locator('#find-genre').fill("trip-h");
@@ -147,6 +147,7 @@ test("Genres can be turned on and off in a list", async ({ page }) => {
     const house = picker.getByRole('button', { name: "House", exact: true });
     await house.click();
     await expect(house).toHaveAttribute('aria-pressed', "true");
+    await expect(options).toHaveText(["House", "Deep House", "Jazz", "Techno", "Trip Hop"]);
     await expect(picker.getByRole('button', { name: "Deep House" })).toHaveAttribute('aria-pressed', "false");
     await picker.getByRole('button', { name: "Jazz" }).click();
     // Stays open, to choose several
@@ -164,6 +165,61 @@ test("Genres can be turned on and off in a list", async ({ page }) => {
     await expect(picker.locator('[aria-pressed=true]')).toHaveCount(0);
     await page.locator('#main-content').click({ position: { x: 5, y: 5 } });
     await expect(picker).toHaveCount(0);
+});
+
+const families = ["Acid House", "Deep House", "Dub Techno", "House", "House Music Classics", "Jazz", "Techno"];
+
+test("Kinds of house and techno pop up below House and Techno", async ({ page }) => {
+    await mockCollection(page);
+    await page.route(/\/api\/genres$/, route => route.fulfill({ json: families.map(name => ({ name })) }));
+    await page.goto("/#/artists");
+    await page.locator('#filter-genre').click();
+    const picker = page.getByTestId('genre-picker');
+    const options = picker.getByTestId('genre-option');
+    const option = (name: string) => picker.getByRole('button', { name, exact: true });
+    const closed = ["House", "House Music Classics", "Jazz", "Techno"];
+    await expect(options).toHaveText(closed);
+    await option("House").hover();
+    await expect(options).toHaveText(["House", "Acid House", "Deep House", "House Music Classics", "Jazz", "Techno"]);
+    // They stay while the mouse goes to one of them
+    await option("Deep House").click();
+    await expect(option("Deep House")).toHaveAttribute('aria-pressed', "true");
+    await expect(option("House")).toHaveAttribute('aria-pressed', "false");
+    await option("Techno").hover();
+    await expect(options).toHaveText(["House", "Deep House", "House Music Classics", "Jazz", "Techno", "Dub Techno"]);
+    // Selected genres stay visible
+    await picker.locator('#find-genre').hover();
+    await expect(options).toHaveText(["House", "Deep House", "House Music Classics", "Jazz", "Techno"]);
+    // With a keyboard
+    await picker.getByRole('button', { name: "Kinds of Techno" }).press("Enter");
+    await expect(options.last()).toHaveText("Dub Techno");
+    await picker.getByRole('button', { name: "Kinds of Techno" }).press("Enter");
+    await expect(options.last()).toHaveText("Techno");
+});
+
+test("The genres page groups kinds of house and techno", async ({ page }) => {
+    await page.route(/\/api\/genres$/, route => route.fulfill({ json: families.map(name => ({ name })) }));
+    await page.goto("/#/genres");
+    const content = page.locator('#main-content');
+    await expect(content.getByText("House", { exact: true })).toBeVisible();
+    await expect(content.getByText("Deep House", { exact: true })).toHaveCount(0);
+    await content.getByText("House", { exact: true }).hover();
+    await content.getByText("Deep House", { exact: true }).click();
+    await expect(page).toHaveURL(/#\/genres\/Deep%20House$/);
+});
+
+test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
+    test("Kinds of house open and close with a tap", async ({ page }) => {
+        await page.route(/\/api\/genres$/, route => route.fulfill({ json: families.map(name => ({ name })) }));
+        await page.goto("/#/genres");
+        const content = page.locator('#main-content');
+        const kinds = content.getByRole('button', { name: "Kinds of House" });
+        await kinds.tap();
+        await expect(content.getByText("Deep House", { exact: true })).toBeVisible();
+        await kinds.tap();
+        await expect(content.getByText("Deep House", { exact: true })).toHaveCount(0);
+    });
 });
 
 for (const [name, width, rows] of [["phone", 390, 20], ["computer", 1280, 10]] as const) {

@@ -10,6 +10,8 @@ export async function pickGenres(page: Page, genres: string[]) {
         await clear.click();
     }
     for (const genre of genres) {
+        // Finds kinds of house and techno as well, which are otherwise only listed below House and Techno
+        await picker.locator('#find-genre').fill(genre);
         await picker.getByRole('button', { name: genre, exact: true }).click();
     }
     await picker.getByTestId('close-genres').click();
