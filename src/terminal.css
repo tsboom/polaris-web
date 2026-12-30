@@ -242,9 +242,9 @@ html[data-polaris-style="terminal"] {
         visibility: visible;
     }
 
-    /* One color for each time the ghost floats up and down, which takes 8 steps of 280 ms */
+    /* A bit faster than the ghost, which floats up and down once every 2.24 s: each color takes 1.7 s */
     & .is-moving > .term-titlebar-colors {
-        animation: term-titlebar 8.96s linear infinite;
+        animation: term-titlebar 6.9s linear infinite;
     }
 
     & .is-loading > .term-titlebar-colors {
