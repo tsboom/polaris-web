@@ -1,5 +1,14 @@
 import { test, expect, Page } from '@playwright/test';
 
+// Only shows both years when there is space, or while they are being entered
+async function fillYear(page: Page, id: "from" | "to", year: string) {
+    const open = page.getByTestId('open-years');
+    if (await open.isVisible()) {
+        await open.click();
+    }
+    await page.locator(`#filter-${id}`).fill(year);
+}
+
 const albums = [
     { name: "Old Jazz", main_artists: ["Ann"], year: 1960, genres: ["Jazz"] },
     { name: "New Jazz", main_artists: ["Ben"], year: 2010, genres: ["Jazz", "Soul"] },
@@ -33,14 +42,14 @@ test("Albums can be filtered by genre and year", async ({ page }) => {
 
     await page.locator('#filter-genre').fill("jazz");
     await expect(listed).toHaveText([/Old Jazz/, /New Jazz/]);
-    await page.locator('#filter-from').fill("2000");
+    await fillYear(page, 'from', "2000");
     await expect(listed).toHaveText([/New Jazz/]);
     await page.locator('#filter-genre').fill("soul, techno");
     await expect(listed).toHaveText([/New Jazz/, /Techno/]);
-    await page.locator('#filter-to').fill("2010");
+    await fillYear(page, 'to', "2010");
     await expect(listed).toHaveText([/New Jazz/]);
     // Nothing happens while a year is being typed
-    await page.locator('#filter-to').fill("20");
+    await fillYear(page, 'to', "20");
     await expect(listed).toHaveCount(2);
     await page.locator('#filter').fill("tech");
     await expect(listed).toHaveText([/Techno/]);
@@ -58,10 +67,10 @@ test("Artists can be filtered by genre and year", async ({ page }) => {
     await isListed(["Ann", "Ben", "Cat", "Dan"]);
     await page.locator('#filter-genre').fill("jazz");
     await isListed(["Ann", "Ben"]);
-    await page.locator('#filter-to').fill("1999");
+    await fillYear(page, 'to', "1999");
     await isListed(["Ann"]);
     await page.locator('#filter-genre').fill("");
-    await page.locator('#filter-to').fill("2010");
+    await fillYear(page, 'to', "2010");
     await isListed(["Ann", "Ben"]);
 });
 
@@ -71,7 +80,7 @@ test("Genres can be filtered by year", async ({ page }) => {
     const content = page.locator('#main-content');
     await expect(content.getByText("Techno", { exact: true })).toBeVisible();
     await expect(page.locator('#filter-genre')).toHaveCount(0);
-    await page.locator('#filter-to').fill("2010");
+    await fillYear(page, 'to', "2010");
     await expect(content.getByText("Techno", { exact: true })).toHaveCount(0);
     await expect(content.getByText("Soul", { exact: true })).toBeVisible();
 });
@@ -85,7 +94,7 @@ test("Files can be filtered by genre and year", async ({ page }) => {
     await page.goto("/#/files");
     await page.locator('#filter-genre').fill('jazz, "soul');
     await expect(page.getByRole('treeitem', { name: 'Found' })).toBeVisible();
-    await page.locator('#filter-from').fill("1990");
+    await fillYear(page, 'from', "1990");
     await expect.poll(() => queries.at(-1)).toBe('(genre % "jazz" || genre % "soul") && year >= 1990');
     await page.locator('#filter').fill("song");
     await expect.poll(() => queries.at(-1)).toBe('path % "song" && (genre % "jazz" || genre % "soul") && year >= 1990');
@@ -109,21 +118,39 @@ test("Saved playlists can be filtered by genre and year", async ({ page }) => {
     await page.locator('#filter-genre').fill("metal");
     await expect(listed).toHaveText([/Loud/]);
     await page.locator('#filter-genre').fill("");
-    await page.locator('#filter-to').fill("2000");
+    await fillYear(page, 'to', "2000");
     await expect(listed).toHaveText([/Calm/]);
 });
 
-for (const [name, width] of [["small phone", 320], ["phone", 390], ["tablet", 768], ["computer", 1280]] as const) {
-    test(`Filters fit on a ${name}`, async ({ page }) => {
+for (const [name, width] of [["small phone", 320], ["phone", 390], ["tablet", 768], ["computer", 1280], ["large computer", 1920]] as const) {
+    test(`Filters share one line on a ${name}`, async ({ page }) => {
         await mockCollection(page);
         await page.setViewportSize({ width, height: 800 });
-        await page.goto("/#/artists");
-        for (const id of ['filter', 'filter-genre', 'filter-from', 'filter-to']) {
-            const content = (await page.locator('#main-content').boundingBox())!;
-            await expect(page.locator(`#${id}`)).toBeVisible();
-            const box = (await page.locator(`#${id}`).boundingBox())!;
-            expect(box.x).toBeGreaterThanOrEqual(content.x);
-            expect(box.x + box.width).toBeLessThanOrEqual(content.x + content.width);
+        const bar = page.getByTestId('filter-bar');
+        const expectOneLine = () => expect.poll(() => bar.evaluate(e => {
+            const outer = e.getBoundingClientRect();
+            const boxes = [...e.children].map(c => c.getBoundingClientRect());
+            return outer.height <= 44 && outer.right <= innerWidth && e.scrollWidth <= e.clientWidth
+                && boxes.every((b, i) => b.left >= (i ? boxes[i - 1].right : outer.left) - 0.5 && b.right <= outer.right + 0.5);
+        })).toBe(true);
+        for (const path of ["artists", "albums", "files"]) {
+            await page.goto(`/#/${path}`);
+            if (path == "albums") {
+                await page.getByRole('button', { name: 'All', exact: true }).click();
+            }
+            await expect(page.locator('#filter')).toBeVisible();
+            await expectOneLine();
+            await page.locator('#filter-genre').fill("jazz, techno, soul");
+            await expectOneLine();
+            // The field in use has space for several genres
+            const getWidth = (id: string) => page.locator(id).evaluate(e => e.getBoundingClientRect().width);
+            await expect.poll(() => getWidth('#filter-genre')).toBeGreaterThan(130);
+            await fillYear(page, "from", "1990");
+            await fillYear(page, "to", "2004");
+            await expectOneLine();
+            await expect.poll(() => getWidth('#filter-to')).toBeGreaterThan(50);
+            await page.locator('#filter-to').blur();
+            await expectOneLine();
         }
     });
 }

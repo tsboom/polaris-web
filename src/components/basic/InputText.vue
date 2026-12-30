@@ -5,12 +5,12 @@
         </label>
         <div :class="{ 'mt-2': label }" class="relative rounded-md shadow-sm">
             <div v-if="icon" class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-                <Icon :name="icon" real class="text-ls-400" />
+                <Icon :name="icon" real :class="compact && model ? 'text-accent-600 dark:text-accent-500' : 'text-ls-400'" />
             </div>
             <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
                 :placeholder="placeholder" :aria-label="label ? undefined : labelText || placeholder" :list="suggestions?.length ? listId : undefined"
                 :inputmode="numeric ? 'numeric' : undefined" :maxlength="numeric ? 4 : undefined" :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
-                :class="[inputClass, numeric ? 'pr-2' : 'pr-8']" class="w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
+                :class="[inputClass, compact ? 'pr-0 placeholder:!text-transparent' : numeric || (clearable && !model) ? 'pr-2' : 'pr-8']" class="w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
                 ring-1 ring-inset focus:ring-2 focus:ring-inset 
                 dark:bg-white/5
                 text-ls-900 dark:text-ds-0
@@ -19,7 +19,7 @@
             <datalist v-if="suggestions?.length" :id="listId">
                 <option v-for="suggestion of suggestions" :key="suggestion" :value="suggestion" />
             </datalist>
-            <button type="button" v-if="clearable && model" @click="clear" aria-label="Clear"
+            <button type="button" v-if="clearable && model && !compact" @click="clear" aria-label="Clear"
                 class="absolute cursor-pointer inset-y-0 right-2 flex items-center text-ls-400 hover:text-ls-700 dark:text-ds-400 dark:hover:text-ds-200">
                 <Icon name="close" real />
             </button>
@@ -64,6 +64,8 @@ const props = defineProps<{
     // For screen readers, when there is no visible label
     labelText?: string,
     numeric?: boolean,
+    // Too narrow for more than the icon
+    compact?: boolean,
     suggestions?: string[],
 }>();
 
@@ -82,7 +84,7 @@ const inputClass = computed(() => {
             placeholder:text-red-300 dark:placeholder:text-red-300
             focus:ring-red-500 dark:focus:ring-red-500`
             : "",
-        props.icon ? "pl-10" : ""
+        props.icon ? "pl-10" : props.numeric ? "pl-2" : ""
     ];
 });
 </script>

@@ -6,8 +6,8 @@
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
-                <FilterBar v-if="isComplete" class="grow" v-model:text="filter" v-model:filters="tagFilters" />
-                <Switch class="ml-auto" v-model="preferences.albumDisplayMode"
+                <FilterBar v-if="isComplete" class="peer grow" v-model:text="filter" v-model:filters="tagFilters" />
+                <Switch :class="{ 'peer-focus-within:hidden': isMobile }" class="ml-auto" v-model="preferences.albumDisplayMode"
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'list' }]"
                     data-pw="album-display-mode" />
             </div>
@@ -73,6 +73,7 @@ import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
 import { makeTagFilters, useTagFilters } from "@/filters";
+import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from "@/history";
 import { listLongAlbums } from "@/long-albums";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -111,6 +112,7 @@ const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } 
 }, [], { immediate: false });
 
 const grid = useTemplateRef("grid");
+const isMobile = useMobileLayout();
 const viewport = computed(() => grid.value?.$el);
 const { y: scrollY } = useScroll(viewport);
 const { height: viewportHeight } = useElementSize(grid);

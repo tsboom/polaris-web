@@ -1,5 +1,14 @@
 import { test, expect, Page } from '@playwright/test';
 
+// Only shows both years when there is space, or while they are being entered
+async function fillYear(page: Page, id: "from" | "to", year: string) {
+    const open = page.getByTestId('open-years');
+    if (await open.isVisible()) {
+        await open.click();
+    }
+    await page.locator(`#filter-${id}`).fill(year);
+}
+
 const mixes = [
     { path: "Mixes/Morning.mp3", title: "Morning Mix", artists: ["Someone"], album: "Radio", year: 2004, genres: ["House", "Disco"], duration: 3723 },
     { path: "Mixes/Evening.m4a", title: "Evening Mix", artists: ["Someone Else"], year: 2015, duration: 1801 },
@@ -47,11 +56,11 @@ test("Mixes can be filtered by genre and year", async ({ page }) => {
     await expect(rows).toHaveText([/Morning/]);
     await genre.fill("disco, tech");
     await expect(rows).toHaveText([/Morning/, /Evening/]);
-    await page.locator('#filter-from').fill("2010");
+    await fillYear(page, 'from', "2010");
     await expect(rows).toHaveText([/Evening/]);
     await genre.fill("");
-    await page.locator('#filter-from').fill("2000");
-    await page.locator('#filter-to').fill("2004");
+    await fillYear(page, 'from', "2000");
+    await fillYear(page, 'to', "2004");
     await expect(rows).toHaveText([/Morning/]);
 });
 

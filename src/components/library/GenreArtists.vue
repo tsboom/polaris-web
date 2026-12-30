@@ -3,9 +3,9 @@
         <div class="min-h-0 flex flex-col">
             <div class="mb-8 flex items-center justify-between gap-4">
                 <!-- TODO tooltips -->
-                <FilterBar class="grow" v-model:text="filter" v-model:filters="tagFilters" />
+                <FilterBar class="peer grow" v-model:text="filter" v-model:filters="tagFilters" />
                 <!-- TODO tooltips -->
-                <Switch v-model="displayMode"
+                <Switch :class="{ 'peer-focus-within:hidden': isMobile }" v-model="displayMode"
                     :items="[{ icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]" />
             </div>
             <LetterIndex v-if="filteredArtists.length" :names="names" :scroll-to-row="row => artistList?.scrollToIndex(row)">
@@ -49,6 +49,7 @@ import Spinner from '@/components/basic/Spinner.vue';
 import Switch from '@/components/basic/Switch.vue';
 import ArtistList from '@/components/library/ArtistList.vue';
 import { makeTagFilters, useTagFilters } from '@/filters';
+import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from '@/history';
 import { ArtistListMode } from '@/stores/preferences';
 
@@ -65,6 +66,7 @@ const displayMode: Ref<ArtistListMode> = ref("fixed");
 const { state: artists, isLoading, error, execute: fetchArtists } = useAsyncState(getGenreArtists, undefined, { immediate: false, resetOnExecute: true });
 
 const artistList = useTemplateRef("list");
+const isMobile = useMobileLayout();
 const viewport = computed(() => artistList.value?.$el);
 
 function isRelevant(artist: ArtistHeader) {

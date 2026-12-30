@@ -5,9 +5,9 @@
         <div v-if="artists.length" class="grow min-h-0 flex flex-col">
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
                 <!-- TODO tooltips -->
-                <FilterBar class="grow" v-model:text="filter" v-model:filters="tagFilters" />
+                <FilterBar class="peer grow" v-model:text="filter" v-model:filters="tagFilters" />
                 <!-- TODO tooltips -->
-                <Switch v-model="preferences.artistListMode"
+                <Switch :class="{ 'peer-focus-within:hidden': isMobile }" v-model="preferences.artistListMode"
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'fixed' }, { icon: 'text_fields', value: 'proportional' }]"
                     data-pw="artists-display-mode" />
             </div>
@@ -58,6 +58,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import ArtistGrid from "@/components/library/ArtistGrid.vue";
 import ArtistList from "@/components/library/ArtistList.vue";
 import { makeTagFilters, useTagFilters } from "@/filters";
+import { useMobileLayout } from "@/layout";
 import { saveScrollState, useHistory } from "@/history";
 import { usePreferencesStore } from "@/stores/preferences";
 
@@ -125,6 +126,7 @@ const filtered = computed(() => {
 const names = computed(() => filtered.value.map(a => a.name));
 
 const list = useTemplateRef("list");
+const isMobile = useMobileLayout();
 const viewport = computed(() => list.value?.$el);
 const { y: scrollY } = useScroll(viewport);
 
