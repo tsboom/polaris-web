@@ -369,6 +369,54 @@ for (const [device, viewport] of [["computers", { width: 1280, height: 800 }], [
         await page.getByTestId('confirm-edit-playlist').click();
         await expect.poll(songs).toBe(saved);
 
+        // They can also be saved first, but not over another playlist
+        await openQueue();
+        await page.getByTestId('clear-playlist').click();
+        await fill();
+        await fill();
+        await page.goto("/#/playlists");
+        await row.getByTestId('edit-playlist').click();
+        const save = page.getByTestId('save-before-edit');
+        await expect(save).toBeDisabled();
+        await page.getByLabel('playlist name').fill(name);
+        await expect(dialog).toContainText("already have a playlist");
+        await expect(save).toBeDisabled();
+        const other = `Kept ${Math.random()}`;
+        await page.getByLabel('playlist name').fill(other);
+        await page.route("**/api/playlist/*", route => route.request().method() == "PUT" ? route.fulfill({ status: 500 }) : route.fallback());
+        await save.click();
+        await expect(dialog).toHaveCount(0);
+        expect(await songs()).toBe(unsaved);
+        await page.unroute("**/api/playlist/*");
+        await row.getByTestId('edit-playlist').click();
+        await page.getByLabel('playlist name').fill(other);
+        await save.click();
+        await expect.poll(songs).toBe(saved);
+        await page.goto("/#/playlists");
+        const kept = page.getByTestId('saved-playlist').filter({ hasText: other });
+        await expect(kept.getByRole('img', { name: 'Private' })).toBeVisible();
+        await expect(kept.getByTestId('edit-playlist')).toBeVisible();
+
+        // Changes to a saved playlist go to that playlist
+        await fill();
+        const changed = await songs();
+        expect(changed).toBeGreaterThan(saved);
+        await page.goto("/#/playlists");
+        await kept.getByTestId('edit-playlist').click();
+        await expect(page.getByLabel('playlist name')).toHaveValue(name);
+        await expect(dialog).toContainText("Updates your saved playlist");
+        await save.click();
+        await expect(dialog).toHaveCount(0);
+        await expect.poll(songs).toBe(unsaved);
+        await page.goto("/#/playlists");
+        await row.getByText(name).click();
+        await expect(page.getByTestId('playlist-info')).toContainText(`${changed} songs`);
+        await page.goto("/#/playlists");
+        await kept.getByText(other).click();
+        await expect(page.getByTestId('playlist-info')).toContainText(`${unsaved} songs`);
+        await page.getByTestId('delete-playlist').click();
+        await expect(page).toHaveURL(/#\/playlists$/);
+
         await page.goto("/#/playlists");
         await row.getByText(name).click();
         await page.getByTestId('delete-playlist').click();
