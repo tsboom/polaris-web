@@ -80,7 +80,7 @@ test("the player shows the file extension, tempo and comment", async ({ page }) 
     await page.getByTestId('album').filter({ hasText: 'Hunted' }).getByTestId('album-art').click({ force: true });
     await page.getByTestId('play-all').click();
     const player = page.getByTestId('player');
-    await expect(player.getByTestId('player-file-extension')).toHaveText('.mp3');
+    await expect(player.getByTestId('player-file-extension')).toHaveText('MP3');
     await expect(player.getByTestId('player-bpm')).toContainText('122 BPM');
     await expect(page.getByTestId('playlist-song').getByTestId('song-comment')).toHaveCount(5);
     await player.getByTestId('song-comment').hover();

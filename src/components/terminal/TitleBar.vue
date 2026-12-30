@@ -3,11 +3,12 @@
     <div class="term-titlebar" :class="{ 'is-moving': moving, 'is-loading': loading }" aria-hidden="true" data-pw="title-bar">
         <div class="term-colors" :class="{ 'is-moving': moving }" />
         <div class="term-titlebar-stripes" />
-        <span class="term-titlebar-box">≡</span>
+        <span class="term-titlebar-box" data-pw="title-bar-state">
+            <Icon :name="playing ? 'play_arrow' : 'pause'" real />
+        </span>
         <span class="term-titlebar-lines" />
         <span v-if="loading" class="term-titlebar-text" v-text="`Loading ${meter}`" />
-        <span v-else class="term-titlebar-text"><span v-for="(letter, index) of 'Now playing'" v-text="letter"
-                :style="{ animationDelay: `${index * 0.09}s` }" /></span>
+        <span v-else class="term-titlebar-text">Now playing</span>
         <span class="term-titlebar-lines" />
         <span class="term-titlebar-box">♪</span>
     </div>
@@ -16,7 +17,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import Icon from "@/components/basic/Icon.vue";
+
 const { progress } = defineProps<{
+    // Not paused, but maybe still waiting for data
+    playing: boolean,
     moving: boolean,
     loading: boolean,
     // From 0 to 1

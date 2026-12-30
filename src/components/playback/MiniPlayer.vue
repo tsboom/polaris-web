@@ -10,15 +10,12 @@
                 <AlbumArt :url="artworkURL" />
             </div>
             <div v-if="song" class="min-w-0 flex flex-col text-sm">
-                <span class="flex items-center gap-1">
-                    <span class="truncate font-medium text-ls-900 dark:text-ds-200" v-text="formatTitle(song)" />
-                    <span class="shrink-0 text-xs text-ls-500 dark:text-ds-400" v-text="fileExtension" data-pw="player-file-extension" />
-                    <CommentNote v-if="comment" :comment="comment" class="mx-1 shrink-0 !h-5" />
-                </span>
-                <span class="flex gap-1 text-xs text-ls-500 dark:text-ds-400">
+                <span class="truncate font-medium text-ls-900 dark:text-ds-200" v-text="formatTitle(song)" />
+                <span class="flex items-center gap-1.5 text-xs text-ls-500 dark:text-ds-400">
                     <span v-if="buffering" class="shrink-0" data-pw="mini-loading">Loading...</span>
                     <span v-else class="truncate" v-text="artists" />
-                    <span v-if="tags.bpm" v-text="`· ${tags.bpm} BPM`" data-pw="player-bpm" class="shrink-0" />
+                    <span aria-hidden="true">·</span>
+                    <PlayerDetails :path="song.path" hide-bpm class="shrink-0" />
                 </span>
             </div>
             <span v-else class="text-sm text-ls-500 dark:text-ds-400">Nothing playing</span>
@@ -49,9 +46,8 @@ import { useRouter } from "vue-router";
 
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from "@/components/AlbumArt.vue";
-import CommentNote from "@/components/library/CommentNote.vue";
-import { formatArtists, formatTitle, getFileExtension } from "@/format";
-import { useSongTags } from "@/song-tags";
+import PlayerDetails from "@/components/playback/PlayerDetails.vue";
+import { formatArtists, formatTitle } from "@/format";
 import { usePlaybackStore } from "@/stores/playback";
 
 const router = useRouter();
@@ -71,9 +67,6 @@ const emit = defineEmits<{
 }>();
 
 const song = computed(() => playback.currentSong);
-const fileExtension = computed(() => song.value && getFileExtension(song.value.path).replace(/^(?=.)/, "."));
-const tags = useSongTags(() => song.value?.path || "");
-const comment = computed(() => tags.value.comment);
 const artists = computed(() => formatArtists(song.value?.artists || song.value?.album_artists || ["Unknown Artist"]));
 const artworkURL = computed(() => song.value?.artwork ? makeThumbnailURL(song.value.artwork, "small") : undefined);
 

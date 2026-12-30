@@ -12,7 +12,7 @@
 			@pause="pause" @next="skipNext" />
 		<template v-else>
 		<TitleBar v-if="preferences.isTerminal" :class="mode == 'full' ? 'absolute top-4 inset-x-20' : 'absolute top-0 inset-x-0'"
-			:moving="isPlaying" :loading="buffering" :progress="holdProgress" />
+			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<div v-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />

@@ -139,10 +139,12 @@ test("the player has a title bar that moves with the music and shows loading", a
     await expect(titleBar).toContainText('Loading');
     isSlow = false;
     await expect(titleBar).toHaveClass(/is-moving/);
+    await expect(titleBar.getByTestId('title-bar-state')).toHaveText('play_arrow');
     await expect(titleBar).toContainText('Now playing');
 
     await page.getByTestId('toggle-playback').click();
     await expect(titleBar).not.toHaveClass(/is-moving/);
+    await expect(titleBar.getByTestId('title-bar-state')).toHaveText('pause');
     // Also readable while nothing moves
     const [ink, paper] = await titleBar.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]
         .map(color => color.match(/[\d.]+/g)!.slice(0, 3).reduce((sum, value) => sum + +value, 0) / 3));

@@ -32,6 +32,7 @@
             </div>
             <div v-else-if="!song" class="rounded-full w-12 h-2.5 my-[5px] bg-ls-200 dark:bg-ds-700" />
 
+            <PlayerDetails v-if="song" :path="song.path" class="text-ls-500 dark:text-ds-400" />
         </div>
     </div>
 </template>
@@ -43,6 +44,7 @@ import { useRouter } from "vue-router";
 
 import { makeThumbnailURL } from '@/api/endpoints';
 import AlbumArt from '@/components/AlbumArt.vue';
+import PlayerDetails from '@/components/playback/PlayerDetails.vue';
 import { isFakeArtist } from '@/format';
 import { usePlaybackStore } from '@/stores/playback';
 import { makeAlbumURLFromSong, makeArtistURL } from '@/router';

@@ -260,13 +260,9 @@ html[data-polaris-style="terminal"] {
         display: block;
     }
 
-    /* The letters hop one after the other */
-    & .term-titlebar-text > span {
-        display: inline-block;
-    }
-
-    & .is-moving > .term-titlebar-text > span {
-        animation: term-hop 2.24s ease-in-out infinite;
+    /* Twice each time the ghost floats up and down */
+    & .is-moving > .term-titlebar-text {
+        animation: term-bounce 1.12s ease-in-out infinite;
     }
 
     /* ---- Text and icons ---- */
@@ -329,6 +325,11 @@ html[data-polaris-style="terminal"] {
     & .term-play .material-icons-round,
     & :is([data-pw="mini-play"], [data-pw="mini-next"]) .material-icons-round {
         font-size: 1.25rem !important;
+    }
+
+    & .term-titlebar-box .material-icons-round.is-real {
+        min-width: 0;
+        font-size: 0.875rem;
     }
 
     & :is(.term-play, [data-pw="mini-play"]) .material-icons-round.is-real {
@@ -699,9 +700,9 @@ html[data-polaris-style="terminal"] {
     }
 }
 
-@keyframes term-hop {
-    0%, 30%, 100% { transform: translateY(0); }
-    15% { transform: translateY(-3px); }
+@keyframes term-bounce {
+    0%, 100% { transform: translateY(1px); }
+    50% { transform: translateY(-1.5px); }
 }
 
 @keyframes term-colors {
