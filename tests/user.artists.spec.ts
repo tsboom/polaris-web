@@ -53,6 +53,23 @@ test("Can browse artists as a grid", async ({ page }) => {
     await expect(page.getByTestId('artist-display-mode')).toBeVisible();
 });
 
+test("Album covers don't wait for artist photos", async ({ page }) => {
+    // Never answer
+    await page.route(/wikidata\.org|wikimedia\.org/, () => { });
+    await page.route("**/api/artist/**", async route => {
+        const response = await route.fetch();
+        const artist = await response.json();
+        artist.albums.forEach((a: { artwork?: string }) => a.artwork = "cover.jpg");
+        await route.fulfill({ response, json: artist });
+    });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>';
+    await page.route("**/api/thumbnail/**", route => route.fulfill({ contentType: "image/svg+xml", body: svg }));
+    await page.goto("/");
+    await page.getByTestId('sidebar').getByTestId('artists').click();
+    await page.getByTestId('artists-display-mode').getByText('apps').click();
+    await expect(page.getByTestId('artist').getByAltText('Khemmis', { exact: true })).toHaveAttribute('src', /api\/thumbnail/);
+});
+
 test("Long titles are not cut off in the song table", async ({ page }) => {
     const title = "A Very Long Title ".repeat(12).trim();
     await page.route("**/api/album/**", async route => {

@@ -65,8 +65,8 @@ watchDebounced(virtualArtists, () => {
     }
 }, { debounce: 150, immediate: true });
 
-async function loadImages(name: string) {
+function loadImages(name: string) {
     const albums = getArtist(name).then(a => a.albums).catch(() => []);
-    imageURLs.set(name, await getArtistImages(name, albums));
+    getArtistImages(name, albums, urls => imageURLs.set(name, urls));
 }
 </script>
