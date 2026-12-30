@@ -17,7 +17,7 @@
 
         <SongList v-else-if="paths.length && (isMobile || isTouch)" v-model="paths" :compact="false" class="grow min-h-0">
             <template #default="{ path, index, selected, focused }">
-                <SongListRow :path="path" :index="index" :compact="false" :selected="selected" :focused="focused" show-bpm />
+                <SongListRow :path="path" :index="index" :compact="false" :selected="selected" :focused="focused" show-bpm show-comment />
             </template>
         </SongList>
 
@@ -30,9 +30,7 @@
                         text-ls-500 dark:text-ds-400">
                         <div :class="artistSongColumns.add" />
                         <div v-for="column of columns" :key="column.key" :class="artistSongColumns[column.key]">
-                            <Icon name="sticky_note_2" v-if="column.key == 'comment'" class="!text-base !leading-none
-                                block text-center" title="Comment" />
-                            <SortButton v-else v-model="sort" :sort-key="column.key" :label="column.label"
+                            <SortButton v-model="sort" :sort-key="column.key" :label="column.label"
                                 :align-right="column.alignRight" />
                         </div>
                     </div>
@@ -55,7 +53,6 @@
 </template>
 
 <script setup lang="ts">
-import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useElementSize, watchImmediate } from '@vueuse/core';
 
@@ -68,7 +65,7 @@ import Error from '@/components/basic/Error.vue';
 import SectionTitle from '@/components/basic/SectionTitle.vue';
 import SortButton from '@/components/basic/SortButton.vue';
 import Spinner from '@/components/basic/Spinner.vue';
-import ArtistSongRow, { artistSongColumns, formatFullTitle } from '@/components/library/ArtistSongRow.vue';
+import ArtistSongRow, { artistSongColumns, formatWidestTitle } from '@/components/library/ArtistSongRow.vue';
 import { countLines, useFittedColumns } from '@/columns';
 import SongList from '@/components/SongList.vue';
 import SongListRow from '@/components/SongListRow.vue';
@@ -89,9 +86,9 @@ const props = defineProps<{
     albums: AlbumHeader[],
 }>();
 
-type SortKey = Exclude<keyof typeof artistSongColumns, "add" | "comment">;
+type SortKey = Exclude<keyof typeof artistSongColumns, "add">;
 
-const columns: { key: SortKey | "comment", label: string, alignRight?: boolean }[] = [
+const columns: { key: SortKey, label: string, alignRight?: boolean }[] = [
     { key: "track", label: "Track", alignRight: true },
     { key: "title", label: "Title" },
     { key: "bpm", label: "BPM", alignRight: true },
@@ -99,7 +96,6 @@ const columns: { key: SortKey | "comment", label: string, alignRight?: boolean }
     { key: "album", label: "Album" },
     { key: "year", label: "Year" },
     { key: "label", label: "Label" },
-    { key: "comment", label: "Comment" },
     { key: "type", label: "Type" },
 ];
 
@@ -110,10 +106,10 @@ const isLoading = ref(false);
 const error = ref(false);
 
 // Space used by the other columns, and the gaps between all of them
-const fixedWidth = 284 + 9 * 12;
+const fixedWidth = 260 + 8 * 12;
 const { width: headerWidth } = useElementSize(useTemplateRef<HTMLElement>("header"));
 const columnWidths = useFittedColumns(() => ({
-    title: songs.value.map(s => formatFullTitle(s, props.artist)),
+    title: songs.value.map(s => formatWidestTitle(s, props.artist)),
     album: ["Album ↑", ...songs.value.map(s => s.album || "")],
     label: ["Label ↑", ...songs.value.map(getLabel)],
 }), () => headerWidth.value - fixedWidth);
@@ -125,7 +121,7 @@ const rowHeights = computed(() => {
     const { title, album, label } = columnWidths.value;
     return new Map(songs.value.map(s => {
         const numLines = Math.max(
-            countLines(formatFullTitle(s, props.artist), title - 1),
+            countLines(formatWidestTitle(s, props.artist), title - 1),
             countLines(s.album || "", album - 1),
             countLines(getLabel(s), label - 1),
         );

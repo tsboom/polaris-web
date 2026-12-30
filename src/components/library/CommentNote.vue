@@ -1,8 +1,9 @@
 <template>
     <div ref="icon" v-on-click-outside="hide" @mouseenter="!isTouch && show()" @mouseleave="!isTouch && hide()"
         @click="onClick" data-pw="song-comment" role="img"
-        :aria-label="`Comment: ${comment}`" class="h-6 flex items-center justify-center text-amber-500 dark:text-amber-400">
-        <Icon name="sticky_note_2" class="!text-lg !leading-none" />
+        :aria-label="`Comment: ${comment}`" class="h-6 items-center justify-center text-amber-500 dark:text-amber-400"
+        :class="[inline ? 'inline-flex align-top w-5 -ml-6 mr-1' : 'flex', { 'song-comment-small': small }]">
+        <Icon name="sticky_note_2" class="!leading-none" :class="small ? '!text-sm' : '!text-lg'" />
         <Teleport to="body" v-if="position">
             <!-- The comment itself is on the icon's label -->
             <div ref="popup" data-pw="comment-popup" aria-hidden="true" :style="position" class="fixed z-[200] pointer-events-none
@@ -20,7 +21,13 @@ import { vOnClickOutside } from '@vueuse/components';
 
 import { useTouch } from '@/layout';
 
-const props = defineProps<{ comment: string }>();
+const props = defineProps<{
+    comment: string,
+    // Placed in the padding (pr-8) of the text before it, so that it never ends up alone on a new line
+    inline?: boolean,
+    // For lines of small text
+    small?: boolean,
+}>();
 
 const icon = useTemplateRef("icon");
 const popup = useTemplateRef("popup");

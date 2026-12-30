@@ -536,6 +536,13 @@ html[data-polaris-style="terminal"] {
         clip-path: polygon(0 0, 100% 0, 100% 65%, 65% 100%, 0 100%);
     }
 
+    /* No taller than the lines of text around it */
+    & .song-comment-small .material-icons-round {
+        min-width: 0.875rem;
+        height: 0.875rem;
+        font-size: 0.6875rem !important;
+    }
+
     & .art-ghost {
         color: var(--term-ghost);
         font-weight: bold;

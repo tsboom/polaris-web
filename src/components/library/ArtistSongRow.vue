@@ -9,9 +9,11 @@
                 <Icon :name="justAdded ? 'check' : 'playlist_add'" class="!text-lg !leading-none" />
             </button>
             <div :class="artistSongColumns.track" v-text="formatTrackNumber(song)" />
-            <div :class="[artistSongColumns.title, wrapClass]"
+            <!-- The padding keeps the comment from being cut off, and fits within the row -->
+            <div :class="[artistSongColumns.title, wrapClass]" class="py-1"
                 :title="formatFullTitle(song, artist)">
-                {{ formatTitle(song) }}
+                <span v-text="formatTitle(song)" :class="{ 'pr-8': comment }" />
+                <CommentNote v-if="comment" :comment="comment" inline small class="!h-3.5" />
                 <span v-if="otherArtists" :class="selected ? '' : 'text-ls-400 dark:text-ds-600'">
                     ({{ otherArtists }})
                 </span>
@@ -25,9 +27,6 @@
             </div>
             <div :class="artistSongColumns.year" v-text="song.year" />
             <div :class="[artistSongColumns.label, wrapClass]" :title="labels" v-text="labels" />
-            <div :class="artistSongColumns.comment">
-                <CommentNote v-if="comment" :comment="comment" />
-            </div>
             <div :class="artistSongColumns.type" v-text="getFileExtension(song.path).toUpperCase()" />
         </template>
         <div v-else class="grow bg-black/5 dark:bg-white/5 h-3 rounded-full" />
@@ -47,13 +46,18 @@ export const artistSongColumns = {
     album: "basis-[--column-album] min-w-0",
     year: "basis-12 shrink-0",
     label: "basis-[--column-label] min-w-0",
-    comment: "basis-6 shrink-0",
     type: "basis-11 shrink-0",
 };
 
 export function formatFullTitle(song: Song, artist: string) {
     const otherArtists = formatOtherArtists(song, artist);
     return formatTitle(song) + (otherArtists ? ` (${otherArtists})` : "");
+}
+
+// The same text, with digits in place of the comment. Any song may turn out to have one once its file is read.
+export function formatWidestTitle(song: Song, artist: string) {
+    const otherArtists = formatOtherArtists(song, artist);
+    return `${formatTitle(song)}00000` + (otherArtists ? ` (${otherArtists})` : "");
 }
 
 // Only worth showing when the song isn't solely performed by the artist being viewed

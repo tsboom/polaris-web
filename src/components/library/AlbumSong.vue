@@ -14,7 +14,8 @@
         <div class="z-10 grow min-w-0 mb-2 pb-2 touch:mb-3 touch:pb-3 flex gap-3 touch:gap-1 border-ls-200 dark:border-ds-700" :class="isLast ? 'border-0' : 'border-b'">
             <div class="grow min-w-0 [overflow-wrap:anywhere]">
                 <span v-text="formatTitle(song)"
-                    :class="selected ? 'text-accent-700 dark:text-accent-600' : 'text-ls-700 dark:text-ds-300'" />
+                    :class="[selected ? 'text-accent-700 dark:text-accent-600' : 'text-ls-700 dark:text-ds-300', { 'pr-8': comment }]" />
+                <CommentNote v-if="comment" :comment="comment" inline />
                 <span v-if="artists?.length"
                     :class="selected ? 'text-accent-400 dark:text-accent-800' : 'text-ls-400 dark:text-ds-500'">
                     <span v-text="` (`" />
@@ -28,9 +29,6 @@
             </div>
             <div v-text="getFileType(song.path)" title="File type" data-pw="album-song-file-type"
                 class="min-w-8 shrink-0 text-right text-xs leading-6 text-ls-400 dark:text-ds-500" />
-            <div class="basis-6 shrink-0" :class="comment ? 'touch:mx-1' : 'hidden sm:block'">
-                <CommentNote v-if="comment" :comment="comment" />
-            </div>
             <div class="basis-12 shrink-0 text-right text-sm leading-6" data-pw="album-song-duration"
                 :class="selected ? 'text-accent-500 dark:text-accent-700' : 'text-ls-500 dark:text-ds-400'"
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />

@@ -86,6 +86,12 @@ test("the player shows the file extension, tempo and comment", async ({ page }) 
     await player.getByTestId('song-comment').hover();
     await expect(page.getByTestId('comment-popup')).toHaveText("Recorded on a rainy night");
 
+    // Right after the title of each song on the album
+    const row = page.getByTestId('album-song-file-type').first().locator('..');
+    const [title, note] = [row.getByText('Above The Water'), row.getByTestId('song-comment')];
+    const [titleBox, noteBox] = [await title.boundingBox(), await note.boundingBox()];
+    expect(noteBox!.x + noteBox!.width - titleBox!.x - titleBox!.width).toBeLessThan(8);
+
     // Also in the list of all songs by an artist
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).and(page.locator(':not([data-pw="playlist-panel"] *, [data-pw="player"] *)')).click();
