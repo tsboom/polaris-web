@@ -7,6 +7,15 @@ html {
     overscroll-behavior-y: none;
     /* Tapping twice must not zoom in */
     touch-action: manipulation;
+
+    /* Scrollbars and other parts drawn by the browser */
+    color-scheme: light;
+    scrollbar-color: rgb(var(--surface-400)) transparent;
+}
+
+html[data-polaris-theme-polarity="dark"] {
+    color-scheme: dark;
+    scrollbar-color: rgb(var(--surface-500)) transparent;
 }
 
 @font-face {

@@ -52,3 +52,16 @@ test("can reset theme", async ({ page }) => {
     await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
     await expect(page.getByTestId('swatch').last()).toHaveCSS("background-color", "rgb(10, 74, 137)");
 });
+
+test("scrollbars match the theme", async ({ page }) => {
+    const root = page.locator('html');
+    await page.getByTestId('theme').click();
+    await page.getByTestId('theme').getByText('Light').last().click();
+    await expect(root).toHaveCSS("color-scheme", "light");
+    await expect(root).toHaveCSS("scrollbar-color", "rgb(156, 163, 175) rgba(0, 0, 0, 0)");
+
+    await page.getByTestId('theme').click();
+    await page.getByTestId('theme').getByText('Brown').last().click();
+    await expect(root).toHaveCSS("color-scheme", "dark");
+    await expect(root).toHaveCSS("scrollbar-color", "rgb(120, 113, 108) rgba(0, 0, 0, 0)");
+});
