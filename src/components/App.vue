@@ -34,6 +34,7 @@ import Sidebar from '@/components/Sidebar.vue';
 import Player from '@/components/playback/Player.vue';
 import PlaylistPanel from '@/components/playback/PlaylistPanel.vue';
 import { useMobileLayout, useNavigationRail } from '@/layout';
+import { useListeningReports } from '@/listeners';
 import { useNavigation } from '@/navigation';
 import { usePreferencesStore } from '@/stores/preferences';
 
@@ -45,6 +46,7 @@ const rail = useNavigationRail();
 
 const { isTerminal } = storeToRefs(usePreferencesStore());
 const navigation = useNavigation();
+useListeningReports();
 const pageName = computed(() => navigation.value.find(i => i.current)?.label || "Details");
 
 function skipToContent() {

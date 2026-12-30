@@ -5,9 +5,11 @@
             <kbd class="term-key" v-text="shortcut.keyLabel || shortcut.key" />
             <span v-text="shortcut.hint" />
         </button>
-        <span v-if="isTyping && hints.length" class="ml-auto flex items-center gap-1.5 text-ls-600 dark:text-ds-300" data-pw="typing-hint">
+        <div class="grow" />
+        <span v-if="isTyping && hints.length" class="mr-3 flex items-center gap-1.5 text-ls-600 dark:text-ds-300" data-pw="typing-hint">
             <kbd class="term-key">Esc</kbd> Leave text field to use these keys
         </span>
+        <Listeners />
         <ShortcutHelp v-model="showHelp" :shortcuts="shortcuts" />
     </div>
 </template>
@@ -16,6 +18,7 @@
 import { computed, ref } from "vue";
 import { useActiveElement } from "@vueuse/core";
 
+import Listeners from "@/components/terminal/Listeners.vue";
 import ShortcutHelp from "@/components/terminal/ShortcutHelp.vue";
 import { useShortcuts } from "@/shortcuts";
 

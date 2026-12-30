@@ -11,6 +11,7 @@ import {
 	GenreHeader,
 	IndexStatus,
 	InitialSetup,
+	Listener,
 	MountDir,
 	NewSettings,
 	NewUser,
@@ -340,6 +341,16 @@ export async function get_songs(paths: string[]): Promise<{ songs: Song[], not_f
 export async function get_peaks(path: string): Promise<Peaks> {
 	const response = await request(`/peaks/${encodeURIComponent(path)}`, { method: "GET" });
 	return await response.arrayBuffer().then((buffer) => new Uint8Array(buffer));
+}
+
+// Tells the server what is being played, and returns everyone who is online
+export async function reportListening(clientId: string, song: string | undefined): Promise<Listener[]> {
+	const response = await request("/listening", {
+		method: "POST",
+		body: JSON.stringify({ client_id: clientId, song }),
+		headers: { "Content-Type": "application/json" },
+	});
+	return response.json();
 }
 
 export function makeAudioURL(path: string) {

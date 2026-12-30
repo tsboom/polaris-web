@@ -154,3 +154,46 @@ test("the end of a tall album cover can be reached", async ({ page }) => {
     await page.mouse.wheel(0, 2000);
     await expect(cover.locator(':scope > :last-child')).toBeInViewport({ ratio: 1 });
 });
+
+test("shows who is online and what they are playing", async ({ page }) => {
+    const reports: { client_id: string, song?: string }[] = [];
+    await page.route("**/api/listening", async route => {
+        const report = route.request().postDataJSON();
+        reports.push(report);
+        await route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me", song: report.song }] });
+    });
+    await page.goto("/#/albums");
+    const listeners = page.getByTestId('listeners');
+    await expect(listeners).toContainText('1 listening · 2 online');
+
+    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('play-all').click();
+    await expect(listeners).toContainText('2 listening · 2 online');
+    expect(reports[reports.length - 1].song).toBeTruthy();
+    expect(new Set(reports.map(r => r.client_id)).size).toBe(1);
+
+    await listeners.hover();
+    const popup = page.getByTestId('listeners-popup');
+    await expect(popup.getByTestId('listener')).toHaveCount(2);
+    await page.mouse.move(400, 300);
+    await expect(popup).toBeHidden();
+
+    await listeners.getByRole('button').press('Enter');
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+
+    await listeners.hover();
+    await popup.getByRole('link', { name: "Some Song.mp3" }).click();
+    await expect(page).toHaveURL(/#\/songs\/Somewhere/);
+    await expect(popup).toBeHidden();
+});
+
+test("hides who is online when the server doesn't know", async ({ page }) => {
+    let numRequests = 0;
+    await page.route("**/api/listening", route => { numRequests++; return route.fulfill({ status: 404 }); });
+    await page.goto("/#/albums");
+    await expect(page.getByTestId('status-bar')).toBeVisible();
+    await expect.poll(() => numRequests).toBe(1);
+    await expect(page.getByTestId('listeners')).toHaveCount(0);
+});

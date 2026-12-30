@@ -103,6 +103,11 @@ export interface Album extends AlbumHeader {
 	songs: Song[],
 }
 
+export interface Listener {
+	username: string;
+	song?: string;
+}
+
 export interface SongList {
 	paths: string[];
 	first_songs: Song[];
