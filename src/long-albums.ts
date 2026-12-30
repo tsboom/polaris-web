@@ -5,9 +5,10 @@ const MIN_SONGS = 5;
 const MIN_DURATION = 30 * 60; // Exclusive
 const BATCH_SIZE = 2000;
 const MIN_REFRESH_INTERVAL = 30 * 1000;
-const STORAGE_KEY = "albumSizes";
+const STORAGE_KEY = "longAlbumSizes";
 
 interface AlbumSize {
+	// Songs with different titles. The same song may be there several times, such as in different file types.
 	numSongs: number,
 	duration: number,
 }
@@ -30,18 +31,18 @@ async function fetchSizes(): Promise<AlbumSizes> {
 	const known = new Set(first_songs.map(s => s.path));
 	const remaining = paths.filter(p => !known.has(p));
 
-	const sizes: AlbumSizes = new Map();
+	const albums = new Map<string, Map<string, number>>();
 	const addSongs = (songs: Song[]) => {
-		for (const { album, artists, album_artists, duration } of songs) {
+		for (const { path, title, album, artists, album_artists, duration } of songs) {
 			const mainArtists = album_artists?.length ? album_artists : artists;
 			if (!album || !mainArtists?.length) {
 				continue;
 			}
 			const key = makeKey(album, mainArtists);
-			const size = sizes.get(key) || { numSongs: 0, duration: 0 };
-			size.numSongs += 1;
-			size.duration += duration || 0;
-			sizes.set(key, size);
+			const durations = albums.get(key) || new Map<string, number>();
+			const titleKey = (title || path).trim().toLowerCase();
+			durations.set(titleKey, Math.max(durations.get(titleKey) || 0, duration || 0));
+			albums.set(key, durations);
 		}
 	};
 
@@ -51,6 +52,11 @@ async function fetchSizes(): Promise<AlbumSizes> {
 	}
 	addSongs(first_songs);
 	(await Promise.all(batches)).forEach(batch => addSongs(batch.songs));
+
+	const sizes: AlbumSizes = new Map([...albums].map(([key, durations]) => [key, {
+		numSongs: durations.size,
+		duration: [...durations.values()].reduce((sum, duration) => sum + duration, 0),
+	}]));
 	saveSizes(sizes);
 	return sizes;
 }
@@ -86,8 +92,8 @@ function getSizes(refresh = false) {
 	return sizes;
 }
 
-// Leaves out singles and other short releases
-export async function filterFullAlbums(albums: AlbumHeader[]): Promise<AlbumHeader[]> {
+// Leaves out singles, EPs and other short releases
+export async function filterLongAlbums(albums: AlbumHeader[]): Promise<AlbumHeader[]> {
 	const getKey = (album: AlbumHeader) => makeKey(album.name, album.main_artists || []);
 	const request = getSizes();
 	request.then(() => savedSizes = undefined, () => { });
@@ -101,6 +107,6 @@ export async function filterFullAlbums(albums: AlbumHeader[]): Promise<AlbumHead
 	}
 	return albums.filter(a => {
 		const size = known.get(getKey(a));
-		return !size || size.numSongs >= MIN_SONGS || size.duration > MIN_DURATION;
+		return !!size && size.numSongs >= MIN_SONGS && size.duration > MIN_DURATION;
 	});
 }

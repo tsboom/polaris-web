@@ -231,3 +231,34 @@ test("the played part of the waveform has moving colors", async ({ page }) => {
     await page.getByTestId('toggle-playback').click();
     await expect.poll(getPlayState).toBe('paused');
 });
+
+test("every album is listed, and LPs are the long ones", async ({ page }) => {
+    const makeSongs = (album: string, titles: string[], duration: number) => titles.map((title, i) =>
+        ({ path: `${album}/${i}.mp3`, title, album, artists: ['Someone'], duration }));
+    const songs = [
+        ...makeSongs('Long', ['A', 'B', 'C', 'D', 'E'], 361),
+        ...makeSongs('Exactly 30 Minutes', ['A', 'B', 'C', 'D', 'E'], 360),
+        ...makeSongs('Four Songs', ['A', 'B', 'C', 'D'], 900),
+        ...makeSongs('Repeated Titles', ['A', 'B', 'C', 'D', 'a', 'B '], 900),
+        ...makeSongs('Single', ['A'], 200),
+    ];
+    const names = [...new Set(songs.map(song => song.album))];
+    const albums = names.map(name => ({ name, main_artists: ['Someone'] }));
+    await page.route(/\/api\/flatten/, route => route.fulfill({ json: { paths: songs.map(s => s.path), first_songs: songs } }));
+    await page.route(/\/api\/albums$/, route => route.fulfill({ json: albums }));
+    await page.route(/\/api\/albums\/(recent|random)/, route => {
+        const offset = +new URL(route.request().url()).searchParams.get('offset')!;
+        return route.fulfill({ json: albums.slice(offset) });
+    });
+
+    await page.goto("/#/albums");
+    const listed = page.getByTestId('album');
+    await expect(listed).toHaveCount(names.length);
+    await page.getByRole('button', { name: 'LPs' }).click();
+    await expect(listed).toHaveCount(1);
+    await expect(listed).toContainText('Long');
+    for (const name of ['Random', 'All', 'Recently Added']) {
+        await page.getByRole('button', { name, exact: true }).click();
+        await expect(listed).toHaveCount(names.length);
+    }
+});

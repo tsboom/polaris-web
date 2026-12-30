@@ -6,7 +6,7 @@
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
-                <InputText v-if="viewMode == 'all'" class="w-64 xl:w-80" v-model="filter" id="filter"
+                <InputText v-if="isComplete" class="w-64 xl:w-80" v-model="filter" id="filter"
                     placeholder="Filter" icon="filter_alt" autofocus clearable />
                 <Switch class="ml-auto" v-model="preferences.albumDisplayMode"
                     :items="[{ icon: 'apps', value: 'grid' }, { icon: 'view_list', value: 'list' }]"
@@ -50,7 +50,7 @@
 
         <div v-else-if="isReady && !albums.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
             <BlankStateFiller icon="music_off" suggestion="collectionSettings">
-                No albums found with more than 4 songs, or longer than 30 minutes.
+                {{ viewMode == "long" ? "No albums found with more than 4 songs and longer than 30 minutes." : "No albums found." }}
             </BlankStateFiller>
         </div>
 
@@ -73,53 +73,40 @@ import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
-import { filterFullAlbums } from "@/full-albums";
 import { saveScrollState, useHistory } from "@/history";
+import { filterLongAlbums } from "@/long-albums";
 import { usePreferencesStore } from "@/stores/preferences";
 
 const preferences = usePreferencesStore();
 
-type ViewMode = "recent" | "random" | "all";
+type ViewMode = "recent" | "random" | "long" | "all";
 const viewMode: Ref<ViewMode> = ref("recent");
 const viewModes: PageViewMode<ViewMode>[] = [
     { label: 'Recently Added', value: 'recent' },
     { label: 'Random', value: 'random' },
+    { label: 'LPs', value: 'long' },
     { label: 'All', value: 'all' },
 ];
+// These are received all at once, in alphabetical order
+const isComplete = computed(() => viewMode.value == "long" || viewMode.value == "all");
 
 const albums: ShallowRef<AlbumHeader[]> = ref([]);
 const fetchedAll = ref(false);
-// Number of albums received from the server, including those filtered out
-const numListed = ref(0);
-const PAGE_SIZE = 200;
 const seed = ref(generateSeed());
 
 const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } = useAsyncState(async () => {
     const numColumns = grid.value && "numColumns" in grid.value ? grid.value.numColumns : 5;
     const fetchCount = numColumns * 20;
     const mode = viewMode.value;
-    if (mode == "all") {
-        return filterFullAlbums(await getAlbums());
+    const offset = albums.value.length;
+    const results = mode == "recent" ? await getRecentAlbums(offset, fetchCount)
+        : mode == "random" ? await getRandomAlbums(seed.value, offset, fetchCount)
+        : mode == "long" ? await filterLongAlbums(await getAlbums())
+        : await getAlbums();
+    if (mode != viewMode.value) {
+        // Superseded by another request
+        return new Promise<AlbumHeader[]>(() => { });
     }
-
-    // Many albums may be filtered out, so keep going until there is enough to display
-    const results: AlbumHeader[] = [];
-    let offset = numListed.value;
-    while (results.length < fetchCount) {
-        const page = mode == "recent"
-            ? await getRecentAlbums(offset, PAGE_SIZE)
-            : await getRandomAlbums(seed.value, offset, PAGE_SIZE);
-        results.push(...await filterFullAlbums(page));
-        offset += page.length;
-        if (mode != viewMode.value) {
-            // Superseded by another request
-            return new Promise<AlbumHeader[]>(() => { });
-        }
-        if (page.length < PAGE_SIZE) {
-            break;
-        }
-    }
-    numListed.value = offset;
     return results;
 }, [], { immediate: false });
 
@@ -130,7 +117,7 @@ const { height: viewportHeight } = useElementSize(grid);
 const gridContentHeight = computed(() => grid.value?.contentHeight);
 
 const needsMoreAlbums = computed(() => {
-    if (isLoading.value || fetchedAll.value || !gridContentHeight.value || viewMode.value == "all") {
+    if (isLoading.value || fetchedAll.value || !gridContentHeight.value || isComplete.value) {
         return false;
     }
     return Math.abs(scrollY.value + viewportHeight.value - gridContentHeight.value) < 100;
@@ -145,6 +132,7 @@ watchThrottled(needsMoreAlbums, () => {
 watch(fetchedAlbums, () => {
     fetchedAll.value = !fetchedAlbums.value.length;
     switch (viewMode.value) {
+        case "long":
         case "all":
             albums.value = fetchedAlbums.value;
             break;
@@ -159,7 +147,7 @@ const filter = ref("");
 const filtered = computed(() => {
     const query = filter.value.toLowerCase();
     return albums.value.filter(a => {
-        if (viewMode.value != "all") {
+        if (!isComplete.value) {
             return true;
         }
         if (!query.length) {
@@ -178,22 +166,20 @@ const filtered = computed(() => {
 });
 
 // Other views aren't in alphabetical order
-const names = computed(() => viewMode.value == "all" ? filtered.value.map(a => a.name) : []);
+const names = computed(() => isComplete.value ? filtered.value.map(a => a.name) : []);
 
 function generateSeed() {
     return Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
 }
 
 // The list may have been saved before it was loaded
-if (!useHistory("full-albums", [albums, filter, viewMode, seed, numListed, saveScrollState(viewport)]) || !albums.value.length) {
-    numListed.value = 0;
+if (!useHistory("albums-by-view", [albums, filter, viewMode, seed, saveScrollState(viewport)]) || !albums.value.length) {
     fetchAlbums();
 }
 
 watch(viewMode, () => {
     albums.value = [];
     fetchedAll.value = false;
-    numListed.value = 0;
     fetchAlbums();
 });
 </script>

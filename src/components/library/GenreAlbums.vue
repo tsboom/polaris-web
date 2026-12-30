@@ -26,7 +26,7 @@
 
     <div v-else-if="albums" class="grow flex mt-40 short:mt-4 justify-center text-center">
         <BlankStateFiller icon="music_off">
-            No albums found with more than 4 songs, or longer than 30 minutes.
+            No albums found.
         </BlankStateFiller>
     </div>
 </template>
@@ -42,7 +42,6 @@ import InputText from '@/components/basic/InputText.vue';
 import LetterIndex from '@/components/basic/LetterIndex.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumGrid from '@/components/library/AlbumGrid.vue';
-import { filterFullAlbums } from '@/full-albums';
 import { saveScrollState, useHistory } from '@/history';
 
 const props = defineProps<{ name: string }>();
@@ -50,7 +49,7 @@ const props = defineProps<{ name: string }>();
 const filter = ref("");
 
 const { state: albums, isLoading, error, execute: fetchAlbums } = useAsyncState(
-    async (name: string) => filterFullAlbums(await getGenreAlbums(name)),
+    (name: string) => getGenreAlbums(name),
     undefined, { immediate: false, resetOnExecute: true });
 
 const grid = useTemplateRef("album-grid");
