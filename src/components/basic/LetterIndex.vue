@@ -4,7 +4,8 @@
         :style="{ '--strip-space': `${stripWidth + scrollbarGap}px` }">
         <slot :has-letters="isVisible" />
         <div v-if="isVisible" ref="strip" data-pw="letter-index" aria-hidden="true"
-            class="absolute z-10 inset-y-0 my-auto pr-0.5 flex flex-col cursor-pointer touch-none select-none"
+            class="absolute z-10 inset-y-0 my-auto flex flex-col cursor-pointer touch-none select-none"
+            :class="isTouch ? 'pr-0.5' : 'pl-[3px]'"
             :style="{ width: `${stripWidth}px`, right: `${stripRight}px`, maxHeight: `${letters.length * 22}px` }"
             @wheel="onWheel" @pointerdown.prevent="onPointerDown"
             @pointermove="onPointerMove" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
@@ -42,7 +43,6 @@ const minScreens = 1.5;
 const minHeight = 100;
 const minLetterHeight = 11;
 
-const stripWidth = 28;
 // Lists extend this far into the margin of the page
 const listMargin = 16;
 // Room for scrollbars that appear on top of the list, like on macOS
@@ -62,6 +62,10 @@ function updateList() {
     list.value = root.value?.firstElementChild as HTMLElement | undefined;
     listContent.value = list.value?.firstElementChild as HTMLElement | undefined;
 }
+
+// With a mouse, there is room to keep the letters away from the list. They are halfway between
+// the list and the handle of the scrollbar, which is 3 pixels inside of the scrollbar.
+const stripWidth = computed(() => isTouch.value ? 28 : 36);
 
 // With a mouse, the strip goes next to the scrollbar so that both can be used. Touch screens
 // have no scrollbar to grab.
