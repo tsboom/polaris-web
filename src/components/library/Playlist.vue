@@ -90,7 +90,7 @@ const props = defineProps<{
 }>();
 
 const pageActions = computed(() => {
-    const actions: PageAction[] = [{ label: "Play All", icon: "play_arrow", action: play }];
+    const actions: PageAction[] = [{ label: "Queue All", icon: "playlist_add", action: queue, testID: "queue-all" }];
     if (!props.owner) {
         actions.push({ label: "Delete", icon: "delete", action: deletePlaylist, danger: true, testID: "delete-playlist" });
     }
@@ -150,12 +150,14 @@ function onGenreClicked(name: string) {
     router.push(makeGenreURL(name));
 }
 
-async function play() {
+async function queue() {
     const songs = await listSongs();
-    playback.clear();
-    playback.stop();
+    const wasEmpty = !playback.playlist.length;
     playback.queueTracks(songs);
-    playback.setName(makePlaybackName(props.name, props.owner));
+    if (wasEmpty) {
+        // Still the same playlist, so changes can be saved to it
+        playback.setName(makePlaybackName(props.name, props.owner));
+    }
 }
 
 async function deletePlaylist() {

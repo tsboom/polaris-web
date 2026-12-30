@@ -9,7 +9,7 @@ test("Can save, retrieve, delete playlist", async ({ page }) => {
         await page.goto("/");
         await page.getByTestId('sidebar').getByTestId('albums').click();
         await page.getByTestId('album').filter({ hasText: 'Hunted' }).getByTestId('album-art').click({ force: true });
-        await page.getByTestId('play-all').click();
+        await page.getByTestId('queue-all').click();
         await page.getByTestId('save-playlist').click();
         await page.getByLabel('playlist name').fill(name);
         await page.getByTestId('submit-save-playlist').click();
@@ -17,6 +17,11 @@ test("Can save, retrieve, delete playlist", async ({ page }) => {
         await page.getByTestId('sidebar').getByTestId('playlists').click();
         await page.getByTestId('saved-playlist').getByText(name).click();
         await expect(page.getByTestId('saved-playlist-songs').getByTestId('song').locator('visible=true')).toHaveCount(5);
+        await page.getByTestId('queue-all').click();
+        await expect(page.getByTestId('playlist-song')).toHaveCount(10);
+        await page.getByTestId('clear-playlist').click();
+        await page.getByTestId('queue-all').click();
+        await expect(page.getByTestId('playlist-song')).toHaveCount(5);
         await page.getByTestId('delete-playlist').click();
 
         await page.getByTestId('sidebar').getByTestId('playlists').click();
@@ -29,7 +34,7 @@ test("Can sort playlists and make them public", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('albums').click();
     await page.getByTestId('album').filter({ hasText: 'Hunted' }).getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await page.getByTestId('save-playlist').click();
     await page.getByLabel('playlist name').fill(name);
     await page.getByTestId('submit-save-playlist').click();
@@ -67,7 +72,7 @@ test("Can describe playlists", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('albums').click();
     await page.getByTestId('album').filter({ hasText: 'Hunted' }).getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await page.getByTestId('save-playlist').click();
     await page.getByLabel('playlist name').fill(name);
     await page.getByLabel('Description', { exact: true }).fill('Songs for a sunny day');

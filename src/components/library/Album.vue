@@ -168,7 +168,6 @@ const header = computed((): string => {
 });
 
 const pageActions = [
-	{ label: "Play All", icon: "play_arrow", action: play, testID: "play-all" },
 	{ label: "Queue All", icon: "playlist_add", action: queue, testID: "queue-all" },
 ];
 
@@ -266,13 +265,6 @@ watch(() => props.albumKey, () => {
 	chosenFileType.value = null;
 	fetchAlbum(0, props.albumKey);
 });
-
-async function play() {
-	const songs = await listSongs();
-	playback.clear();
-	playback.stop();
-	playback.queueTracks(songs);
-}
 
 async function queue() {
 	const songs = await listSongs();

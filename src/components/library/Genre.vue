@@ -28,7 +28,6 @@ const playback = usePlaybackStore();
 const props = defineProps<{ name: string }>();
 
 const pageActions = [
-    { label: "Play All", icon: "play_arrow", action: playAll },
     { label: "Queue All", icon: "playlist_add", action: queueAll },
 ];
 
@@ -79,13 +78,6 @@ watch(viewMode, (viewMode) => {
             break;
     }
 });
-
-async function playAll() {
-    const songs = (await getGenreSongs(props.name)).paths;
-    playback.clear();
-    playback.stop();
-    playback.queueTracks(songs);
-}
 
 async function queueAll() {
     const songs = (await getGenreSongs(props.name)).paths;

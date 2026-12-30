@@ -102,7 +102,7 @@ test("missing covers have a ghost that fits, or an icon in other themes", async 
 
     // The covers in the playlist are too small for a ghost
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     const small = page.getByTestId('playlist-song').first().getByTestId('missing-image');
     await expect(small).toBeVisible();
     await expect(small.locator('pre')).toBeHidden();
@@ -135,7 +135,7 @@ test("the player has a title bar that moves with the music and shows loading", a
     await expect(titleBar).not.toHaveClass(/is-moving/);
 
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await expect(titleBar).toContainText('Loading');
     isSlow = false;
     await expect(titleBar).toHaveClass(/is-moving/);
@@ -191,7 +191,7 @@ test("shows who is online and what they are playing", async ({ page }) => {
     await expect(listeners).toContainText(/1 listening.*2 online/);
 
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await expect(listeners).toContainText(/2 listening.*2 online/);
     expect(reports[reports.length - 1].song).toBeTruthy();
     expect(new Set(reports.map(r => r.client_id)).size).toBe(1);
@@ -225,7 +225,7 @@ test("hides who is online when the server doesn't know", async ({ page }) => {
 test("the played part of the waveform has moving colors", async ({ page }) => {
     await page.goto("/#/albums");
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     const colors = page.getByTestId('waveform-colors');
     const getPlayState = () => colors.locator('.term-colors').evaluate(e => getComputedStyle(e).animationPlayState);
     await expect(colors).toBeAttached();
@@ -277,6 +277,25 @@ test("LPs come from the server, without asking for every song", async ({ page })
     await expect(page.getByTestId('album')).toHaveText([/Long\s*Someone/]);
     expect(requests).toContain("/api/albums/long");
     expect(requests.filter(path => path == "/api/albums" || path.startsWith("/api/flatten"))).toEqual([]);
+});
+
+test("albums and genres have no button that replaces the playlist", async ({ page }) => {
+    await page.goto("/#/albums");
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+    const album = page.getByTestId('queue-all');
+    await album.click();
+    const songs = page.getByTestId('playlist-song');
+    const count = async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('testUser.playlist') || "[]"))).length;
+    await expect.poll(count).toBeGreaterThan(0);
+    const once = await count();
+    await expect(songs.first()).toBeVisible();
+    await album.click();
+    await expect.poll(count).toBe(2 * once);
+    await expect(page.getByRole('button', { name: "Play All" })).toHaveCount(0);
+    await page.route(/\/api\/genre\//, route => route.fulfill({ json: { name: "Some", related_genres: {}, main_artists: [], recently_added: [] } }));
+    await page.goto("/#/genres/Some");
+    await expect(page.getByRole('button', { name: "Queue All" })).toBeVisible();
+    await expect(page.getByRole('button', { name: "Play All" })).toHaveCount(0);
 });
 
 test("rows of the file browser alternate, also in folders", async ({ page }) => {

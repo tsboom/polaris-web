@@ -19,20 +19,21 @@ test("can drag album to playlist", async ({ page }) => {
 
 test("can play album", async ({ page }) => {
     await page.getByTestId('album').filter({ hasText: "Hunted" }).getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await expect(page.getByTestId('playlist-song')).toHaveCount(5);
 });
 
 test("can queue album", async ({ page }) => {
     await page.getByTestId('album').filter({ hasText: "Hunted" }).getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
+    await expect(page.getByTestId('playlist-song')).toHaveCount(5);
     await page.getByTestId('queue-all').click();
     await expect(page.getByTestId('playlist-song')).toHaveCount(10);
 });
 
 test("can double click track to play without changing the playlist", async ({ page }) => {
     await page.getByTestId('album').filter({ hasText: "Hunted" }).getByTestId('album-art').click({ force: true });
-    await page.getByTestId('play-all').click();
+    await page.getByTestId('queue-all').click();
     await expect(page.getByTestId('playlist-song')).toHaveCount(5);
     const album = page.getByRole('main');
     await album.getByText('Three Gates').click();
