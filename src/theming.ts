@@ -4,9 +4,9 @@ import Blue from "./themes/blue";
 import Brown from "./themes/brown";
 import Dark from "./themes/dark";
 import Light from "./themes/light";
-import Octopus from "./themes/octopus";
-import OctopusContrast from "./themes/octopus-contrast";
-import OctopusLight from "./themes/octopus-light";
+import Rabbit from "./themes/rabbit";
+import RabbitContrast from "./themes/rabbit-contrast";
+import RabbitLight from "./themes/rabbit-light";
 
 const rgb = useMode(modeRgb);
 const oklch = useMode(modeOklch);
@@ -39,9 +39,9 @@ export enum Theme {
 	BROWN = "brown",
 	DARK = "dark",
 	LIGHT = "light",
-	OCTOPUS = "octopus",
-	OCTOPUS_CONTRAST = "octopus-contrast",
-	OCTOPUS_LIGHT = "octopus-light",
+	RABBIT = "rabbit",
+	RABBIT_CONTRAST = "rabbit-contrast",
+	RABBIT_LIGHT = "rabbit-light",
 }
 
 const themes: Map<Theme, ThemeData> = new Map([
@@ -49,14 +49,18 @@ const themes: Map<Theme, ThemeData> = new Map([
 	[Theme.BROWN, Brown],
 	[Theme.DARK, Dark],
 	[Theme.LIGHT, Light],
-	[Theme.OCTOPUS, Octopus],
-	[Theme.OCTOPUS_CONTRAST, OctopusContrast],
-	[Theme.OCTOPUS_LIGHT, OctopusLight],
+	[Theme.RABBIT, Rabbit],
+	[Theme.RABBIT_CONTRAST, RabbitContrast],
+	[Theme.RABBIT_LIGHT, RabbitLight],
 ]);
 
 export function getThemeName(theme: Theme): string {
 	const themeData = themes.get(theme)!;
 	return themeData.name;
+}
+
+export function isKnownTheme(theme: string): boolean {
+	return themes.has(theme as Theme);
 }
 
 export function getThemePolarity(theme: Theme): "light" | "dark" {
@@ -71,7 +75,7 @@ export function isTerminalTheme(theme: Theme): boolean {
 export function getDefaultTheme(): Theme {
 	// Set in the accessibility options of the computer or phone
 	const wantsContrast = window.matchMedia("(prefers-contrast: more)").matches;
-	return wantsContrast ? Theme.OCTOPUS_CONTRAST : Theme.OCTOPUS;
+	return wantsContrast ? Theme.RABBIT_CONTRAST : Theme.RABBIT;
 }
 
 const referenceRamp = [

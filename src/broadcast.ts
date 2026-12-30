@@ -2,16 +2,19 @@ import { watch } from "vue";
 
 import { makeThumbnailURL } from "./api/endpoints";
 import { formatArtists, formatSong } from "./format";
+import { siteName } from "./site-name";
 import { usePlaybackStore } from "./stores/playback";
 
 export default function setupBroadcasts() {
 
     const playback = usePlaybackStore();
 
+    document.title = siteName;
+
     // Browser window title
     watch(() => playback.currentSong, (song) => {
         if (!song) {
-            document.title = "Polaris";
+            document.title = siteName;
             return;
         }
 

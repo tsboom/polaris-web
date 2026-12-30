@@ -6,3 +6,4 @@ automated.config.toml
 /playwright-report/
 /blob-report/
 /playwright/
+.env.local

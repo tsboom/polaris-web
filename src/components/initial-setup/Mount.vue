@@ -1,6 +1,6 @@
 <template>
 	<Step title="Music Sources"
-		description="Please indicate which directory Polaris should scan to populate your music collection.">
+		:description="`Please indicate which directory ${siteName} should scan to populate your music collection.`">
 		<form @submit.prevent="proceed" class="flex flex-col gap-4">
 			<div class="flex items-stretch gap-6">
 				<InputText class="grow" v-model="mountDir.source" id="location" label="Location"
@@ -23,6 +23,7 @@ import { MountDir } from "@/api/dto";
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
 import Step from "@/components/initial-setup/Step.vue";
+import { siteName } from "@/site-name";
 import { useMountDirsStore } from "@/stores/mount-dirs";
 import { triggerIndex } from "@/api/endpoints";
 

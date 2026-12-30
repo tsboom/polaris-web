@@ -1,53 +1,55 @@
 // Art for the terminal themes, drawn with plain ASCII so that it lines up in every monospace font
 
-export const OCTOPUS_WIDTH = 25;
+const RABBIT_WIDTH = 21;
+const EAR_ROWS = 5;
 
-const head = [
-	"       .-\"\"\"\"\"\"-.       ",
-	"     .'          '.     ",
-	"    /              \\    ",
-	"   |    __    __    |   ",
-	"   |   (o )  (o )   |   ",
-	"   |      .__.      |   ",
-	"    \\              /    ",
-];
-
-const NUM_TENTACLES = 6;
-const CENTER = (OCTOPUS_WIDTH - 2) / 2;
+/** The insides of the ears and the nose, which have their own color. Nothing else uses these characters. */
+export const RABBIT_PINK = /([:Yv])/;
 
 /**
- * One frame of an octopus with swaying tentacles.
- * @param phase Position within the movement, which repeats every 2π
- * @param tentacleRows Length of the tentacles
+ * One frame of a white rabbit, with ears that sway, a nose that twitches and eyes that blink.
+ * @param frame Counts up from 0, which is the rabbit sitting still
  */
-export function drawOctopus(phase: number, tentacleRows: number): { head: string[], tentacles: string[] } {
-	const rows = [...Array(tentacleRows)].map(() => Array(OCTOPUS_WIDTH).fill(" "));
+export function drawRabbit(frame: number, headOnly: boolean): string {
+	const ears = [...Array(EAR_ROWS)].map(() => Array(RABBIT_WIDTH).fill(" "));
 
-	for (let t = 0; t < NUM_TENTACLES; t++) {
-		// -1 for the leftmost tentacle, 1 for the rightmost one
-		const side = t / (NUM_TENTACLES - 1) * 2 - 1;
+	for (const side of [-1, 1]) {
 		const position = (row: number) => {
-			const depth = row / Math.max(1, tentacleRows - 1);
-			const sway = Math.sin(phase + row * 0.95 + t * 0.7) * 1.3 * depth;
-			return CENTER + side * (6.5 + 4.5 * depth) + sway;
+			// 1 at the tip and 0 at the head
+			const height = (EAR_ROWS - row) / EAR_ROWS;
+			const sway = Math.sin(frame * 0.3 + side * 0.5) * 1.6 * height * height;
+			return Math.round((RABBIT_WIDTH - 1) / 2 + side * (3.4 + 1.6 * height) + sway);
 		};
-		for (let row = 0; row < tentacleRows; row++) {
-			const slope = position(row + 0.5) - position(row - 0.5);
-			const edge = slope > 0.45 ? "\\" : slope < -0.45 ? "/" : side < 0 ? "(" : ")";
-			// Suckers are on the inside. Tentacles end with a single character.
-			const isTip = row == tentacleRows - 1;
-			const inside = isTip ? " " : (row + t) % 2 ? "o" : edge;
-			const x = Math.round(position(row) - 0.5);
-			const characters = side < 0 ? [edge, inside] : [inside, edge];
-			characters.forEach((character, i) => {
-				if (character != " " && x + i >= 0 && x + i < OCTOPUS_WIDTH) {
-					rows[row][x + i] = character;
-				}
-			});
+		for (let row = 0; row < EAR_ROWS; row++) {
+			const x = position(row);
+			if (row == 0) {
+				[".", "_", "."].forEach((character, i) => ears[row][x - 1 + i] = character);
+				continue;
+			}
+			const slope = position(row + 1) - x;
+			const edge = slope > 0 ? "\\" : slope < 0 ? "/" : "|";
+			ears[row][x - 2] = edge;
+			ears[row][x] = ":";
+			ears[row][x + 2] = edge;
 		}
 	}
 
-	return { head, tentacles: rows.map(r => r.join("")) };
+	const eye = frame % 24 == 20 ? "-" : "o";
+	const nose = frame % 8 < 6 ? "Y" : "v";
+	const head = [
+		"     /  \\___/  \\     ",
+		`    |   ${eye}   ${eye}   |    `,
+		`   =|     ${nose}     |=   `,
+		"    \\   `-^-'   /    ",
+	];
+	const body = [
+		"     '._______.'     ",
+		"    /   .   .   \\_   ",
+		"   |    |   |    |_) ",
+		"    \\__(_)_(_)__/    ",
+	];
+
+	return [...ears.map(row => row.join("")), ...head, ...(headOnly ? ["     '._______.'     "] : body)].join("\n");
 }
 
 /** Writes a word with each letter in its own bubble */

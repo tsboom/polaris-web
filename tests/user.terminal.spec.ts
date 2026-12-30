@@ -51,3 +51,14 @@ test("the page and the playlist can be reached with the keyboard", async ({ page
     await expect(page.locator('#main-content')).toBeFocused();
     await expect(page.getByTestId('playlist-songs').getByRole('listbox')).toHaveAttribute('tabindex', '0');
 });
+
+test("a theme that no longer exists is replaced", async ({ page }) => {
+    await page.goto("/#/settings/preferences");
+    await page.evaluate(() => {
+        const { name } = JSON.parse(localStorage.getItem('current_user')!);
+        localStorage.setItem(`${name}.theme`, 'gone');
+    });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-polaris-style', 'terminal');
+    await expect(page.getByTestId('rabbit')).toBeVisible();
+});

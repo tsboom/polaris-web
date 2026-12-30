@@ -3,7 +3,7 @@ import { computed, WritableComputedRef } from "vue";
 import { usePreferredReducedMotion, watchImmediate } from "@vueuse/core";
 
 import { useUserStorage } from "@/storage";
-import { applyTheme, getDefaultAccentHue, getDefaultTheme, getThemePolarity, isTerminalTheme, Theme } from "@/theming";
+import { applyTheme, getDefaultAccentHue, getDefaultTheme, getThemePolarity, isKnownTheme, isTerminalTheme, Theme } from "@/theming";
 
 export type AlbumDisplayMode = "grid" | "list";
 export type ArtistDisplayMode = "grid" | "timeline" | "songs";
@@ -13,6 +13,12 @@ export type SongListDisplayMode = "compact" | "tall";
 
 export const usePreferencesStore = defineStore("preferences", () => {
 	const theme = useUserStorage("theme", getDefaultTheme());
+	// The browser may remember a theme that no longer exists
+	watchImmediate(theme, () => {
+		if (!isKnownTheme(theme.value)) {
+			theme.value = getDefaultTheme();
+		}
+	});
 	// Negative until a hue is picked, in which case each theme has its own
 	const pickedAccentHue = useUserStorage("accentBaseHue", -1);
 	const accentBaseHue = computed({

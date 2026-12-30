@@ -6,12 +6,12 @@
 				placeholder="https://my-provider.com/update?token=xxx" />
 			<div class="mt-4 text-ls-600 text-sm flex flex-col gap-2">
 				<p>
-					If this setting is populated, the Polaris server will regularly make GET requests at the specified
+					If this setting is populated, the {{ siteName }} server will regularly make GET requests at the specified
 					URL.
 				</p>
 				<p>
 					If you use a Dynamic DNS service provider (DuckDNS, freemyip, YDNS, etc.), use the update URL they
-					give you in order to expose your Polaris instance to the internet.
+					give you in order to expose your {{ siteName }} instance to the internet.
 				</p>
 			</div>
 			<Button label="Apply Changes" icon="check" size="xl" data-pw="apply" class="mt-8 self-end" @click="apply" />
@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import { siteName } from "@/site-name";
 import { computed, onMounted, ref } from "vue";
 
 import { getSettings, putSettings, } from "@/api/endpoints";
