@@ -59,6 +59,9 @@ const firstVirtual = computed(() => Math.floor(scrollY.value / (itemHeight.value
 const numVirtualItems = computed(() => Math.ceil(1 + viewportHeight.value / (itemHeight.value + gapSize.value)) * numColumns.value);
 
 const virtualAlbums = computed(() => {
+    if (!viewportWidth.value || !itemHeight.value) {
+        return []; // Without a size, every album would be in the same place
+    }
     return trimmedAlbums.value.slice(firstVirtual.value, firstVirtual.value + numVirtualItems.value);
 });
 

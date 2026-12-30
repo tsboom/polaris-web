@@ -23,7 +23,7 @@ test("Can remove playlist songs", async ({ page }) => {
 test("shows only the artist, title and duration of each song", async ({ page }) => {
     const song = page.getByTestId('playlist-song').filter({ hasText: 'Blueberry' });
     await expect(song.getByTestId('album-art')).toBeVisible();
-    await expect(song.getByTestId('song')).toHaveText(/^\s*Tobokegao\s*Blueberry.*\d+:\d\d\s*$/);
+    await expect(song.getByTestId('song')).toHaveText(/^\s*Tobokegao\s*ブルーベリーパイ \(Blueberry Pie\)\s*\d+:\d\d\s*$/);
     await expect(song).not.toContainText('Picnic');
 });
 
