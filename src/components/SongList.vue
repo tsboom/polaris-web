@@ -8,13 +8,14 @@
                 :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${getItemHeight(item.index)}px`"
                 @click="(e: MouseEvent) => onSongClicked(e, item.data)" @dblclick="!isTouch && playSong(item.data.key)"
                 @contextmenu="(e: MouseEvent) => onSongRightClicked(e, item.data.key)">
-                <div class="h-full flex items-center">
+                <!-- The menu button is on top of the row, so that the color of the row spans the entire width -->
+                <div class="relative h-full flex items-center" :class="{ '[&>:first-child]:pr-11': isTouch }">
                 <slot :path="item.data.key" :index="item.index + +!!invertStripes"
                     :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key">
                     <SongListRow :path="item.data.key" :index="item.index + +!!invertStripes" :compact="compact"
                         :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key" :show-bpm="showBpm" :show-comment="showComment" />
                 </slot>
-                <MenuButton v-if="isTouch" @click.stop="onSongRightClicked($event, item.data.key)" />
+                <MenuButton v-if="isTouch" class="absolute right-0 inset-y-0" @click.stop="onSongRightClicked($event, item.data.key)" />
                 </div>
                 <template #drag-preview="{ payload }">
                     <div class="flex items-center gap-2">

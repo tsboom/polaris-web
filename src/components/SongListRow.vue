@@ -153,7 +153,8 @@ const rowClass = computed(() => {
         background,
         props.isCurrent ? "font-semibold" : "",
         props.compact ? "px-3" : "pr-2",
-        !props.compact && props.selected ? "-ml-2 pl-2" : "",
+        // Only touch screens have space for it within the row
+        !props.compact ? (props.selected ? "-ml-2 pl-2 touch:ml-0" : "touch:pl-2") : "",
         props.focused ? "outline-1 outline-dotted outline-accent-500 -outline-offset-1" : "",
     ];
 
