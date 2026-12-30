@@ -143,6 +143,10 @@ test("the player has a title bar that moves with the music and shows loading", a
 
     await page.getByTestId('toggle-playback').click();
     await expect(titleBar).not.toHaveClass(/is-moving/);
+    // Also readable while nothing moves
+    const [ink, paper] = await titleBar.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]
+        .map(color => color.match(/[\d.]+/g)!.slice(0, 3).reduce((sum, value) => sum + +value, 0) / 3));
+    expect(Math.abs(ink - paper)).toBeGreaterThan(120);
 });
 
 test("the end of a tall album cover can be reached", async ({ page }) => {
@@ -196,4 +200,16 @@ test("hides who is online when the server doesn't know", async ({ page }) => {
     await expect(page.getByTestId('status-bar')).toBeVisible();
     await expect.poll(() => numRequests).toBe(1);
     await expect(page.getByTestId('listeners')).toHaveCount(0);
+});
+
+test("the played part of the waveform has moving colors", async ({ page }) => {
+    await page.goto("/#/albums");
+    await page.getByTestId('album').first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('play-all').click();
+    const colors = page.getByTestId('waveform-colors');
+    const getPlayState = () => colors.locator('.term-colors').evaluate(e => getComputedStyle(e).animationPlayState);
+    await expect(colors).toBeAttached();
+    await expect.poll(getPlayState).toBe('running');
+    await page.getByTestId('toggle-playback').click();
+    await expect.poll(getPlayState).toBe('paused');
 });

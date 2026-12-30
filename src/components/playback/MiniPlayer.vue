@@ -29,7 +29,7 @@
 
         <button type="button" @click="paused ? emit('play') : emit('pause')" :disabled="!playback.currentTrack || !!error"
             :aria-label="paused ? 'Play' : 'Pause'" data-pw="mini-play" :class="buttonClass">
-            <Icon :name="paused ? 'play_arrow' : 'pause'" class="!text-4xl" />
+            <Icon :name="paused ? 'play_arrow' : 'pause'" real class="!text-4xl" />
         </button>
         <button type="button" @click="emit('next')" :disabled="!playback.hasNext()" aria-label="Next song"
             data-pw="mini-next" :class="buttonClass">

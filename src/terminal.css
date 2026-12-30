@@ -204,6 +204,7 @@ html[data-polaris-style="terminal"] {
     }
 
     &[data-polaris-theme-polarity="dark"] .term-titlebar:not(.is-moving, .is-loading) {
+        color: rgb(var(--surface-100));
         background-color: rgb(var(--surface-800));
     }
 
@@ -227,29 +228,45 @@ html[data-polaris-style="terminal"] {
         white-space: pre;
     }
 
-    /* Every color twice, so that the second half can take the place of the first */
-    & .term-titlebar-colors {
+    /* Colors that move to the right while music plays. Every color twice, so that the second half can take the place
+       of the first. A bit faster than the ghost, which floats up and down once every 2.24 s: each color takes 1.7 s. */
+    & .term-colors {
         position: absolute;
         inset: 0 auto 0 0;
         width: 200%;
-        visibility: hidden;
         background: linear-gradient(to right,
             rgb(var(--accent-600)), var(--term-sand), var(--term-coral), var(--term-violet),
             rgb(var(--accent-600)), var(--term-sand), var(--term-coral), var(--term-violet), rgb(var(--accent-600)));
+        animation: term-colors 6.9s linear infinite paused;
+
+        &.is-moving {
+            animation-play-state: running;
+        }
     }
 
-    & :is(.is-moving, .is-loading) > .term-titlebar-colors {
-        visibility: visible;
+    & .term-titlebar > .term-colors:not(.is-moving) {
+        visibility: hidden;
     }
 
-    /* A bit faster than the ghost, which floats up and down once every 2.24 s: each color takes 1.7 s */
-    & .is-moving > .term-titlebar-colors {
-        animation: term-titlebar 6.9s linear infinite;
-    }
-
-    & .is-loading > .term-titlebar-colors {
+    & .term-titlebar-stripes {
+        position: absolute;
+        inset: 0;
+        display: none;
         background: repeating-linear-gradient(-55deg, var(--term-sand) 0 0.75rem, rgb(var(--accent-600)) 0.75rem 1.5rem);
         animation: term-loading 1.2s ease-in-out infinite alternate;
+    }
+
+    & .is-loading > .term-titlebar-stripes {
+        display: block;
+    }
+
+    /* The letters hop one after the other */
+    & .term-titlebar-text > span {
+        display: inline-block;
+    }
+
+    & .is-moving > .term-titlebar-text > span {
+        animation: term-hop 2.24s ease-in-out infinite;
     }
 
     /* ---- Text and icons ---- */
@@ -289,9 +306,33 @@ html[data-polaris-style="terminal"] {
         }
     }
 
+    /* The few that are easier to recognize as real symbols */
+    & .material-icons-round.is-real {
+        font-family: "Material Icons Round";
+        font-size: 1.5rem;
+        font-weight: normal;
+        font-variant-ligatures: normal;
+        font-feature-settings: "liga";
+        line-height: 1;
+        letter-spacing: normal;
+
+        &::before {
+            content: none;
+        }
+
+        & > .icon-name {
+            position: static;
+            opacity: 1;
+        }
+    }
+
     & .term-play .material-icons-round,
     & :is([data-pw="mini-play"], [data-pw="mini-next"]) .material-icons-round {
         font-size: 1.25rem !important;
+    }
+
+    & :is(.term-play, [data-pw="mini-play"]) .material-icons-round.is-real {
+        font-size: 2rem !important;
     }
 
     & .term-key {
@@ -658,7 +699,12 @@ html[data-polaris-style="terminal"] {
     }
 }
 
-@keyframes term-titlebar {
+@keyframes term-hop {
+    0%, 30%, 100% { transform: translateY(0); }
+    15% { transform: translateY(-3px); }
+}
+
+@keyframes term-colors {
     from { transform: translateX(-50%); }
     to { transform: translateX(0); }
 }

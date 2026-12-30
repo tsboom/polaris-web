@@ -17,7 +17,7 @@
                 :class="(playback.currentTrack && !error)
                     ? 'cursor-pointer bg-accent-600 dark:bg-accent-700 hover:bg-accent-500 dark:hover:bg-accent-600 hover:ring-2'
                     : 'active:pointer-events-none cursor-not-allowed text-ls-200 bg-ls-400 dark:text-ds-600 dark:bg-ds-800'">
-                <Icon :name="paused ? 'play_arrow' : 'pause'" />
+                <Icon :name="paused ? 'play_arrow' : 'pause'" real />
             </button>
 
             <button type="button" @click="skipNext" :aria-disabled="!playback.hasNext()" aria-label="Next song" data-pw="next"
@@ -31,7 +31,7 @@
         <div v-if="canSetVolume" class="flex items-center gap-0.5">
             <button type="button" @click="toggleMute" :aria-label="isQuiet ? 'Unmute' : 'Mute'" class="flex"
                 :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
-                <Icon :name="isQuiet ? 'volume_mute' : 'volume_down'" />
+                <Icon :name="isQuiet ? (preferences.isTerminal ? 'volume_off' : 'volume_mute') : 'volume_down'" real />
             </button>
             <Slider class="w-20" aria-label="Volume" v-model="volume" />
         </div>
@@ -47,8 +47,10 @@ import Slider from "@/components/basic/Slider.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import PlaybackError from "@/components/playback/PlaybackError.vue";
 import { usePlaybackStore } from "@/stores/playback";
+import { usePreferencesStore } from "@/stores/preferences";
 
 const playback = usePlaybackStore();
+const preferences = usePreferencesStore();
 
 const props = defineProps<{
     buffering: boolean,

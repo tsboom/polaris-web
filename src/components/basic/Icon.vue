@@ -1,6 +1,6 @@
 <template>
     <!-- Screen readers would otherwise read the name of the icon -->
-    <span class="material-icons-round" :data-glyph="glyphs[name.trim()] || '*'"
+    <span class="material-icons-round" :class="{ 'is-real': real }" :data-glyph="glyphs[name.trim()] || '*'"
         :aria-hidden="$attrs['aria-label'] || $attrs.title ? undefined : true">
         <span class="icon-name" v-text="name" />
     </span>
@@ -76,5 +76,9 @@ const glyphs: { [name: string]: string } = {
 </script>
 
 <script setup lang="ts">
-defineProps<{ name: string }>();
+defineProps<{
+    name: string,
+    // Also use the icon itself in terminal themes
+    real?: boolean,
+}>();
 </script>

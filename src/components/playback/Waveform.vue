@@ -16,8 +16,13 @@
         -->
         <canvas ref="fullWaveform" class="absolute w-full h-full"
             :style="`clip-path: xywh(${progress * 100} 0 100% 100%)`" />
-        <canvas ref="playedWaveform" class="absolute w-full h-full"
+        <canvas ref="playedWaveform" class="absolute w-full h-full" :class="{ invisible: preferences.isTerminal }"
             :style="`clip-path: xywh(0 0 ${progress * 100}% 100%)`" />
+        <!-- The same colors as the title bar, only visible where the waveform is -->
+        <div v-if="preferences.isTerminal && mask" class="absolute inset-0 overflow-hidden pointer-events-none" data-pw="waveform-colors"
+            :style="{ clipPath: `inset(0 ${100 - progress * 100}% 0 0)`, maskImage: mask, WebkitMaskImage: mask, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' }">
+            <div class="term-colors" :class="{ 'is-moving': isPlaying }" />
+        </div>
     </div>
 </template>
 
@@ -30,6 +35,7 @@ import { get_peaks } from '@/api/endpoints';
 import { blankElement } from '@/dnd';
 import { formatDuration } from '@/format';
 import { useTouch } from '@/layout';
+import { isPlaying } from '@/player-controls';
 import { usePreferencesStore } from '@/stores/preferences';
 import { computeWaveform } from '@/waveform';
 
@@ -54,6 +60,7 @@ const { elementX: mouseX } = useMouseInElement(root);
 
 const peaks: Ref<Peaks | null> = ref(null);
 const loading = ref(false);
+const mask = ref<string>();
 const debouncedLoading = refDebounced(loading, 50);
 
 const { pause: endDrag, resume: beginDrag } = watchPausable(mouseX, seekToCursor);
@@ -115,6 +122,8 @@ function redraw() {
 
     if (playedWaveform.value) {
         draw(playedWaveform.value, playedColor.value);
+        const { width, height } = playedWaveform.value;
+        mask.value = preferences.isTerminal && width && height ? `url(${playedWaveform.value.toDataURL()})` : undefined;
     }
 }
 
