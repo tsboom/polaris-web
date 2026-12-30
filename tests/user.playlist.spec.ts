@@ -75,6 +75,7 @@ test("the player shows the file extension, tempo and comment", async ({ page }) 
     const player = page.getByTestId('player');
     await expect(player.getByTestId('player-file-extension')).toHaveText('.mp3');
     await expect(player.getByTestId('player-bpm')).toContainText('122 BPM');
+    await expect(page.getByTestId('playlist-song').getByTestId('song-bpm')).toHaveText(Array(5).fill('122'));
     await player.getByTestId('song-comment').hover();
     await expect(page.getByTestId('comment-popup')).toHaveText("Recorded on a rainy night");
 
