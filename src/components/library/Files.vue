@@ -70,7 +70,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import VirtualTree from "@/components/basic/VirtualTree.vue";
 import { Node } from "@/components/basic/VirtualTree.vue";
 import { DndPayloadFiles, useDragAndDrop } from '@/dnd';
-import { makeTagFilters, parseGenres, parseYears } from '@/filters';
+import { makeTagFilters, parseYears } from '@/filters';
 import { getPathTail } from '@/format';
 import { useHistory } from "@/history";
 import { makeSongURL } from "@/router";
@@ -102,9 +102,9 @@ const searchQuery = computed(() => {
 	if (filterQuery.value.length > 2) {
 		terms.push(`path % "${clean(filterQuery.value)}"`);
 	}
-	const genres = parseGenres(tagFilters.value.genre).filter(g => clean(g).length > 1);
+	const { genres } = tagFilters.value;
 	if (genres.length) {
-		terms.push(`(${genres.map(g => `genre % "${clean(g)}"`).join(" || ")})`);
+		terms.push(`(${genres.map(g => `genre = "${clean(g)}"`).join(" || ")})`);
 	}
 	const years = parseYears(tagFilters.value);
 	if (years && isFinite(years.from)) {

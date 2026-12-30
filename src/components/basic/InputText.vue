@@ -8,7 +8,7 @@
                 <Icon :name="icon" real :class="compact && model ? 'text-accent-600 dark:text-accent-500' : 'text-ls-400'" />
             </div>
             <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
-                :placeholder="placeholder" :aria-label="label ? undefined : labelText || placeholder" :list="suggestions?.length ? listId : undefined"
+                :placeholder="placeholder" :aria-label="label ? undefined : labelText || placeholder"
                 :inputmode="numeric ? 'numeric' : undefined" :maxlength="numeric ? 4 : undefined" :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
                 :class="[inputClass, compact ? 'pr-0 placeholder:!text-transparent' : numeric || (clearable && !model) ? 'pr-2' : 'pr-8']" class="w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
                 ring-1 ring-inset focus:ring-2 focus:ring-inset 
@@ -16,9 +16,6 @@
                 text-ls-900 dark:text-ds-0
                 placeholder:text-ls-400 dark:placeholder:text-ls-400 
                 ring-ls-300 dark:ring-white/10 focus:ring-accent-600 dark:focus:ring-accent-600" />
-            <datalist v-if="suggestions?.length" :id="listId">
-                <option v-for="suggestion of suggestions" :key="suggestion" :value="suggestion" />
-            </datalist>
             <button type="button" v-if="clearable && model && !compact" @click="clear" aria-label="Clear"
                 class="absolute cursor-pointer inset-y-0 right-2 flex items-center text-ls-400 hover:text-ls-700 dark:text-ds-400 dark:hover:text-ds-200">
                 <Icon name="close" real />
@@ -32,12 +29,11 @@
 
 <script setup lang="ts">
 import Icon from "@/components/basic/Icon.vue";
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 import { useTouch } from '@/layout';
 
 const input = useTemplateRef("input");
-const listId = useId();
 
 // Focusing brings up the on-screen keyboard, which hides half of the page
 const isTouch = useTouch();
@@ -66,7 +62,6 @@ const props = defineProps<{
     numeric?: boolean,
     // Too narrow for more than the icon
     compact?: boolean,
-    suggestions?: string[],
 }>();
 
 const model = defineModel<string>({ required: true });

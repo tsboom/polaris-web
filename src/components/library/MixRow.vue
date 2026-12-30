@@ -23,8 +23,9 @@
             </button>
             <div :class="[mixColumns.artist, wrapClass]" v-text="getMixArtist(song)" :title="getMixArtist(song)" />
             <div :class="[mixColumns.title, wrapClass]" v-text="formatTitle(song)" :title="formatTitle(song)" />
-            <div :class="[mixColumns.genre, wrapClass, isGuess ? 'italic' : '']" :title="genresTitle" data-pw="mix-genres"
-                v-text="genresText" />
+            <div :class="[mixColumns.genre, isGuess ? 'italic' : '']" :title="genresTitle" data-pw="mix-genres">
+                <GenreTags :genres="genres" :is-guess="isGuess" />
+            </div>
             <div :class="mixColumns.year" v-text="song.year" />
             <div :class="mixColumns.duration" v-text="formatDuration(song.duration || 0)" />
             <div :class="mixColumns.type" v-text="getFileType(path)" />
@@ -60,6 +61,7 @@ import { refAutoReset } from "@vueuse/core";
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from "@/components/AlbumArt.vue";
 import Icon from "@/components/basic/Icon.vue";
+import GenreTags from "@/components/library/GenreTags.vue";
 import { getFileType } from "@/file-types";
 import { formatDuration, formatTitle } from "@/format";
 import { usePlaybackStore } from "@/stores/playback";

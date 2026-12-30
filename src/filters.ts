@@ -6,8 +6,8 @@ import { makeAlbumId } from "@/known-albums";
 import { useCollectionsStore } from "@/stores/collections";
 
 export interface TagFilters {
-	// Several genres can be separated by commas
-	genre: string,
+	// Music with any of these genres is listed
+	genres: string[],
 	from: string,
 	to: string,
 }
@@ -18,11 +18,7 @@ export interface YearRange {
 }
 
 export function makeTagFilters(): TagFilters {
-	return { genre: "", from: "", to: "" };
-}
-
-export function parseGenres(text: string): string[] {
-	return text.toLowerCase().split(",").map(g => g.trim()).filter(g => g);
+	return { genres: [], from: "", to: "" };
 }
 
 // Undefined when there is nothing to filter, such as while a year is being typed
@@ -33,7 +29,7 @@ export function parseYears({ from, to }: TagFilters): YearRange | undefined {
 }
 
 export function hasGenre(wanted: string[], genres: string[]) {
-	return !wanted.length || genres.some(genre => wanted.some(w => genre.toLowerCase().includes(w)));
+	return !wanted.length || genres.some(genre => wanted.includes(genre));
 }
 
 export function isInYears(range: YearRange | undefined, year: number | undefined) {
@@ -63,7 +59,7 @@ function requestAlbums() {
 
 // Filters albums, artists and genres by the genres and years of the albums in the collection
 export function useTagFilters(filters: Ref<TagFilters>) {
-	const genres = computed(() => parseGenres(filters.value.genre));
+	const genres = computed(() => filters.value.genres);
 	const years = computed(() => parseYears(filters.value));
 	const isActive = computed(() => !!genres.value.length || !!years.value);
 

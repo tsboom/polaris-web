@@ -70,7 +70,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import MixRow, { getMixArtist, mixColumns } from "@/components/library/MixRow.vue";
 import SongList from "@/components/SongList.vue";
 import { getFileType } from "@/file-types";
-import { hasGenre, isInYears, makeTagFilters, parseGenres, parseYears } from "@/filters";
+import { hasGenre, isInYears, makeTagFilters, parseYears } from "@/filters";
 import { formatTitle } from "@/format";
 import { useHistory } from "@/history";
 import { useTouch } from "@/layout";
@@ -142,7 +142,7 @@ watch([list, filter, tagFilters, sort, () => songs.cache.size], () => {
         return;
     }
     const query = filter.value.trim().toLowerCase();
-    const genres = parseGenres(tagFilters.value.genre);
+    const { genres } = tagFilters.value;
     const years = parseYears(tagFilters.value);
     const matches = mixes.value.filter(path => {
         const song = songs.cache.get(path);

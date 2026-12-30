@@ -29,7 +29,7 @@
             </div>
 
             <div v-if="wide" class="basis-0 grow-[2] min-w-0 flex flex-col text-xs text-ls-500 dark:text-ds-500">
-                <div class="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[0.875rem]" :title="genres" v-text="genres" />
+                <GenreTags :genres="genres" :title="genres.join(', ')" />
                 <div class="mt-1 line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[0.875rem]" :title="labels" v-text="labels" data-pw="album-label" />
             </div>
 
@@ -60,6 +60,7 @@ import ButtonGroup from '@/components/basic/ButtonGroup.vue';
 import ContextMenu from '@/components/basic/ContextMenu.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
+import GenreTags from '@/components/library/GenreTags.vue';
 import { DndPayloadAlbumKey } from '@/dnd';
 import { formatLongDuration, isFakeArtist, pluralize } from '@/format';
 import { getLabels, useLabelRequests } from '@/labels';
@@ -75,7 +76,7 @@ const props = defineProps<{
     wide: boolean,
 }>();
 
-const genres = computed(() => listUnique(s => s.genres));
+const genres = computed(() => [...new Set((props.songs || []).flatMap(s => s.genres || []))]);
 useLabelRequests(() => props.songs || []);
 const labels = computed(() => getLabels(props.songs || []));
 
@@ -93,10 +94,6 @@ const contextMenuItems = [
     { label: "Play", action: () => { play(true) } },
     { label: "Queue", action: () => { play(false) } },
 ];
-
-function listUnique(getValues: (song: Song) => string[] | undefined) {
-    return [...new Set((props.songs || []).flatMap(s => getValues(s) || []))].join(", ");
-}
 
 function openAlbum() {
     router.push(makeAlbumURL(props.album.main_artists, props.album.name));

@@ -96,7 +96,7 @@ import Spinner from "@/components/basic/Spinner.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import EditPlaylistButton from "@/components/library/EditPlaylistButton.vue";
 import VisibilityIcon from "@/components/library/VisibilityIcon.vue";
-import { hasGenre, isInYears, makeTagFilters, parseGenres, parseYears } from "@/filters";
+import { hasGenre, isInYears, makeTagFilters, parseYears } from "@/filters";
 import { formatDate, formatLongDuration, formatRecentDate, pluralize } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import notify from "@/notify";
@@ -138,7 +138,7 @@ const now = useTimestamp({ interval: 60 * 1000 });
 
 const filter = ref("");
 const tagFilters = ref(makeTagFilters());
-const genres = computed(() => parseGenres(tagFilters.value.genre));
+const genres = computed(() => tagFilters.value.genres);
 const years = computed(() => parseYears(tagFilters.value));
 
 // Lists of playlists don't mention their songs, so look those up when filtering by year

@@ -1,5 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { pickGenres } from './genres';
+
 // Only shows both years when there is space, or while they are being entered
 async function fillYear(page: Page, id: "from" | "to", year: string) {
     await expect(page.locator('#filter-from').or(page.getByTestId('open-years'))).toBeVisible();
@@ -30,10 +32,18 @@ test("Mixes come from the server, without asking for every song", async ({ page 
     page.on("request", request => requests.push(new URL(request.url()).pathname));
     await openMixes(page);
     const rows = page.getByTestId('mix');
-    await expect(rows).toHaveText([/Nobody.*untitled.*1:30:00/s, /Someone.*Morning Mix.*House, Disco.*1:02:03/s, /Someone Else.*Evening Mix.*Techno\?.*30:01/s]);
+    await expect(rows).toHaveText([/Nobody.*untitled.*1:30:00/s, /Someone.*Morning Mix.*House.*Disco.*1:02:03/s, /Someone Else.*Evening Mix.*Techno\?.*30:01/s]);
     await expect(page.getByTestId('num-mixes')).toHaveText("3 mixes");
     expect(requests.filter(path => path == "/api/mixes")).toHaveLength(1);
     expect(requests.filter(path => path.startsWith("/api/flatten"))).toEqual([]);
+});
+
+test("Genres of mixes are separate tags", async ({ page }) => {
+    await openMixes(page);
+    const tags = page.getByTestId('mix').filter({ hasText: "Morning Mix" }).getByTestId('genre-tag');
+    await expect(tags).toHaveText(["House", "Disco"]);
+    await tags.first().click();
+    await expect(page).toHaveURL(/#\/genres\/House$/);
 });
 
 test("Mixes can be sorted", async ({ page }) => {
@@ -54,14 +64,14 @@ test("Mixes can be sorted", async ({ page }) => {
 test("Mixes can be filtered by genre and year", async ({ page }) => {
     await openMixes(page);
     const rows = page.getByTestId('mix');
-    const genre = page.locator('#filter-genre');
-    await genre.fill("disco");
+    await page.route(/\/api\/genres$/, route => route.fulfill({ json: ["Disco", "House", "Techno"].map(name => ({ name })) }));
+    await pickGenres(page, ["Disco"]);
     await expect(rows).toHaveText([/Morning/]);
-    await genre.fill("disco, tech");
+    await pickGenres(page, ["Disco", "Techno"]);
     await expect(rows).toHaveText([/Morning/, /Evening/]);
     await fillYear(page, 'from', "2010");
     await expect(rows).toHaveText([/Evening/]);
-    await genre.fill("");
+    await pickGenres(page, []);
     await fillYear(page, 'from', "2000");
     await fillYear(page, 'to', "2004");
     await expect(rows).toHaveText([/Morning/]);

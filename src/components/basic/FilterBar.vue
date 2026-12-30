@@ -3,9 +3,8 @@
     <div ref="bar" class="min-w-0 flex items-center" :class="isTiny ? 'gap-1' : 'gap-2'" data-pw="filter-bar" @focusout="onFocusOut">
         <InputText v-model="text" id="filter" placeholder="Filter" icon="filter_alt" autofocus clearable
             :compact="isCompact('text')" :class="getFieldClass('text', !!text)" @focusin="active = 'text'" />
-        <InputText v-if="!yearsOnly" :model-value="filters.genre" @update:model-value="genre => update({ genre })" id="filter-genre"
-            placeholder="Genres" icon="label" :suggestions="suggestions" title="Separate several genres with commas" clearable
-            :compact="isCompact('genre')" :class="getFieldClass('genre', !!filters.genre)" @focusin="active = 'genre'" data-pw="genre-filter" />
+        <GenrePicker v-if="!yearsOnly" :model-value="filters.genres" @update:model-value="genres => update({ genres })"
+            :compact="isCompact('genre')" :class="getFieldClass('genre', !!filters.genres.length)" />
         <div v-if="areYearsOpen" class="flex items-center gap-1 text-sm text-ls-500 dark:text-ds-400" role="group" aria-label="Years"
             :class="isWide ? 'shrink-0' : 'grow basis-0 min-w-0'" @focusin="active = 'years'" data-pw="year-filter">
             <InputText :class="yearClass" :model-value="filters.from" @update:model-value="from => update({ from })" id="filter-from"
@@ -28,10 +27,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import { useElementSize } from "@vueuse/core";
 
-import { getGenres } from "@/api/endpoints";
+import GenrePicker from "@/components/basic/GenrePicker.vue";
 import Icon from "@/components/basic/Icon.vue";
 import InputText from "@/components/basic/InputText.vue";
 import { TagFilters } from "@/filters";
@@ -101,17 +100,4 @@ async function openYears() {
     bar.value?.querySelector<HTMLElement>("#filter-from")?.focus();
     isOpening = false;
 }
-
-const genres = ref<string[]>([]);
-onMounted(async () => {
-    if (!props.yearsOnly) {
-        genres.value = await getGenres().then(g => g.map(({ name }) => name), () => []);
-    }
-});
-
-// Completes the last genre, and keeps those before it
-const suggestions = computed(() => {
-    const previous = filters.value.genre.match(/^.*,\s*/)?.[0] || "";
-    return genres.value.map(genre => previous + genre);
-});
 </script>
