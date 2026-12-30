@@ -363,6 +363,36 @@ for (const [device, viewport] of [["computers", { width: 1280, height: 800 }], [
     });
 }
 
+test("users fit on one line each, and their password can be changed", async ({ page }) => {
+    const changes: string[] = [];
+    await page.route("**/api/users", route => route.fulfill({ json: ["testUser", "Robin", "Sam"].map(name => ({ name, is_admin: name == "testUser" })) }));
+    await page.route("**/api/user/*", route => {
+        changes.push(`${route.request().method()} ${route.request().url().split("/").pop()} ${route.request().postData() ?? ""}`);
+        return route.fulfill({ status: 200 });
+    });
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto("/#/settings/users");
+        const users = page.getByTestId('user');
+        await expect(users).toHaveCount(3);
+        for (const user of await users.all()) {
+            expect((await user.boundingBox())!.height).toBeLessThan(64);
+        }
+        await expect(users.first().getByTestId('delete-user')).toBeDisabled();
+        await users.last().getByTestId('change-password').click();
+        const password = page.getByLabel('New Password');
+        await expect(password).toBeInViewport({ ratio: 1 });
+        expect((await password.boundingBox())!.width).toBeGreaterThan(130);
+        await password.fill('secret');
+        await page.getByRole('button', { name: 'Apply' }).click();
+        await expect(password).toHaveCount(0);
+        await users.nth(1).getByRole('switch').click();
+    }
+    await expect.poll(() => changes.length).toBe(4);
+    expect(changes[0]).toMatch(/^PUT Sam .*secret/);
+    expect(changes[1]).toMatch(/^PUT Robin .*new_is_admin":true/);
+});
+
 test("rows of the file browser alternate, also in folders", async ({ page }) => {
     await page.route(/\/api\/browse/, route => {
         const isRoot = /browse\/?$/.test(new URL(route.request().url()).pathname);

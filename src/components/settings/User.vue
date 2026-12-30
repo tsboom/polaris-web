@@ -1,68 +1,40 @@
 <template>
-    <div class="flex flex-col gap-4 2xl:gap-8" data-pw="user">
-
-        <div class="flex flex-col items-start gap-y-4 2xl:flex-row 2xl:items-center justify-between">
-            <div class="flex gap-4 items-center">
-                <Icon name="face" class="
-                        rounded-full p-2
-                        flex items-center justify-center
-                        text-ls-500 dark:text-ds-400
-                        bg-ls-200 dark:bg-ds-700" />
-                <div v-text="user.name" class="font-medium text-ls-600 dark:text-ds-300" />
-            </div>
-
-            <div class="relative flex flex-wrap gap-4 lg:justify-end">
-                <Button label="Change Password" icon="key" severity="secondary" size="base"
-                    @click="editingPassword = true" />
-                <Button label="Delete User" icon="delete" severity="danger" size="base" data-pw="delete-user"
-                    @click="users.deleteUser(user.name)" :disabled="isSelf" />
-
-                <ScreenFade>
-                    <ScreenDarkening v-if="editingPassword" class="z-10" />
-                </ScreenFade>
-
-                <Transition appear name="slide">
-                    <div v-if="editingPassword" v-on-click-outside="cancelPasswordChange" class="z-10 absolute left-0 sm:left-auto sm:right-0 -bottom-2 w-80 max-w-full translate-y-full
-							rounded-md
-							bg-ls-0 dark:bg-ds-950
-							shadow-lg shadow-accent-600/20	
-							dark:shadow-none dark:border dark:border-ds-800
-							">
-                        <form @submit.prevent="confirmPasswordChange" class="relative p-6 flex flex-col gap-4">
-                            <InputText v-model="newPassword" id="new-password" label="New Password" icon="key" autofocus
-                                password />
-                            <Button label="Apply" type="submit" icon="check" size="lg"
-                                :disabled="!newPassword.length" />
-                            <div class="absolute right-2 top-2">
-                                <Button icon="close" severity="tertiary" @click="cancelPasswordChange" />
-                            </div>
-                        </form>
-                    </div>
-                </Transition>
-            </div>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 py-2" data-pw="user">
+        <div class="grow basis-24 min-w-0 flex gap-2 items-center">
+            <Icon name="face" class="shrink-0 text-ls-500 dark:text-ds-400" />
+            <div v-text="user.name" :title="user.name" class="truncate text-sm font-medium text-ls-600 dark:text-ds-300" />
         </div>
 
-        <div class="flex flex-col gap-2">
-            <Toggle v-model="isAdmin" label="Administrator" :disabled="isSelf" />
-            <span class="italic text-xs text-ls-500 dark:text-ds-400">Grants access to all settings.</span>
+        <Toggle v-model="isAdmin" label="Admin" :disabled="isSelf" title="Grants access to all settings" />
+
+        <div class="flex gap-2">
+            <Button :label="isMobile ? undefined : 'Password'" icon="key" severity="secondary"
+                :title="`Change password of ${user.name}`" class="touch:min-w-11" data-pw="change-password" :aria-expanded="editingPassword" @click="editingPassword ? cancelPasswordChange() : editingPassword = true" />
+            <Button :label="isMobile ? undefined : 'Delete'" icon="delete" severity="danger"
+                :title="`Delete ${user.name}`" class="touch:min-w-11" data-pw="delete-user" @click="users.deleteUser(user.name)" :disabled="isSelf" />
         </div>
+
+        <form v-if="editingPassword" @submit.prevent="confirmPasswordChange" @keydown.esc.stop="cancelPasswordChange" class="basis-full flex items-end gap-2">
+            <InputText v-model="newPassword" id="new-password" label="New Password" icon="key" autofocus password class="grow min-w-0" />
+            <Button label="Apply" type="submit" icon="check" size="lg" :disabled="!newPassword.length" />
+            <Button label="Cancel" severity="secondary" size="lg" @click="cancelPasswordChange" />
+        </form>
     </div>
 </template>
 
 <script setup lang="ts">
 import Icon from "@/components/basic/Icon.vue";
 import { computed, ref } from 'vue';
-import { vOnClickOutside } from '@vueuse/components'
 
 import { User } from '@/api/dto';
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
-import ScreenDarkening from "@/components/basic/ScreenDarkening.vue";
-import ScreenFade from "@/components/basic/ScreenFade.vue";
 import Toggle from "@/components/basic/Toggle.vue";
+import { useMobileLayout } from '@/layout';
 import { useUserStore } from '@/stores/user';
 import { useUsersStore } from '@/stores/users';
 
+const isMobile = useMobileLayout();
 const currentUser = useUserStore();
 const users = useUsersStore();
 
@@ -93,16 +65,3 @@ async function confirmPasswordChange() {
     newPassword.value = "";
 }
 </script>
-
-<style lang="css" scoped>
-.slide-enter-active,
-.slide-leave-active {
-    transition: all 0.2s ease;
-}
-
-.slide-enter-from,
-.slide-leave-to {
-    translate: 0 -20px;
-    opacity: 0;
-}
-</style>
