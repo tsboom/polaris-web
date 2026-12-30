@@ -39,7 +39,6 @@ export const usePreferencesStore = defineStore("preferences", () => {
 
 	const textScale = useUserStorage("textScale", 1.0);
 	const showArt = useUserStorage("showArt", true);
-	const hasArt = computed(() => isTerminal.value && showArt.value);
 	const animate = useUserStorage("animate", true);
 	const singleKeyShortcuts = useUserStorage("singleKeyShortcuts", true);
 	const reducedMotion = usePreferredReducedMotion();
@@ -75,7 +74,6 @@ export const usePreferencesStore = defineStore("preferences", () => {
 		accentBaseHue,
 		accentChromaMultiplier,
 		polarity,
-		hasArt,
 		theme,
 		isTerminal,
 

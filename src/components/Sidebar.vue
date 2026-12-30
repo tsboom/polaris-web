@@ -28,7 +28,7 @@
 
 			<!-- Dances while music is playing -->
 			<div v-if="hasGhost" class="mt-auto -mb-4 flex justify-center">
-				<Ghost :moving="isPlaying" class="text-[0.8125rem]" data-pw="ghost" />
+				<Ghost :moving="isPlaying" class="text-[0.6875rem]" data-pw="ghost" />
 			</div>
 
 			<div class="-mx-4" :class="{ 'mt-auto': !hasGhost }">

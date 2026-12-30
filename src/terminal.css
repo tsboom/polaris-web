@@ -9,7 +9,7 @@
 }
 
 html[data-polaris-style="terminal"] {
-    /* The bubble letters and the ghost lean the same way */
+    /* The name and the ghost lean the same way */
     --term-tilt: rotate(-4deg) skewX(-14deg);
     --term-ink: rgb(var(--surface-950));
     --term-paper: rgb(var(--surface-0));
@@ -23,9 +23,6 @@ html[data-polaris-style="terminal"] {
     --term-violet: #6a3f96;
     --term-pattern: #d9cdb6;
     --term-ghost: rgb(var(--surface-800));
-    --bubble-shine: #ffffff;
-    --bubble-fill: rgb(var(--accent-600));
-    --bubble-edge: rgb(var(--accent-600));
     --bubble-side: var(--term-violet);
     --bubble-body: rgb(var(--accent-600));
     --bubble-line: #ffffff;
@@ -43,9 +40,6 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-violet: #c3a6f0;
     --term-pattern: #342c54;
     --term-ghost: #f5f0ff;
-    --bubble-shine: #e6fbfb;
-    --bubble-fill: rgb(var(--accent-600));
-    --bubble-edge: rgb(var(--surface-950));
     --bubble-side: #7a5bb5;
     --bubble-body: #a5ecec;
     --bubble-line: #14323f;
@@ -472,37 +466,6 @@ html[data-polaris-style="terminal"] {
         }
     }
 
-    /* Bubble letters. They stay real text: shadows inflate each letter and outline it, and a filter
-       gives it a side. */
-    & .term-bubble {
-        padding: 0.3em 0.35em 0.4em 0.3em;
-        margin: -0.3em -0.35em -0.4em -0.1em;
-        font-family: InterVariable, sans-serif;
-        font-weight: 900;
-        line-height: 1.15;
-        letter-spacing: 0.085em;
-        color: var(--bubble-shine);
-        transform: var(--term-tilt);
-        text-shadow:
-            0.05em 0 var(--bubble-fill), 0.043em 0.025em var(--bubble-fill), 0.025em 0.043em var(--bubble-fill),
-            0 0.05em var(--bubble-fill), -0.025em 0.043em var(--bubble-fill), -0.043em 0.025em var(--bubble-fill),
-            -0.05em 0 var(--bubble-fill), -0.043em -0.025em var(--bubble-fill), -0.025em -0.043em var(--bubble-fill),
-            0 -0.05em var(--bubble-fill), 0.025em -0.043em var(--bubble-fill), 0.043em -0.025em var(--bubble-fill),
-            0.105em 0 var(--bubble-edge), 0.097em 0.04em var(--bubble-edge), 0.074em 0.074em var(--bubble-edge),
-            0.04em 0.097em var(--bubble-edge), 0 0.105em var(--bubble-edge), -0.04em 0.097em var(--bubble-edge),
-            -0.074em 0.074em var(--bubble-edge), -0.097em 0.04em var(--bubble-edge), -0.105em 0 var(--bubble-edge),
-            -0.097em -0.04em var(--bubble-edge), -0.074em -0.074em var(--bubble-edge), -0.04em -0.097em var(--bubble-edge),
-            0 -0.105em var(--bubble-edge), 0.04em -0.097em var(--bubble-edge), 0.074em -0.074em var(--bubble-edge),
-            0.097em -0.04em var(--bubble-edge);
-        filter: drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side))
-            drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side))
-            drop-shadow(max(1px, 0.028em) max(1px, 0.035em) 0 var(--bubble-side));
-    }
-
-    & h2.term-bubble {
-        font-size: 1.5rem;
-    }
-
     /* The name in ASCII art. A copy behind it has shadows that fill the letters in: in a single layer, each line's
        shadows would cover the line above. */
     & .art-name {
@@ -531,6 +494,16 @@ html[data-polaris-style="terminal"] {
             filter: drop-shadow(1px 1px 0 var(--bubble-side)) drop-shadow(1px 1px 0 var(--bubble-side))
                 drop-shadow(1px 1px 0 var(--bubble-side));
         }
+    }
+
+    /* A yellow sticky note, with lines on it */
+    & [data-pw="song-comment"] .material-icons-round {
+        min-width: 1.1rem;
+        height: 1.1rem;
+        font-size: 0.875rem !important;
+        color: #2b2145;
+        background-color: #f2cf7a;
+        clip-path: polygon(0 0, 100% 0, 100% 65%, 65% 100%, 0 100%);
     }
 
     & .art-ghost {

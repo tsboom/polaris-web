@@ -4,7 +4,7 @@
 		<div role="main" :data-window="isTerminal ? 'Sign in' : undefined" class="relative w-full max-w-[480px] bg-ls-0 dark:bg-ds-900 p-6 sm:p-12 rounded-lg shadow">
 			<h1 v-if="isTerminal" class="sr-only" v-text="siteName" />
 			<div v-if="isTerminal" v-show="room >= 580" class="mb-8 flex flex-col items-center gap-3">
-				<Ghost :moving="isMoving" v-if="room >= 700" class="text-sm" />
+				<Ghost :moving="isMoving" v-if="room >= 720" class="text-xs" />
 				<SiteName />
 			</div>
 			<div v-else-if="hasCustomName" class="flex items-center justify-center gap-4 mb-12 short:hidden">

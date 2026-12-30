@@ -5,7 +5,7 @@
                 <div class="min-w-0 flex items-center gap-6">
                     <ArtistPhoto :name="name" :image-urls="error ? [] : images" class="size-20 lg:size-32 shrink-0 shadow-md"
                         data-pw="artist-photo" />
-                    <h3 v-text="name" :title="name" :class="{ 'term-bubble': preferences.hasArt }"
+                    <h3 v-text="name" :title="name"
                         class="min-w-0 line-clamp-2 text-2xl lg:text-4xl leading-tight text-ls-500 dark:text-ds-400" />
                 </div>
             </template>

@@ -5,7 +5,7 @@
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
                 <div class="min-w-0 flex items-center">
-                    <h2 :title="title" :class="preferences.hasArt ? 'term-bubble line-clamp-2' : 'term-title whitespace-nowrap overflow-hidden text-ellipsis'" class="text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
+                    <h2 :title="title" class="term-title whitespace-nowrap overflow-hidden text-ellipsis text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
                     </h2>
                     <slot name="post-title" />
@@ -35,8 +35,6 @@ import BackButton from '@/components/basic/BackButton.vue';
 import Button from '@/components/basic/Button.vue';
 import SwitchText from '@/components/basic/SwitchText.vue';
 
-import { usePreferencesStore } from '@/stores/preferences';
-
 export type PageAction = {
     label?: string,
     icon?: string,
@@ -59,8 +57,6 @@ defineProps<{
     actions?: PageAction[],
     viewModes?: PageViewMode<T>[],
 }>();
-
-const preferences = usePreferencesStore();
 
 const viewMode = defineModel<T>("viewMode", { required: false, });
 

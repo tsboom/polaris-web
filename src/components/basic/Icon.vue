@@ -67,7 +67,7 @@ const glyphs: { [name: string]: string } = {
     skip_next: ">>",
     skip_previous: "<<",
     sync: "@",
-    sticky_note_2: "\"",
+    sticky_note_2: "=",
     view_list: "=",
     upload: "^",
     volume_down: "<)",

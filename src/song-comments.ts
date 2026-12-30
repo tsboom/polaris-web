@@ -11,6 +11,9 @@ const comments = createFileQueue("comment", readFileComment);
 // Empty until the file has been read, or if it has no comment
 export function useSongComment(path: MaybeRefOrGetter<string>) {
 	watch(() => toValue(path), (newPath, _, onCleanup) => {
+		if (!newPath) {
+			return;
+		}
 		let cancel = () => { };
 		const timeout = setTimeout(() => cancel = comments.request(newPath, newPath), DELAY);
 		onCleanup(() => {

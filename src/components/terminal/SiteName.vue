@@ -4,8 +4,7 @@
         <pre v-text="drawing" />
         <pre v-text="drawing" />
     </div>
-    <span v-else class="term-bubble inline-block whitespace-nowrap" :class="narrow ? 'text-[1.75rem]' : 'text-4xl sm:text-6xl'"
-        aria-hidden="true" v-text="siteName.toLowerCase()" />
+    <span v-else class="term-title text-lg" aria-hidden="true" v-text="siteName.toLowerCase()" />
 </template>
 
 <script setup lang="ts">

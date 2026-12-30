@@ -20,6 +20,11 @@
                     ({{ formatArtists(song.artists) }})
                 </span>
             </button>
+            <template v-if="song">
+                <span v-text="fileExtension" title="File type" data-pw="player-file-extension"
+                    class="shrink-0 text-ls-500 dark:text-ds-400" />
+                <CommentNote v-if="comment" :comment="comment" class="shrink-0" />
+            </template>
             <span v-else class="rounded-full w-40 mt-1 h-3 mb-1 bg-ls-200 dark:bg-ds-700" />
         </div>
         <div class="flex grow items-center gap-4 text-xs text-ls-700 dark:text-ds-400">
@@ -42,9 +47,11 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import Waveform from '@/components/playback/Waveform.vue';
-import { formatArtists, formatDuration, formatTitle, isFakeArtist } from "@/format";
+import CommentNote from '@/components/library/CommentNote.vue';
+import { formatArtists, formatDuration, formatTitle, getFileExtension, isFakeArtist } from "@/format";
 import { usePlaybackStore } from '@/stores/playback';
 import { makeArtistURL, makeSongURL } from '@/router';
+import { useSongComment } from '@/song-comments';
 
 const router = useRouter();
 const playback = usePlaybackStore();
@@ -67,6 +74,8 @@ const emit = defineEmits<{
 
 const currentTrack = computed(() => playback.currentTrack);
 const song = computed(() => playback.currentSong);
+const fileExtension = computed(() => song.value && getFileExtension(song.value.path).replace(/^(?=.)/, "."));
+const comment = useSongComment(() => song.value?.path || "");
 
 const artists = computed(() => {
     if (!song.value) {
