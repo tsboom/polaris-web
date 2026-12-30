@@ -3,7 +3,7 @@
         @pointerenter="isHovered = $event.pointerType == 'mouse'" @pointerleave="isHovered = false" @keydown.esc.stop="close" @focusout="onFocusOut">
         <button ref="button" type="button" @click="isPinned = !isPinned" :aria-expanded="isOpen" aria-controls="listeners-popup"
             :aria-label="compact ? summary : undefined" class="flex items-center gap-1.5 text-ls-600 dark:text-ds-300"
-            :class="compact ? 'h-9 px-2 font-semibold whitespace-nowrap border border-ls-300 dark:border-ds-700' : 'px-1 py-0.5'">
+            :class="compact ? 'term-listeners h-9 px-2 font-semibold whitespace-nowrap border border-ls-300 dark:border-ds-700' : 'px-1 py-0.5'">
             <span class="term-key" aria-hidden="true">♪</span>
             <span v-if="compact && isTiny" v-text="`${numStreaming}/${numOnline}`" class="text-sm" />
             <span v-else-if="compact" class="flex flex-col items-start text-[0.6875rem] leading-tight">

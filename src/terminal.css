@@ -282,6 +282,11 @@ html[data-polaris-style="terminal"] {
         animation: term-bounce 1.12s ease-in-out infinite;
     }
 
+    /* Stands still while the list is open, or about to be */
+    & .term-listeners:not([aria-expanded="true"], :active, :focus-visible) {
+        animation: term-bounce 1.12s ease-in-out infinite;
+    }
+
     /* ---- Text and icons ---- */
 
     & .term-title {

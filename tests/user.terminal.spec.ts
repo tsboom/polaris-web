@@ -265,6 +265,8 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
 });
 
 test("small screens show who is online at the top of each page", async ({ page }) => {
+    // Clicking waits for things to stand still
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me" }] }));
     const listeners = page.getByTestId('listeners');
@@ -306,4 +308,21 @@ test("small screens open the playlist from every page and from the player", asyn
     await page.goBack();
     await titleBar.getByRole('button', { name: "Hide player" }).click();
     await expect(page).toHaveURL(/#\/settings/);
+});
+
+test("the box with listeners bounces until it is opened", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone" }] }));
+    await page.goto("/#/albums");
+    const box = page.getByTestId('listeners').getByRole('button');
+    const isMoving = () => box.evaluate(e => e.getAnimations().some(a => a.playState == "running"));
+    await expect(box).toBeVisible();
+    expect(await isMoving()).toBe(true);
+    await box.dispatchEvent('click');
+    await expect(page.getByTestId('listeners-popup')).toBeVisible();
+    expect(await isMoving()).toBe(false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await box.dispatchEvent('click');
+    await expect(page.getByTestId('listeners-popup')).toBeHidden();
+    await expect.poll(isMoving).toBe(false);
 });
