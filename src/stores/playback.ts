@@ -35,6 +35,8 @@ export const usePlaybackStore = defineStore("playback", () => {
 	const playbackOrder: Ref<PlaybackOrder> = ref("default");
 	const volume = ref(1);
 	const elapsedSeconds = ref(0);
+	// Picked in advance, so that the next song can be downloaded before it is needed
+	const nextRandomTrack: Ref<PlaylistEntry | null> = ref(null);
 	const duration = ref(0);
 
 	reset();
@@ -67,8 +69,8 @@ export const usePlaybackStore = defineStore("playback", () => {
 		let newTrack = null;
 		if (numTracks > 0) {
 			if (order == "random") {
-				const newTrackIndex = Math.floor(Math.random() * numTracks);
-				newTrack = tracks[newTrackIndex];
+				const picked = nextRandomTrack.value;
+				newTrack = delta > 0 && picked && tracks.find(t => t.key == picked.key) || pickRandomTrack(tracks);
 			} else if (order == "repeat-track") {
 				newTrack = currentTrack.value || tracks[0];
 			} else {
@@ -94,6 +96,21 @@ export const usePlaybackStore = defineStore("playback", () => {
 		return newTrack;
 	}
 
+	function pickRandomTrack(tracks: PlaylistEntry[]): PlaylistEntry {
+		return tracks[Math.floor(Math.random() * tracks.length)];
+	}
+
+	// The song that will play after the current one, if nothing changes until then
+	function peekNext(): PlaylistEntry | null {
+		if (playbackOrder.value == "random" && playlist.value.length) {
+			const picked = nextRandomTrack.value;
+			if (!picked || !playlist.value.some(t => t.key == picked.key)) {
+				nextRandomTrack.value = pickRandomTrack(playlist.value);
+			}
+		}
+		return advance(1);
+	}
+
 	function play(track: PlaylistEntry) {
 		if (track != currentTrack.value) {
 			currentTrack.value = track;
@@ -110,6 +127,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 
 	function next(): PlaylistEntry | null {
 		const newTrack = advance(1);
+		nextRandomTrack.value = null;
 		if (newTrack) {
 			currentTrack.value = newTrack;
 			elapsedSeconds.value = 0;
@@ -262,6 +280,7 @@ export const usePlaybackStore = defineStore("playback", () => {
 		hasPrevious,
 		hasNext,
 		next,
+		peekNext,
 		play,
 		previous,
 		queueTracks,

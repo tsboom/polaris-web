@@ -26,6 +26,8 @@
                     <span v-text="`)`" />
                 </span>
             </div>
+            <div v-if="fileType" v-text="fileType" title="File type" data-pw="album-song-file-type"
+                class="shrink-0 text-xs leading-6 text-ls-400 dark:text-ds-500" />
             <div class="basis-6 shrink-0" :class="{ 'hidden sm:block': !comment }">
                 <CommentNote v-if="comment" :comment="comment" />
             </div>
@@ -56,6 +58,8 @@ const { song } = defineProps<{
     selected: boolean,
     focused: boolean,
     isLast: boolean,
+    // Only shown when it differs from the rest of the list
+    fileType?: string,
 }>();
 
 defineExpose({ song });

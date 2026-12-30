@@ -4,7 +4,7 @@
 			'lg:flex-row lg:items-center p-4 lg:px-8 gap-y-8': mode == 'bar',
 			'p-4 pt-14 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
 		}">
-		<audio ref="htmlAudio" v-if="audioURL" v-bind:src="audioURL" @timeupdate="onTimeUpdate" @error="onPlaybackError"
+		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :error="error" :progress="trackProgress" @play="play"
 			@pause="pause" @next="skipNext" />
@@ -37,6 +37,7 @@ import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
 import notify from "@/notify";
+import { useSongPreloader } from "@/preload";
 import { usePlaybackStore } from "@/stores/playback";
 import { useTimeoutPoll } from "@vueuse/core";
 import { formatSong, getFileExtension, getPathTail } from "@/format";
@@ -59,6 +60,8 @@ const error: Ref<string | null> = ref(null);
 const htmlAudio = useTemplateRef("htmlAudio");
 
 const audioURL = computed(() => playback.currentTrack ? makeAudioURL(playback.currentTrack.path) : null);
+const preloader = useSongPreloader();
+const audioSource: Ref<string | null> = ref(audioURL.value);
 const artworkURL = computed(() => playback.currentSong?.artwork ? makeThumbnailURL(playback.currentSong.artwork, "small") : null);
 
 const volume = computed({
@@ -83,7 +86,10 @@ const trackProgress = computed(() => {
 	return Math.max(0, Math.min(secondsPlayed.value / duration.value, 1));
 });
 
-watch(audioURL, playFromStart);
+watch(audioURL, url => {
+	audioSource.value = url ? preloader.take(url) : null;
+	playFromStart();
+}, { flush: "sync" });
 
 watch([volume, htmlAudio], () => {
 	if (htmlAudio.value) {
@@ -200,6 +206,24 @@ function onTimeUpdate(event: Event) {
 	}
 	playback.setDuration(htmlAudio.value.duration || 1);
 	playback.setElapsedSeconds(htmlAudio.value.currentTime);
+	preloadNextSong(htmlAudio.value);
+}
+
+function preloadNextSong(audio: HTMLAudioElement) {
+	const nextTrack = playback.peekNext();
+	if (!nextTrack || nextTrack.path == playback.currentTrack?.path) {
+		preloader.cancel();
+		return;
+	}
+	// The current song comes first: wait until it has enough data to keep playing
+	const { buffered, currentTime } = audio;
+	for (let i = 0; i < buffered.length; i++) {
+		const isCurrentRange = buffered.start(i) <= currentTime && currentTime <= buffered.end(i);
+		if (isCurrentRange && buffered.end(i) >= Math.min(currentTime + 10, audio.duration - 1)) {
+			preloader.preload(makeAudioURL(nextTrack.path));
+			return;
+		}
+	}
 }
 
 // Browsers report the same error for files they can't play and files they can't download.
