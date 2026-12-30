@@ -1,5 +1,7 @@
 import { createSharedComposable, useMediaQuery } from "@vueuse/core";
 
+import { usePreferencesStore } from "@/stores/preferences";
+
 // Matches the "lg" breakpoint in tailwind.config.js. Smaller screens have no room for the
 // library and the playlist side by side, so they show one page at a time.
 export const useMobileLayout = createSharedComposable(() => useMediaQuery("(width < 60rem)"));
@@ -12,5 +14,6 @@ export const useTouch = createSharedComposable(() => useMediaQuery("(pointer: co
 
 // Height in pixels of a row in a list of songs
 export function getSongHeight(compact: boolean, touch: boolean) {
-	return touch ? (compact ? 44 : 56) : (compact ? 32 : 48);
+	const height = touch ? (compact ? 44 : 56) : (compact ? 32 : 48);
+	return Math.round(height * usePreferencesStore().textScale);
 }

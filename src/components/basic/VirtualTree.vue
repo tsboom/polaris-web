@@ -1,9 +1,12 @@
 <template>
     <div class="relative min-h-0">
         <LetterIndex :names="siblings.names" :rows="siblings.rows" :scroll-to-row="scrollTo" class="h-full" v-slot="{ hasLetters }">
-        <div :list="visibleNodes" v-bind="containerProps" @keydown="onKeyDown" class="h-full" :class="{ '-mr-4': hasLetters }">
+        <div :list="visibleNodes" v-bind="containerProps" tabindex="0" role="tree" aria-label="Files" aria-multiselectable="true"
+            :aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown" class="h-full" :class="{ '-mr-4': hasLetters }">
             <div v-bind="wrapperProps" ref="virtualList" tabindex="-1" class="outline-none">
-                <VirtualTreeNode v-for="node in virtualNodes" :style="`height: ${itemHeight}px`" :node="node.data"
+                <VirtualTreeNode v-for="node in virtualNodes" :style="`height: ${itemHeight}px`" :node="node.data" role="treeitem"
+                    :id="`${listId}-${node.index}`" :aria-level="node.data.depth + 1" :aria-selected="selectedKeys.has(node.data.key)"
+                    :aria-expanded="node.data.leaf ? undefined : expandedKeys.has(node.data.key)" :aria-label="node.data.label"
                     tabindex="-1" @node-toggle="toggleNode" @click="onNodeClick($event, node.data)" @node-menu="onNodeRightClick($event, node.data)"
                     @contextmenu="onNodeRightClick($event, node.data)" @dblclick="onNodeDoubleClick($event, node.data)"
                     :draggable="!isTouch" @dragstart="onDragStart($event, node.data)" @drag="onDrag($event)"
@@ -26,7 +29,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends Node">
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch, useId } from 'vue';
 import { useScroll, useVirtualList } from '@vueuse/core';
 import { vOnClickOutside } from "@vueuse/components";
 
@@ -100,6 +103,10 @@ const { clickItem: clickNode, focusedKey, multiselect, pivotKey, selectedKeys, s
 );
 
 defineExpose({ selection });
+
+// Screen readers read the row with this position
+const listId = useId();
+const focusedIndex = computed(() => visibleNodes.value.findIndex(n => n.key == focusedKey.value));
 
 const overscan = 1;
 const { list: virtualNodes, containerProps, wrapperProps, scrollTo } = useVirtualList(visibleNodes, { itemHeight: itemHeight.value, overscan });

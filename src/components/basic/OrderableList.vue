@@ -1,10 +1,12 @@
 <template>
-    <div ref="viewport" class="overflow-y-auto overflow-x-hidden" tabindex="-1" @keydown="onKeyDown" @dragenter.prevent
+    <div ref="viewport" class="overflow-y-auto overflow-x-hidden" tabindex="0" role="listbox" aria-multiselectable="true"
+        :aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown" @dragenter.prevent
         @dragover.prevent @drop="onDrop">
         <div ref="wrapper" class="relative min-h-full divide-ls-200 dark:border-ds-700" :class="{ 'divide-y': divider }"
             :style="{ height: `${props.items.length * rowHeight}px` }">
             <TransitionGroup :name="isReordering ? 'reorder' : 'drop'" :css="isReordering">
-                <div v-for="item, index of virtualItems" @click="e => clickItem(e, item)" :key="item.key"
+                <div v-for="item, index of virtualItems" @click="e => clickItem(e, item)" :key="item.key" role="option" :id="`${listId}-${firstVirtualIndex + index}`"
+                    :aria-selected="selectedKeys.has(item.key)" :aria-posinset="firstVirtualIndex + index + 1" :aria-setsize="items.length"
                     :draggable="!isTouch" @dragstart="e => onDragStart(e, item)" @dragend="onDragEnd"
                     class="absolute w-full"
                     :style="{ translate: `0 ${rowOffset(firstVirtualIndex + index)}px`, height: `${itemHeight}px` }">
@@ -28,7 +30,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends { key: string | number }">
-import { computed, nextTick, ref, toRaw, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, toRaw, useTemplateRef, watch, useId } from 'vue';
 import { useCached, useElementSize, useLastChanged, useMouseInElement, useMousePressed, useRafFn, useScroll } from '@vueuse/core';
 
 import useMultiselect from '@/multiselect';
@@ -97,6 +99,10 @@ const { clickItem, multiselect, focusedKey, pivotKey, selectedKeys, selection, s
     () => props.items,
     { onMove: () => snapScrolling("clamp", "instant") }
 );
+
+// Screen readers read the row with this position
+const listId = useId();
+const focusedIndex = computed(() => props.items.findIndex(i => i.key == focusedKey.value));
 
 const orderedItems = computed(() => {
     let selected = toRaw(selectedKeys.value);

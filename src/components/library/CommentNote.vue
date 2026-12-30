@@ -2,7 +2,7 @@
     <div ref="icon" v-on-click-outside="hide" @mouseenter="!isTouch && show()" @mouseleave="!isTouch && hide()"
         @click="onClick" data-pw="song-comment" role="img"
         :aria-label="`Comment: ${comment}`" class="h-6 flex items-center justify-center text-amber-500 dark:text-amber-400">
-        <span class="material-icons-round !text-lg !leading-none" v-text="'sticky_note_2'" />
+        <Icon name="sticky_note_2" class="!text-lg !leading-none" />
         <Teleport to="body" v-if="position">
             <!-- The comment itself is on the icon's label -->
             <div data-pw="comment-popup" aria-hidden="true" :style="position" class="fixed z-[200] pointer-events-none
@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { CSSProperties, ref, useTemplateRef, watch } from 'vue';
 import { vOnClickOutside } from '@vueuse/components';
 

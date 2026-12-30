@@ -15,7 +15,7 @@
 				text-accent-700 dark:text-accent-300
 				outline-accent-600 dark:outline-accent-700
 				outline-1 outline-dashed">
-				<span class="material-icons-round">add</span>
+				<Icon name="add" />
 			</div>
 		</div>
 
@@ -26,13 +26,14 @@
 				text-ls-700 dark:text-ds-200
 				hover:bg-ls-100 dark:hover:bg-ds-0/20
 				focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600">
-			<span class="material-icons-round !text-4xl !leading-none">playlist_play</span>
-			<span class="material-icons-round !text-xl !leading-none">{{ collapsed ? "chevron_left" : "chevron_right" }}</span>
+			<Icon name="playlist_play" class="!text-4xl !leading-none" />
+			<Icon :name="collapsed ? 'chevron_left' : 'chevron_right'" class="!text-xl !leading-none" />
 		</button>
 	</div>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 

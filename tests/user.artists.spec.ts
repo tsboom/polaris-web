@@ -4,7 +4,7 @@ test("Can list all songs by an artist", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).click();
-    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     await expect(page.getByTestId('artist-song')).toHaveCount(5);
     await expect(page.getByTestId('artist-song').filter({ hasText: 'Three Gates' })).toContainText('Hunted');
 });
@@ -25,7 +25,7 @@ test("Can sort songs by an artist", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).click();
-    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     await page.getByTestId('sort-title').click();
     await expect(page.getByTestId('artist-song').first()).toContainText('Above The Water');
     await page.getByTestId('sort-title').click();
@@ -37,7 +37,7 @@ test("Can queue a single song from an artist", async ({ page }) => {
     await page.getByTestId('clear-playlist').click({ force: true });
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).click();
-    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     await page.getByTestId('artist-song').filter({ hasText: 'Three Gates' }).getByTestId('queue-song').click();
     await expect(page.getByTestId('playlist-song')).toHaveCount(1);
     await expect(page.getByTestId('playlist-song')).toContainText('Three Gates');
@@ -48,7 +48,7 @@ test("Can browse artists as a grid", async ({ page }) => {
     await page.route(/wikidata\.org|wikimedia\.org/, route => route.abort());
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
-    await page.getByTestId('artists-display-mode').getByText('apps').click();
+    await page.getByTestId('artists-display-mode').getByRole('button', { name: 'Grid' }).click();
     await page.getByTestId('artist').getByText('Khemmis', { exact: true }).click();
     await expect(page.getByTestId('artist-display-mode')).toBeVisible();
 });
@@ -66,7 +66,7 @@ test("Album covers don't wait for artist photos", async ({ page }) => {
     await page.route("**/api/thumbnail/**", route => route.fulfill({ contentType: "image/svg+xml", body: svg }));
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
-    await page.getByTestId('artists-display-mode').getByText('apps').click();
+    await page.getByTestId('artists-display-mode').getByRole('button', { name: 'Grid' }).click();
     await expect(page.getByTestId('artist').getByAltText('Khemmis', { exact: true })).toHaveAttribute('src', /api\/thumbnail/);
 });
 
@@ -82,7 +82,7 @@ test("Long titles are not cut off in the song table", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).click();
-    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     const cell = page.getByTestId('artist-song').getByTitle(title);
     await expect(cell).toBeVisible();
     await expect.poll(() => cell.evaluate(e => e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth)).toBe(true);
@@ -93,7 +93,7 @@ test("Song table columns line up with their headers", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
     await page.getByText('Khemmis', { exact: true }).click();
-    await page.getByTestId('artist-display-mode').getByText('view_list').click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
     await expect(page.getByTestId('artist-song').getByTestId('queue-song')).toHaveCount(5);
     const getOffset = () => page.getByTestId('artist-songs').evaluate(table => {
         const lefts = (e: Element) => [...e.children].map(c => c.getBoundingClientRect().left);

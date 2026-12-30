@@ -36,7 +36,7 @@
 
 		<PageHeader :title="playlistName || 'New Playlist'" :actions="pageActions" />
 
-		<div class="mb-4 lg:mb-8 flex items-center justify-between gap-2">
+		<div class="mb-4 lg:mb-8 flex flex-wrap items-center justify-between gap-2">
 			<div class="flex gap-2 lg:gap-4">
 				<Select class="w-40 min-w-0 xl:w-48" v-model="playbackOrder" :options="playbackOrderOptions" />
 				<Button :label="isMobile ? undefined : 'Shuffle'" title="Shuffle" aria-label="Shuffle" severity="secondary" size="base" icon="shuffle" @click="playback.shuffle" />
@@ -47,7 +47,7 @@
 		</div>
 
 		<div data-pw="playlist-songs" class="grow relative min-h-0">
-			<OrderableList ref="orderableList" class="h-full -ml-4 lg:-ml-8 -mr-4 pr-4 touch:pr-0" :items="playback.playlist"
+			<OrderableList ref="orderableList" aria-label="Songs in the playlist" class="h-full -ml-4 lg:-ml-8 -mr-4 pr-4 touch:pr-0" :items="playback.playlist"
 				:item-height="itemHeight" :show-drop-preview="activeDnD != undefined && !preferences.playlistCollapsed" @keydown="onKeyDown"
 				@list-reorder="onReorder" @list-delete="playback.removeTracks" @list-drop="onDrop">
 				<template #default="{ item, index, selected, focused }">
@@ -63,7 +63,7 @@
 							text-accent-700 dark:text-accent-300
 							outline-accent-600 dark:outline-accent-700
 							outline-1 outline-dashed">
-							<span class="material-icons-round">add</span>
+							<Icon name="add" />
 						</div>
 					</div>
 				</template>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { vOnClickOutside } from '@vueuse/components'
 import { useRouter } from "vue-router";

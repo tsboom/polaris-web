@@ -26,8 +26,8 @@
                         text-ls-500 dark:text-ds-400">
                         <div :class="artistSongColumns.add" />
                         <div v-for="column of columns" :key="column.key" :class="artistSongColumns[column.key]">
-                            <span v-if="column.key == 'comment'" class="material-icons-round !text-base !leading-none
-                                block text-center" title="Comment" v-text="'sticky_note_2'" />
+                            <Icon name="sticky_note_2" v-if="column.key == 'comment'" class="!text-base !leading-none
+                                block text-center" title="Comment" />
                             <SortButton v-else v-model="sort" :sort-key="column.key" :label="column.label"
                                 :align-right="column.alignRight" />
                         </div>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useElementSize, watchImmediate } from '@vueuse/core';
 

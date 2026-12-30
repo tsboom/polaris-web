@@ -7,12 +7,12 @@
                 sort.key == sortKey ? 'text-ls-900 dark:text-ds-0' : '',
             ]">
         <span v-text="label" />
-        <span v-if="sort.key == sortKey" class="material-icons-round !text-sm !leading-none"
-            v-text="sort.descending ? 'arrow_downward' : 'arrow_upward'" />
+        <Icon :name="sort.descending ? 'arrow_downward' : 'arrow_upward'" v-if="sort.key == sortKey" class="!text-sm !leading-none" />
     </button>
 </template>
 
 <script setup lang="ts" generic="K extends string">
+import Icon from "@/components/basic/Icon.vue";
 import { SortState, toggleSort } from '@/sort';
 
 defineProps<{

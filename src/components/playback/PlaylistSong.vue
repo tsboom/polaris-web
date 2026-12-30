@@ -2,8 +2,8 @@
     <div @click="isTouch && playback.play(entry)" @dblclick="!isTouch && playback.play(entry)" data-pw="playlist-song" class="flex" :style="{ height: height + 'px' }">
         <!-- TODO tooltips -->
         <div class="basis-8 shrink-0 flex justify-center items-center" :class="!compact ? '-translate-x-2' : ''">
-            <span v-if="isCurrent"
-                class="material-icons-round text-ls-600 dark:text-ds-300 translate-x-1.5 xl:translate-x-0">play_arrow</span>
+            <Icon name="play_arrow" v-if="isCurrent"
+                class="text-ls-600 dark:text-ds-300 translate-x-1.5 xl:translate-x-0" />
         </div>
         <SongListRow :path="entry.path" :compact="compact" :index="index" :selected="selected" :focused="focused"
             :is-current="isCurrent" />
@@ -12,6 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed } from 'vue';
 
 import { PlaylistEntry, usePlaybackStore } from "@/stores/playback";

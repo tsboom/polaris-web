@@ -2,6 +2,12 @@
 	<div class="grow overflow-y-auto -mx-4 px-4">
 		<Section class="flex flex-col gap-8">
 			<Select v-model="theme" label="Theme" :options="themeOptions" data-pw="theme" class="w-48" />
+			<Select v-model="textScale" label="Text Size" :options="textScaleOptions" data-pw="text-size" class="w-48" />
+			<div v-if="preferences.isTerminal" class="flex flex-col gap-4">
+				<Toggle v-model="preferences.showArt" label="Octopus art and bubble letters" data-pw="show-art" />
+				<Toggle v-model="preferences.animate" label="Animations" data-pw="animate" />
+				<Toggle v-if="!isMobile" v-model="preferences.singleKeyShortcuts" label="Single-key shortcuts" data-pw="single-key-shortcuts" />
+			</div>
 			<Slider v-model="preferences.accentBaseHue" label="Accent Hue" size="lg" :min="0" :max="360"
 				data-pw="accent-hue" class="w-full max-w-80">
 				<template #fill>
@@ -45,10 +51,15 @@ import Button from "@/components/basic/Button.vue";
 import Select, { SelectOption } from "@/components/basic/Select.vue";
 import Section from "@/components/basic/Section.vue";
 import Slider from "@/components/basic/Slider.vue";
+import { useMobileLayout } from "@/layout";
+import Toggle from "@/components/basic/Toggle.vue";
 import { usePreferencesStore } from "@/stores/preferences";
 import { computeAccentRamp, getThemeName, Theme } from "@/theming";
 
 const preferences = usePreferencesStore();
+
+// Small screens have no bar with shortcuts
+const isMobile = useMobileLayout();
 
 const themeOptions: SelectOption<Theme>[] = Object.values(Theme).map(t => ({ label: getThemeName(t), value: t }));
 
@@ -61,13 +72,28 @@ const theme = computed({
 	},
 });
 
+const textScaleOptions: SelectOption<number>[] = [
+	{ label: "Normal", value: 1 },
+	{ label: "Large", value: 1.15 },
+	{ label: "Larger", value: 1.3 },
+];
+
+const textScale = computed({
+	set(option: SelectOption<number>) {
+		preferences.setTextScale(option.value);
+	},
+	get() {
+		return textScaleOptions.find(o => o.value == preferences.textScale) || textScaleOptions[0];
+	},
+});
+
 const minChromaMultiplier = 0;
 const maxChromaMultiplier = 2;
 
 const hueScale = computed(() => {
 	const stops = [];
 	for (let i = 0; i <= 100; i++) {
-		const color = computeAccentRamp(i / 100 * 360, preferences.accentChromaMultiplier)[5];
+		const color = computeAccentRamp(preferences.theme, i / 100 * 360, preferences.accentChromaMultiplier)[5];
 		stops.push(`${formatCss(color)} ${i}%`);
 	}
 	return `background: linear-gradient(90deg, ${stops.join(', ')});`
@@ -75,8 +101,8 @@ const hueScale = computed(() => {
 
 const chromaScale = computed(() => {
 	const previewStop = preferences.polarity == "light" ? 6 : 7;
-	const start = computeAccentRamp(preferences.accentBaseHue, minChromaMultiplier)[previewStop];
-	const end = computeAccentRamp(preferences.accentBaseHue, maxChromaMultiplier)[previewStop];
+	const start = computeAccentRamp(preferences.theme, preferences.accentBaseHue, minChromaMultiplier)[previewStop];
+	const end = computeAccentRamp(preferences.theme, preferences.accentBaseHue, maxChromaMultiplier)[previewStop];
 	return `background: linear-gradient(90deg, ${formatCss(start)} 0%, ${formatCss(end)} 100%);`
 });
 

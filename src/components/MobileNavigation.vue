@@ -8,13 +8,14 @@
 				rail ? 'min-h-11 short:min-h-9 grow max-h-14' : 'h-12 basis-0 grow min-w-0',
 				item.current ? 'text-accent-600 dark:text-accent-500' : 'text-ls-500 dark:text-ds-400',
 			]">
-			<span class="material-icons-round" v-text="item.icon" aria-hidden="true" />
+			<Icon :name="item.icon" />
 			<span v-text="item.label" />
 		</button>
 	</nav>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { useNavigation } from "@/navigation";
 
 defineProps<{

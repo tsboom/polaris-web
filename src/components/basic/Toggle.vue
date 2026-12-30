@@ -1,7 +1,7 @@
 <template>
     <SwitchGroup as="div" class="flex items-center"
         :class="[disabled ? 'cursor-not-allowed opacity-75 saturate-0' : '']">
-        <Switch v-model="value" class="relative inline-flex h-6 w-11 flex-shrink-0
+        <Switch v-model="value" class="term-toggle relative inline-flex h-6 w-11 flex-shrink-0
             rounded-full border-2 border-transparent
             transition-colors duration-200 ease-in-out
             focus:outline-none focus:ring-2 focus:ring-accent-600 focus:ring-offset-2" :class="[

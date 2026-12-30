@@ -4,6 +4,9 @@ import Blue from "./themes/blue";
 import Brown from "./themes/brown";
 import Dark from "./themes/dark";
 import Light from "./themes/light";
+import Octopus from "./themes/octopus";
+import OctopusContrast from "./themes/octopus-contrast";
+import OctopusLight from "./themes/octopus-light";
 
 const rgb = useMode(modeRgb);
 const oklch = useMode(modeOklch);
@@ -11,6 +14,12 @@ const oklch = useMode(modeOklch);
 export type ThemeData = {
 	name: string;
 	polarity: "light" | "dark",
+	// Terminal themes have frames and characters instead of cards and icons. See terminal.css.
+	style?: "terminal",
+	accentHue?: number,
+	// Replace the lightness and chroma of the reference ramp, so that every shade stays readable
+	accentLightness?: number[],
+	accentChroma?: number,
 	"surface-0": string;
 	"surface-50": string;
 	"surface-100": string;
@@ -30,6 +39,9 @@ export enum Theme {
 	BROWN = "brown",
 	DARK = "dark",
 	LIGHT = "light",
+	OCTOPUS = "octopus",
+	OCTOPUS_CONTRAST = "octopus-contrast",
+	OCTOPUS_LIGHT = "octopus-light",
 }
 
 const themes: Map<Theme, ThemeData> = new Map([
@@ -37,6 +49,9 @@ const themes: Map<Theme, ThemeData> = new Map([
 	[Theme.BROWN, Brown],
 	[Theme.DARK, Dark],
 	[Theme.LIGHT, Light],
+	[Theme.OCTOPUS, Octopus],
+	[Theme.OCTOPUS_CONTRAST, OctopusContrast],
+	[Theme.OCTOPUS_LIGHT, OctopusLight],
 ]);
 
 export function getThemeName(theme: Theme): string {
@@ -49,8 +64,14 @@ export function getThemePolarity(theme: Theme): "light" | "dark" {
 	return themeData.polarity;
 }
 
+export function isTerminalTheme(theme: Theme): boolean {
+	return themes.get(theme)?.style == "terminal";
+}
+
 export function getDefaultTheme(): Theme {
-	return Theme.DARK;
+	// Set in the accessibility options of the computer or phone
+	const wantsContrast = window.matchMedia("(prefers-contrast: more)").matches;
+	return wantsContrast ? Theme.OCTOPUS_CONTRAST : Theme.OCTOPUS;
 }
 
 const referenceRamp = [
@@ -67,7 +88,11 @@ const referenceRamp = [
 	"#041934"
 ];
 
-export function getDefaultAccentHue(): number {
+export function getDefaultAccentHue(theme: Theme): number {
+	const themeHue = themes.get(theme)?.accentHue;
+	if (themeHue != undefined) {
+		return themeHue;
+	}
 	const referenceShade = oklch(referenceRamp[5]);
 	return referenceShade?.h || 0;
 }
@@ -91,8 +116,9 @@ function hexToRGBString(hex: string) {
 	return rgbToString(colorRGB);
 }
 
-export function computeAccentRamp(baseHue: number, chromaMultiplier: number): Rgb[] {
+export function computeAccentRamp(theme: Theme, baseHue: number, chromaMultiplier: number): Rgb[] {
 
+	const { accentLightness, accentChroma } = themes.get(theme) || {};
 	const ramp = [];
 
 	for (let i = 0; i < 11; i++) {
@@ -103,11 +129,15 @@ export function computeAccentRamp(baseHue: number, chromaMultiplier: number): Rg
 			return [];
 		}
 
+		// The lightest and darkest shades have less color
+		const chroma = accentChroma != undefined
+			? accentChroma * Math.min(1, referenceShade.c / referenceStop.c * 1.6)
+			: referenceShade.c;
 		const hueShift = (referenceShade.h || 0) - (referenceStop.h || 0);
 		const shade: Oklch = {
 			mode: "oklch",
-			l: clamp(referenceShade.l),
-			c: clamp(referenceShade.c * chromaMultiplier),
+			l: clamp(accentLightness?.[i] ?? referenceShade.l),
+			c: clamp(chroma * chromaMultiplier),
 			h: (baseHue + hueShift) % 360,
 		};
 
@@ -127,9 +157,10 @@ export function applyTheme(theme: Theme, accentBaseHue: number, accentChromaMult
 	}
 
 	document.documentElement.setAttribute("data-polaris-theme-polarity", themeData.polarity);
+	document.documentElement.setAttribute("data-polaris-style", themeData.style || "modern");
 
 	const style = document.documentElement.style;
-	style.setProperty("--surface-0", "255 255 255");
+	style.setProperty("--surface-0", hexToRGBString(themeData["surface-0"]));
 	style.setProperty("--surface-50", hexToRGBString(themeData["surface-50"]));
 	style.setProperty("--surface-100", hexToRGBString(themeData["surface-100"]));
 	style.setProperty("--surface-200", hexToRGBString(themeData["surface-200"]));
@@ -142,7 +173,7 @@ export function applyTheme(theme: Theme, accentBaseHue: number, accentChromaMult
 	style.setProperty("--surface-900", hexToRGBString(themeData["surface-900"]));
 	style.setProperty("--surface-950", hexToRGBString(themeData["surface-950"]));
 
-	const accentRamp = computeAccentRamp(accentBaseHue, accentChromaMultiplier);
+	const accentRamp = computeAccentRamp(theme, accentBaseHue, accentChromaMultiplier);
 	style.setProperty("--accent-0", "255 255 255");
 	style.setProperty("--accent-50", rgbToString(accentRamp[0]));
 	style.setProperty("--accent-100", rgbToString(accentRamp[1]));

@@ -1,7 +1,7 @@
 <template>
 
     <div class="flex flex-col whitespace-nowrap">
-        <PageHeader title="Albums" :view-modes="viewModes" v-model:view-mode="viewMode" />
+        <PageHeader title="Albums" bubbles :view-modes="viewModes" v-model:view-mode="viewMode" />
 
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 

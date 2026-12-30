@@ -5,17 +5,16 @@
         <button type="button" @mousedown.prevent @click.stop="toggle" data-pw="toggle" class="size-7 pt-1 shrink-0 "
             :class="{ invisible: node.leaf }" tabindex="-1">
             <Spinner v-if="node.loading" class="mb-1 ml-1 mr-3" />
-            <span v-else :class="iconClass" class="material-icons-round -mt-0.5">
-                {{ expanded ? "expand_more" : "chevron_right" }}
-            </span>
+            <Icon :name="expanded ? 'expand_more' : 'chevron_right'" v-else :class="iconClass" class="-mt-0.5" />
         </button>
-        <span v-text="node.icon" :class="iconClass" class="material-icons-round mr-2" />
+        <Icon :name="node.icon || ''" :class="iconClass" class="mr-2" />
         <span v-text="props.node.label" :title="props.node.label" class="text-nowrap touch:grow touch:min-w-0 touch:whitespace-normal touch:line-clamp-2 touch:text-sm touch:leading-4 touch:[overflow-wrap:anywhere]" />
         <MenuButton v-if="isTouch" class="touch:h-10" @click.stop="emit('node-menu', $event)" />
     </div>
 </template>
 
 <script setup lang="ts" generic="T extends Node">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, StyleValue } from 'vue';
 
 import Spinner from '@/components/basic/Spinner.vue';

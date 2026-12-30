@@ -3,7 +3,7 @@
         @mouseleave="hovered = false" @keydown.esc="pinned = false">
         <button type="button" @click="pinned = !pinned" aria-label="Show playback error" :aria-expanded="visible"
             class="flex rounded-full outline-none focus-visible:ring-2 ring-red-500 dark:ring-red-700">
-            <span class="material-icons-round text-red-500 dark:text-red-700" aria-hidden="true">error_outline</span>
+            <Icon name="error_outline" class="text-red-500 dark:text-red-700" />
         </button>
         <!-- Padding rather than margin, so that the pointer can move from the icon to the message -->
         <div v-show="visible" class="absolute z-20 bottom-full left-1/2 -translate-x-1/2 pb-2 w-72 max-w-[80vw]">
@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { onClickOutside } from "@vueuse/core";
 

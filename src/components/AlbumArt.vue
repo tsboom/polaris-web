@@ -7,7 +7,7 @@
             @error="status = 'error'" />
         <div v-if="status != 'loaded'" class="absolute inset-0 flex items-center justify-center
             bg-ls-200 text-ls-400 dark:bg-ds-950/30" :class="status == 'error' ? 'dark:text-ds-700' : 'dark:text-ds-600'">
-            <span v-if="status == 'error'" class="material-icons-round">image_not_supported</span>
+            <Icon name="image_not_supported" v-if="status == 'error'" />
             <Spinner v-else />
         </div>
     </div>
@@ -19,6 +19,7 @@ const loadedURLs = new Set<string>();
 </script>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 
 import Spinner from "@/components/basic/Spinner.vue"

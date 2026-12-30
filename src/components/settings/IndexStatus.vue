@@ -10,11 +10,11 @@
                 <span class="font-medium text-ls-700 dark:text-ds-200" v-text="title" />
             </div>
             <div class="flex items-center gap-2 text-ls-500 dark:text-ds-400">
-                <span class="material-icons-round" v-text="'access_time'" />
+                <Icon name="access_time" />
                 <span v-text="timing" data-pw="last-scan" />
             </div>
             <div class="flex items-center gap-2 text-ls-500 dark:text-ds-400">
-                <span class="material-icons-round" v-text="'audiotrack'" />
+                <Icon name="audiotrack" />
                 <div class="inline-flex gap-1">
                     <span v-text="displayNumSongs" :class="scanInProgress ? 'font-mono' : ''" />
                     <span v-text="pluralize('song', displayNumSongs)" />
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref } from "vue";
 import { useRafFn, useTimeAgo } from "@vueuse/core";
 

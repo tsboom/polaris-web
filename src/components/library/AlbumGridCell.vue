@@ -1,7 +1,7 @@
 <template>
     <div class="flex flex-col gap-2">
         <ContextMenu :items="contextMenuItems">
-            <div @click="router.push(makeAlbumURL(album.main_artists, album.name))"
+            <div v-link :aria-label="album.name" @click="router.push(makeAlbumURL(album.main_artists, album.name))"
                 :class="size == 'lg' ? 'hover:scale-105' : 'hover:scale-110'" class="
                 cursor-pointer aspect-square w-full min-h-0 origin-center 
                 transition-all ease-out duration-100
@@ -19,7 +19,7 @@
             <span v-text="album.name" :title="album.name" class="mb-1 line-clamp-2 text-ls-900 dark:text-ds-200" />
             <span v-if="showArtists" :title="album.main_artists.join(', ')" class="line-clamp-1">
                 <span v-for="(artist, index) of album.main_artists">
-                    <span v-text="artist" @click="onArtistClicked(artist)"
+                    <span v-text="artist" v-link="!isFakeArtist(artist)" @click="onArtistClicked(artist)"
                         :class="{ 'cursor-pointer hover:underline hover:text-accent-600': !isFakeArtist(artist) }" />
                     <span v-if="index < album.main_artists.length - 1" v-text="`, `" />
                 </span>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import { useRouter } from 'vue-router';
 
 import { AlbumHeader, AlbumKey } from '@/api/dto';

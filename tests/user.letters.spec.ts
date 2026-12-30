@@ -18,7 +18,7 @@ async function openArtists(page: Page) {
     }));
     await page.goto("/");
     await page.getByTestId('sidebar').getByTestId('artists').click();
-    await page.getByTestId('artists-display-mode').getByText('view_list').click();
+    await page.getByTestId('artists-display-mode').getByRole('button', { name: 'List' }).click();
 }
 
 test("Can jump to a letter with a mouse", async ({ page }) => {

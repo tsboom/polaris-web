@@ -22,22 +22,24 @@ const crankAccentColor = async function (page: Page) {
 
 test("can change theme", async ({ page }) => {
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Light').last().click();
+    await page.getByTestId('theme').getByText('Light', { exact: true }).last().click();
     await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
 
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Dark').last().click();
+    await page.getByTestId('theme').getByText('Dark', { exact: true }).last().click();
     await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
 });
 
 test("can change accent palette", async ({ page }) => {
+    await page.getByTestId('theme').click();
+    await page.getByTestId('theme').getByText('Dark', { exact: true }).last().click();
     await crankAccentColor(page);
     await expect(page.getByTestId('swatch').last()).toHaveCSS("background-color", "rgb(150, 0, 0)");
 });
 
 test("theme choice persists on reload", async ({ page }) => {
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Light').last().click();
+    await page.getByTestId('theme').getByText('Light', { exact: true }).last().click();
     await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await page.reload();
     await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(255, 255, 255)");
@@ -45,18 +47,18 @@ test("theme choice persists on reload", async ({ page }) => {
 
 test("can reset theme", async ({ page }) => {
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Light').last().click();
+    await page.getByTestId('theme').getByText('Light', { exact: true }).last().click();
     await crankAccentColor(page);
 
     await page.getByTestId('reset-color-scheme').click();
-    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(24, 24, 27)");
-    await expect(page.getByTestId('swatch').last()).toHaveCSS("background-color", "rgb(10, 74, 137)");
+    await expect(page.getByTestId('sidebar')).toHaveCSS("background-color", "rgb(25, 21, 41)");
+    await expect(page.locator('html')).toHaveAttribute('data-polaris-style', 'terminal');
 });
 
 test("scrollbars match the theme", async ({ page }) => {
     const root = page.locator('html');
     await page.getByTestId('theme').click();
-    await page.getByTestId('theme').getByText('Light').last().click();
+    await page.getByTestId('theme').getByText('Light', { exact: true }).last().click();
     await expect(root).toHaveCSS("color-scheme", "light");
     await expect(root).toHaveCSS("scrollbar-color", "rgb(156, 163, 175) rgba(0, 0, 0, 0)");
 

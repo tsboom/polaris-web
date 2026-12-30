@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col whitespace-nowrap">
-        <PageHeader title="Artists" :view-modes="roles" v-model:view-mode="roleFilter" />
+        <PageHeader title="Artists" bubbles :view-modes="roles" v-model:view-mode="roleFilter" />
 
         <div v-if="artists.length" class="grow min-h-0 flex flex-col">
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">

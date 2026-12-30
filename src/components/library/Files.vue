@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Files" caption="Browse music as a hierarchy of files and folders." />
+		<PageHeader title="Files" bubbles caption="Browse music as a hierarchy of files and folders." />
 
 		<InputText class="mb-4 lg:mb-8" v-model="filterQuery" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 			clearable />
@@ -45,7 +45,7 @@
 
 		<Teleport :to="dragPreview" v-if="draggedFiles === activeDnD">
 			<div class="flex items-center gap-2">
-				<span v-text="draggedFiles?.getIcon()" class="material-icons-round" />
+				<Icon :name="draggedFiles?.getIcon()" />
 				<span v-text="draggedFiles?.getDescription()" />
 			</div>
 		</Teleport>
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, Ref, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useAsyncState } from "@vueuse/core";
 import { useRouter } from "vue-router";

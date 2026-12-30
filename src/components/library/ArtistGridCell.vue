@@ -5,7 +5,7 @@
             hover:opacity-90 hover:scale-105" />
         <div class="min-w-0 text-sm font-medium">
             <div class="truncate">
-                <span @click="openArtist" v-text="artist.name" :title="artist.name"
+                <span v-link @click="openArtist" v-text="artist.name" :title="artist.name"
                     class="cursor-pointer text-ls-900 dark:text-ds-200 hover:text-accent-600 hover:underline" />
             </div>
             <div class="text-xs text-ls-500 dark:text-ds-400"
@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import { useRouter } from 'vue-router';
 
 import { ArtistHeader } from '@/api/dto';

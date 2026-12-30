@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Playlists" :actions="pageActions" />
+		<PageHeader title="Playlists" bubbles :actions="pageActions" />
 		<div v-if="allPlaylists.length" class="grow min-h-0 flex flex-col">
 			<InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 				clearable />
@@ -22,7 +22,7 @@
 						<Button class="w-11 shrink-0" icon="play_arrow" severity="secondary" @click="play(playlist)" />
 						<div v-for="column of columns" :key="column.key" :class="column.class">
 							<template v-if="column.key == 'name'">
-								<span @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
+								<span v-link @click="router.push(makePlaylistURL(playlist.name, getOtherOwner(playlist)))"
 									v-text="playlist.name" :title="playlist.name" class="cursor-pointer
 									font-semibold text-sm
 									text-ls-700 dark:text-ds-300
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useElementSize, useMediaQuery, useTimestamp } from "@vueuse/core";
 import { useRouter } from "vue-router";

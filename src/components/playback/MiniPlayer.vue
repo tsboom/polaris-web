@@ -16,25 +16,26 @@
             <span v-else class="text-sm text-ls-500 dark:text-ds-400">Nothing playing</span>
         </button>
 
-        <span v-if="error" class="material-icons-round text-red-500 dark:text-red-700" aria-label="Playback error"
-            @click="router.push('/now-playing')">error_outline</span>
+        <Icon name="error_outline" v-if="error" class="text-red-500 dark:text-red-700" aria-label="Playback error"
+            @click="router.push('/now-playing')" />
 
         <button type="button" @click="paused ? emit('play') : emit('pause')" :disabled="!playback.currentTrack || !!error"
             :aria-label="paused ? 'Play' : 'Pause'" data-pw="mini-play" :class="buttonClass">
-            <span class="material-icons-round !text-4xl" v-text="paused ? 'play_arrow' : 'pause'" />
+            <Icon :name="paused ? 'play_arrow' : 'pause'" class="!text-4xl" />
         </button>
         <button type="button" @click="emit('next')" :disabled="!playback.hasNext()" aria-label="Next song"
             data-pw="mini-next" :class="buttonClass">
-            <span class="material-icons-round !text-3xl">skip_next</span>
+            <Icon name="skip_next" class="!text-3xl" />
         </button>
         <button type="button" @click="router.push('/queue')" aria-label="Show playlist" data-pw="open-queue"
             :class="buttonClass">
-            <span class="material-icons-round">queue_music</span>
+            <Icon name="queue_music" />
         </button>
     </div>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 

@@ -9,7 +9,7 @@
         <div
             class="min-w-0 flex flex-col px-3 py-2 lg:ml-4 lg:p-0 border border-t-0 rounded-b-lg border-ls-200 dark:border-ds-700 lg:border-0 text-md lg:text-sm">
 
-            <div v-if="albumName" @click="onAlbumClicked"
+            <div v-if="albumName" v-link="!!albumURL" @click="onAlbumClicked"
                 class="mb-2 text-ls-900 dark:text-ds-200 overflow-hidden text-ellipsis"
                 :class="albumURL ? 'cursor-pointer hover:underline hover:text-accent-600' : ''">
                 {{ albumName }}
@@ -18,7 +18,7 @@
 
             <div v-if="artists" class="overflow-hidden text-ellipsis">
                 <span v-for="artist, index in artists" class="text-ls-500 dark:text-ds-500">
-                    <span @click="onArtistClicked(artist)"
+                    <span v-link="!!artist.url" @click="onArtistClicked(artist)"
                         :class="artist.url ? 'cursor-pointer hover:underline hover:text-accent-600' : ''">
                         {{ artist.name }}
                     </span>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import { computed } from 'vue';
 import { useRouter } from "vue-router";
 

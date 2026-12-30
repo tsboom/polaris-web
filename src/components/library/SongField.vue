@@ -10,8 +10,7 @@
                     data-pw="toggle-long-value" class="inline-flex items-center gap-1 rounded-sm
                         font-medium text-accent-600 dark:text-accent-500 hover:underline
                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600">
-                    <span class="material-icons-round !text-base !leading-none"
-                        v-text="isExpanded ? 'expand_less' : 'expand_more'" />
+                    <Icon :name="isExpanded ? 'expand_less' : 'expand_more'" class="!text-base !leading-none" />
                     {{ isExpanded ? "Show less" : `Show all (${fullText.length.toLocaleString()} characters)` }}
                 </button>
             </div>
@@ -28,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 

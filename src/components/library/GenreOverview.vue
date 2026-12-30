@@ -20,12 +20,10 @@
                                 rounded-md border border-ls-200 dark:border-ds-700
                                 hover:bg-ls-100 hover:dark:bg-ds-700
                                 " @click="onArtistClicked(artist.name)">
-                            <span class="material-icons-round rounded-full p-2
+                            <Icon name="person" class="rounded-full p-2
                                     flex items-center justify-center
                                     text-ls-500 dark:text-ds-400
-                                    bg-ls-200 dark:bg-ds-700">
-                                person
-                            </span>
+                                    bg-ls-200 dark:bg-ds-700" />
                             <div class="flex flex-col gap-1 overflow-hidden">
                                 <span v-text="artist.name" :title="artist.name"
                                     class="font-medium text-sm text-ls-900 dark:text-ds-200 overflow-hidden text-ellipsis" />
@@ -56,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAsyncState } from '@vueuse/core';

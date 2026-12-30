@@ -1,7 +1,9 @@
 <template>
-    <div v-bind="containerProps" tabindex="-1" @keydown="onKeyDown" class="-mx-4 px-4">
+    <div v-bind="containerProps" tabindex="0" role="listbox" aria-label="Songs" aria-multiselectable="true"
+        :aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown" class="-mx-4 px-4">
         <div v-bind="wrapperProps">
-            <Draggable v-for="item in virtualItems" :key="item.index" :allow-pointer-events-inside="true"
+            <Draggable v-for="item in virtualItems" :key="item.index" role="option" :id="`${listId}-${item.index}`"
+                :aria-selected="selectedKeys.has(item.data.key)" :aria-posinset="item.index + 1" :aria-setsize="items.length" :allow-pointer-events-inside="true"
                 @draggable-start="onDragStart($event, item.data.key)"
                 :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${getItemHeight(item.index)}px`"
                 @click="(e: MouseEvent) => onSongClicked(e, item.data)" @dblclick="!isTouch && playSong(item.data.key)"
@@ -16,7 +18,7 @@
                 </div>
                 <template #drag-preview="{ payload }">
                     <div class="flex items-center gap-2">
-                        <span v-text="'audiotrack'" class="material-icons-round" />
+                        <Icon name="audiotrack" />
                         <span v-text="payload?.getDescription()" />
                     </div>
                 </template>
@@ -27,7 +29,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue';
+import Icon from "@/components/basic/Icon.vue";
+import { computed, nextTick, onMounted, useTemplateRef, watch, useId } from 'vue';
 import { useElementSize, useScroll, useVirtualList } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 
@@ -77,6 +80,10 @@ const { clickItem, focusedKey, multiselect, pivotKey, selectedKeys, selectItem, 
     items,
     { onMove: snapScrolling }
 );
+
+// Screen readers read the row with this position
+const listId = useId();
+const focusedIndex = computed(() => items.value.findIndex(i => i.key == focusedKey.value));
 
 watch(itemHeight, (to, from) => {
     const halfHeight = viewportHeight.value / 2;

@@ -12,11 +12,11 @@
 			<Section v-else class="flex flex-col gap-8">
 
 				<div class="flex gap-4 items-center">
-					<span class="material-icons-round
+					<Icon name="face" class="
                         rounded-full p-2
                         flex items-center justify-center
                         text-ls-500 dark:text-ds-400
-                        bg-ls-200 dark:bg-ds-700" v-text="'face'" />
+                        bg-ls-200 dark:bg-ds-700" />
 					<div v-text="newUser.name || 'New User'" class="font-medium text-ls-600 dark:text-ds-300" />
 				</div>
 
@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { ref, onMounted, Ref, computed } from "vue";
 
 import { NewUser } from "@/api/dto";

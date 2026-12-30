@@ -1,20 +1,34 @@
 <template>
     <div class="flex gap-2">
-        <div v-for="item of items" @click="onItemClicked(item)">
-            <div class="flex flex-1 p-1.5 touch:p-2.5 items-center justify-center rounded-md font-semibold"
+        <button type="button" v-for="item of items" :key="item.icon" @click="onItemClicked(item)" :disabled="item.disabled"
+            :aria-label="iconLabels[item.icon] || item.icon" :title="iconLabels[item.icon]" :aria-pressed="isSelected(item)">
+            <div class="term-choice flex flex-1 p-1.5 touch:p-2.5 items-center justify-center rounded-md font-semibold"
                 :class="itemClass(item)">
-                <span v-text="item.icon" class="material-icons-round" />
+                <span v-if="preferences.isTerminal" v-text="iconLabels[item.icon] || item.icon" class="px-1 text-sm" />
+                <Icon v-else :name="item.icon" />
             </div>
-        </div>
+        </button>
     </div>
 </template>
 
 <script setup lang="ts">
+import { usePreferencesStore } from "@/stores/preferences";
+import Icon from "@/components/basic/Icon.vue";
 export type SwitchItem = {
     icon: string,
     value: any,
     disabled?: boolean,
 };
+
+const iconLabels: { [icon: string]: string } = {
+    apps: "Grid",
+    compress: "Compact",
+    text_fields: "Names",
+    timeline: "Timeline",
+    view_list: "List",
+};
+
+const preferences = usePreferencesStore();
 
 defineProps<{ items: SwitchItem[] }>();
 

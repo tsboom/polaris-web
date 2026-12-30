@@ -3,13 +3,14 @@
         <div v-if="label" class="block mb-2 text-sm font-medium leading-6 text-ls-900 dark:text-ds-0">
             {{ label }}
         </div>
-        <div ref="root" @click="snapToCursor" @keydown="onKeyDown" tabindex="-1"
+        <div ref="root" @click="snapToCursor" @keydown="onKeyDown" tabindex="0" role="slider" :aria-label="label || ariaLabel" :aria-valuemin="min" :aria-valuemax="max"
+            :aria-valuenow="Number(model.toFixed(2))" :aria-valuetext="`${Math.round(100 * unscale(model))}%`"
             class="cursor-pointer group relative touch:touch-none touch:before:absolute touch:before:inset-x-0 touch:before:-inset-y-4 rounded-full bg-ls-300 dark:bg-ds-700" :class="sizes[size]">
             <slot name="fill">
                 <div class="absolute h-full rounded-full bg-accent-600 dark:bg-accent-700"
                     :style="`width: ${100 * unscale(model)}%`" />
             </slot>
-            <div data-pw="knob" class="cursor-grab
+            <div data-pw="knob" class="term-knob cursor-grab
             absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5
             rounded-full shadow-sm border-2
             bg-ls-0 dark:bg-ds-900 
@@ -31,6 +32,8 @@ const { min = 0, max = 1, size = "base" } = defineProps<{
     min?: number,
     max?: number
     label?: string,
+    // For sliders without a visible label
+    ariaLabel?: string,
     size?: "base" | "lg",
 }>();
 
@@ -66,10 +69,14 @@ function unscale(value: number) {
 function onKeyDown(event: KeyboardEvent) {
     switch (event.code) {
         case 'ArrowLeft':
+        case 'ArrowDown':
             model.value = scale(unscale(model.value) - 0.02);
+            event.preventDefault();
             break;
         case 'ArrowRight':
+        case 'ArrowUp':
             model.value = scale(unscale(model.value) + 0.02);
+            event.preventDefault();
             break;
     }
 }

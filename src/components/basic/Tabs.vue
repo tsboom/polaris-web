@@ -1,12 +1,12 @@
 <template>
     <div class="mb-4 lg:mb-8 shrink-0 flex space-x-4 whitespace-nowrap overflow-x-auto">
-        <div v-for="tab in tabs" @click="current = tab.value" :data-pw="tab.testID"
-            class="h-10 flex items-center cursor-pointer rounded-md px-3 text-sm font-medium" :class="tab.value == current
+        <button type="button" v-for="tab in tabs" @click="current = tab.value" :aria-current="tab.value == current ? 'page' : undefined" :data-pw="tab.testID"
+            class="term-choice h-10 flex items-center cursor-pointer rounded-md px-3 text-sm font-medium" :class="tab.value == current
                 ? 'bg-accent-100 text-accent-700 dark:bg-ds-700 dark:text-ds-50'
                 : 'text-ls-500 hover:text-ls-700 dark:text-ds-300 dark:hover:text-ls-100'
                 ">
             {{ tab.label }}
-        </div>
+        </button>
     </div>
 </template>
 

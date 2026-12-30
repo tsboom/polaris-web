@@ -57,7 +57,7 @@ test("can drag and drop album art to playlist", async ({ page }) => {
 });
 
 test("can browse and queue albums from detailed list", async ({ page }) => {
-    await page.getByTestId('album-display-mode').getByText('view_list').click();
+    await page.getByTestId('album-display-mode').getByRole('button', { name: 'List' }).click();
     await expect(page.getByTestId('album-row')).toHaveCount(2);
     const row = page.getByTestId('album-row').filter({ hasText: "Hunted" });
     await expect(row).toContainText('5 songs');

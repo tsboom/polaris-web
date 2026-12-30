@@ -72,12 +72,14 @@
 					</div>
 				</div>
 				<div ref="viewport" class="grow -m-4 mb-0 p-4 self-stretch overflow-y-auto flex flex-col gap-8"
-					tabindex="-1" @keydown="onKeyDown">
+					tabindex="0" role="listbox" aria-label="Songs" aria-multiselectable="true"
+					:aria-activedescendant="focusedIndex >= 0 ? `${listId}-${focusedIndex}` : undefined" @keydown="onKeyDown">
 					<div v-for="[discNumber, songs] of discs" class="flex flex-col">
 						<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
 						<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
 							@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
-							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
+							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song" role="option"
+								:id="`${listId}-${visibleSongs.findIndex(s => s.path == song.path)}`" :aria-selected="selectedKeys.has(song.path)"
 								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
 								:is-last="index == songs.length - 1"
 								@click="onSongClicked($event, song)"
@@ -86,7 +88,7 @@
 								@contextmenu="(e: MouseEvent) => onSongRightClicked(e, song)" />
 							<template #drag-preview="{ payload }">
 								<div class="flex items-center gap-2">
-									<span v-text="`music_note`" class="material-icons-round" />
+									<Icon name="music_note" />
 									<span v-text="payload.getDescription()" />
 								</div>
 							</template>
@@ -108,7 +110,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, Ref, ref, useTemplateRef, watch, } from "vue";
+import Icon from "@/components/basic/Icon.vue";
+import { computed, Ref, ref, useTemplateRef, watch, useId } from "vue";
 import { useAsyncState, useMediaQuery } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
@@ -242,6 +245,10 @@ const { clickItem, selection, selectItem, selectedKeys, focusedKey, multiselect,
 	},
 	{ onMove: snapScrolling }
 );
+
+// Screen readers read the row with this position
+const listId = useId();
+const focusedIndex = computed(() => visibleSongs.value.findIndex(s => s.path == focusedKey.value));
 
 if (!useHistory("album", [album, selectedKeys, focusedKey, pivotKey, saveScrollState(viewport), chosenFileType])) {
 	fetchAlbum(0, props.albumKey);

@@ -1,14 +1,13 @@
 <template>
     <button type="button" :class="buttonClass" :disabled="disabled"
-        class="inline-flex items-center justify-center gap-x-1.5 rounded-md text-sm font-semibold whitespace-nowrap">
-        <span v-if="icon" class="material-icons-round" :class="iconClass">
-            {{ icon }}
-        </span>
+        class="term-button inline-flex items-center justify-center gap-x-1.5 rounded-md text-sm font-semibold whitespace-nowrap">
+        <Icon :name="icon" v-if="icon" :class="iconClass" />
         <span v-if="label?.length" v-text="label" />
     </button>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed } from 'vue';
 
 const { severity = "primary", size = "base", ...props } = defineProps<{

@@ -1,7 +1,7 @@
 <template>
     <ContextMenu :items="contextMenuItems" data-pw="album-row">
         <div class="h-full flex items-center gap-4">
-            <div @click="openAlbum" class="size-14 shrink-0 cursor-pointer hover:opacity-90">
+            <div v-link :aria-label="album.name" @click="openAlbum" class="size-14 shrink-0 cursor-pointer hover:opacity-90">
                 <Draggable :make-payload="() => new DndPayloadAlbumKey(album.name, album.main_artists)">
                     <AlbumArt :url="album.artwork ? makeThumbnailURL(album.artwork, 'small') : undefined" />
                     <template #drag-preview>
@@ -19,7 +19,7 @@
                 <div :title="album.main_artists.join(', ') + (!wide && labels ? ` · ${labels}` : '')"
                     class="mt-1 line-clamp-2 whitespace-normal [overflow-wrap:anywhere] text-xs leading-[0.875rem] text-ls-500 dark:text-ds-500">
                     <span v-for="(artist, index) of album.main_artists">
-                        <span v-text="artist" @click="onArtistClicked(artist)"
+                        <span v-text="artist" v-link="!isFakeArtist(artist)" @click="onArtistClicked(artist)"
                             :class="{ 'cursor-pointer hover:underline hover:text-accent-600': !isFakeArtist(artist) }" />
                         <span v-if="index < album.main_artists.length - 1" v-text="`, `" />
                     </span>
@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 

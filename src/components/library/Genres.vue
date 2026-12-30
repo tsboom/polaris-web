@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col whitespace-nowrap">
-        <PageHeader title="Genres" caption="Explore music by genre tags." />
+        <PageHeader title="Genres" bubbles caption="Explore music by genre tags." />
 
         <div v-if="genres && genres.length" class="grow min-h-0 flex flex-col">
             <InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
@@ -8,11 +8,11 @@
             <LetterIndex v-if="filtered.length" :names="names" :scroll-to-row="scrollToGenre">
             <div ref="viewport" class="flex flex-wrap gap-2 -mx-4 px-4 overflow-y-auto">
                 <Draggable v-for="genre of filtered" :make-payload="() => new DndPayloadGenre(genre.name)"
-                    class="cursor-pointer !w-fit !h-fit" :key="genre.name" @click="onGenreClicked(genre)">
+                    class="cursor-pointer !w-fit !h-fit" :key="genre.name" v-link @click="onGenreClicked(genre)">
                     <Badge :label="genre.name" size="lg" auto-color />
                     <template #drag-preview>
                         <div class="flex items-center gap-2">
-                            <span v-text="'label'" class="material-icons-round" />
+                            <Icon name="label" />
                             <span v-text="genre.name" />
                         </div>
                     </template>
@@ -44,6 +44,8 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAsyncState } from '@vueuse/core';

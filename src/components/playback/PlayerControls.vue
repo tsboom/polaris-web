@@ -4,47 +4,42 @@
         <Spinner v-else-if="debouncedBuffering" class="text-ls-700 dark:text-ls-500" />
         <div class="flex gap-2 items-center">
 
-            <span @click="skipPrevious" class="material-icons-round size-9 mb-0.5
-                text-3xl text-center
-                rounded-lg border border-ls-0 dark:border-ds-900
-                active:py-px" :class="playback.hasPrevious()
-                    ? 'cursor-pointer text-ls-900 dark:text-ds-0 hover:border-ls-200 dark:hover:border-ds-700 hover:bg-ls-50 dark:hover:bg-white/5'
-                    : 'active:pointer-events-none cursor-not-allowed text-ls-400 dark:text-ds-700'">
-                skip_previous
-            </span>
+            <button type="button" @click="skipPrevious" :aria-disabled="!playback.hasPrevious()" aria-label="Previous song" data-pw="previous"
+                class="size-9 mb-0.5 text-3xl text-center rounded-lg border border-ls-0 dark:border-ds-900 active:py-px"
+                :class="playback.hasPrevious() ? skipClass : disabledSkipClass">
+                <Icon name="skip_previous" />
+            </button>
 
-            <div @click="togglePlayback" class="material-icons-round py-1 size-12 
-                text-4xl text-center text-accent-0 rounded-full 
+            <button type="button" @click="togglePlayback" :aria-disabled="!playback.currentTrack || !!error" :aria-label="paused ? 'Play' : 'Pause'" data-pw="toggle-playback"
+                class="term-play py-1 size-12 text-4xl text-center text-accent-0 rounded-full
                 ring-accent-500 dark:ring-accent-600 ring-offset-4 ring-offset-ls-0 dark:ring-offset-ds-900
                 active:pt-[5px]"
                 :class="(playback.currentTrack && !error)
                     ? 'cursor-pointer bg-accent-600 dark:bg-accent-700 hover:bg-accent-500 dark:hover:bg-accent-600 hover:ring-2'
                     : 'active:pointer-events-none cursor-not-allowed text-ls-200 bg-ls-400 dark:text-ds-600 dark:bg-ds-800'">
-                {{ paused ? 'play_arrow' : 'pause' }}
-            </div>
+                <Icon :name="paused ? 'play_arrow' : 'pause'" />
+            </button>
 
-            <span @click="skipNext" class="material-icons-round size-9 mb-0.5
-                text-3xl text-center
-                rounded-lg border border-ls-0 dark:border-ds-900
-                active:pt-px" :class="playback.hasNext()
-                    ? 'cursor-pointer text-ls-900 dark:text-ds-0 hover:border-ls-200 dark:hover:border-ds-700 hover:bg-ls-50 dark:hover:bg-white/5'
-                    : 'active:pointer-events-none cursor-not-allowed text-ls-400 dark:text-ds-700'">
-                skip_next
-            </span>
+            <button type="button" @click="skipNext" :aria-disabled="!playback.hasNext()" aria-label="Next song" data-pw="next"
+                class="size-9 mb-0.5 text-3xl text-center rounded-lg border border-ls-0 dark:border-ds-900 active:pt-px"
+                :class="playback.hasNext() ? skipClass : disabledSkipClass">
+                <Icon name="skip_next" />
+            </button>
 
         </div>
 
         <div v-if="canSetVolume" class="flex items-center gap-0.5">
-            <span @click="toggleMute" class="cursor-pointer material-icons-round"
+            <button type="button" @click="toggleMute" :aria-label="isQuiet ? 'Unmute' : 'Mute'" class="flex"
                 :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
-                {{ isQuiet ? 'volume_mute' : 'volume_down' }}
-            </span>
-            <Slider class="w-20" v-model="volume" />
+                <Icon :name="isQuiet ? 'volume_mute' : 'volume_down'" />
+            </button>
+            <Slider class="w-20" aria-label="Volume" v-model="volume" />
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, ref, watch } from "vue";
 import { refDebounced } from "@vueuse/core";
 
@@ -90,7 +85,13 @@ watch(debouncedVolume, () => {
 const bufferingRef = computed(() => props.buffering);
 const debouncedBuffering = refDebounced(bufferingRef, 100);
 
+const skipClass = "cursor-pointer text-ls-900 dark:text-ds-0 hover:border-ls-200 dark:hover:border-ds-700 hover:bg-ls-50 dark:hover:bg-white/5";
+const disabledSkipClass = "active:pointer-events-none cursor-not-allowed text-ls-400 dark:text-ds-700";
+
 function togglePlayback() {
+    if (!playback.currentTrack || props.error) {
+        return;
+    }
     if (props.paused) {
         emit("play");
     } else {

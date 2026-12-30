@@ -1,0 +1,485 @@
+/*
+ * Look of the terminal themes: frames drawn with lines, a single monospace font, and characters
+ * instead of icons. Everything here only applies while one of these themes is in use.
+ */
+
+/* Reserved for the terminal themes, but harmless elsewhere */
+.term-key {
+    font-family: inherit;
+}
+
+html[data-polaris-style="terminal"] {
+    --term-ink: rgb(var(--surface-950));
+    --term-paper: rgb(var(--surface-0));
+    --term-frame: rgb(var(--surface-300));
+    --term-window: rgb(var(--surface-0));
+    --term-desktop: rgb(var(--surface-100));
+    --term-on-accent: rgb(var(--surface-0));
+    /* Coral, sand and violet go with the sea green accent */
+    --term-coral: #9c3a35;
+    --term-sand: #7a4f0a;
+    --term-violet: #6a3f96;
+    --term-pattern: #d9cdb6;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Atkinson Hyperlegible Mono", Menlo, Consolas, "DejaVu Sans Mono", "Roboto Mono", monospace;
+    font-variant-ligatures: none;
+}
+
+html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
+    --term-frame: rgb(var(--surface-700));
+    --term-window: rgb(var(--surface-900));
+    --term-desktop: rgb(var(--surface-950));
+    --term-on-accent: rgb(var(--surface-950));
+    --term-coral: #f2a08e;
+    --term-sand: #ecc987;
+    --term-violet: #c3a6f0;
+    --term-pattern: #342c54;
+}
+
+html[data-polaris-style="terminal"] {
+    /* Tailwind's rounding and drop shadows have no place in a terminal */
+    & *,
+    & *::before,
+    & *::after {
+        border-radius: 0 !important;
+    }
+
+    & .shadow,
+    & .shadow-sm,
+    & .shadow-lg,
+    & .shadow-xl {
+        --tw-shadow: 0 0 #0000 !important;
+    }
+
+    /* Always show which part of the page receives keys */
+    & :focus-visible {
+        outline: 2px solid var(--term-sand) !important;
+        outline-offset: 1px !important;
+    }
+
+    /* Moved to by "Skip to content", or scrolled with the keyboard */
+    & #main-content:focus-visible {
+        outline-offset: -4px !important;
+    }
+
+    /* ---- Windows ---- */
+
+    & #vue-container [data-window] {
+        position: relative;
+        background-color: var(--term-window);
+        border: 1px solid var(--term-frame);
+        margin: 0;
+    }
+
+    & [data-window]::before {
+        content: "[ " attr(data-window) " ]";
+        /* The page has headings of its own for screen readers */
+        content: "[ " attr(data-window) " ]" / "";
+        position: absolute;
+        z-index: 5;
+        top: -0.6em;
+        left: 0.75rem;
+        padding: 0 0.25rem;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        font-weight: 600;
+        color: var(--term-violet);
+        background-color: var(--term-window);
+        pointer-events: none;
+    }
+
+    & [data-window]:focus-within::before {
+        color: var(--term-ink);
+        background-color: var(--term-sand);
+    }
+
+    &[data-polaris-theme-polarity="light"] [data-window]:focus-within::before {
+        color: var(--term-paper);
+    }
+
+    & #vue-container > div > div {
+        background-color: var(--term-desktop);
+    }
+
+    @media (width >= 60rem) {
+        & .term-layout {
+            gap: 0.5rem;
+            padding: 0.75rem 0.5rem 0.25rem;
+        }
+
+        /* Room for the names in the frames */
+        & .term-pages {
+            gap: 0.5rem;
+            margin-top: -0.75rem;
+            padding-top: 0.75rem;
+        }
+
+        & .term-page {
+            padding: 1.25rem 1.5rem 0.5rem;
+        }
+
+        & [data-pw="playlist-panel"] > #playlist-panel-content {
+            padding: 1.25rem 1rem 0.5rem 2.25rem;
+            background-color: transparent;
+        }
+
+        & [data-pw="sidebar"] {
+            width: 13rem;
+        }
+
+        & #vue-container [data-pw="player"] {
+            margin: 0.5rem 0.5rem 0.375rem;
+            padding-block: 0.75rem;
+        }
+    }
+
+    @media (width < 60rem) {
+        /* Small screens have no room for frames around everything */
+        & #vue-container :is(.term-page, [data-pw="player"]) {
+            border-width: 0;
+
+            &::before {
+                display: none;
+            }
+        }
+
+        & #vue-container [data-pw="player"] {
+            border-top-width: 1px;
+        }
+    }
+
+    /* ---- Text and icons ---- */
+
+    & .term-title {
+        color: var(--term-violet);
+        font-weight: 600;
+    }
+
+    & h2.term-title {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+    }
+
+    & .material-icons-round {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25em;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.08em;
+
+        &::before {
+            content: attr(data-glyph);
+            content: attr(data-glyph) / "";
+        }
+
+        & > .icon-name {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+    }
+
+    & .term-play .material-icons-round,
+    & :is([data-pw="mini-play"], [data-pw="mini-next"]) .material-icons-round {
+        font-size: 1.25rem !important;
+    }
+
+    & .term-key {
+        display: inline-block;
+        min-width: 1.5em;
+        padding: 0 0.35em;
+        text-align: center;
+        font-weight: 700;
+        color: rgb(var(--surface-900));
+        background-color: rgb(var(--surface-200));
+    }
+
+    &[data-polaris-theme-polarity="dark"] .term-key {
+        color: var(--term-sand);
+        background-color: rgb(var(--surface-800));
+    }
+
+    /* Headings above lists */
+    & .uppercase {
+        color: var(--term-violet);
+    }
+
+    /* ---- Buttons and choices ---- */
+
+    & .term-button {
+        font-weight: 600;
+
+        &::before {
+            content: "[";
+            content: "[" / "";
+        }
+
+        /* The label says it all */
+        & .material-icons-round:not(:last-child) {
+            display: none;
+        }
+
+        &::after {
+            content: "]";
+            content: "]" / "";
+        }
+
+        &.shadow-sm {
+            box-shadow: none;
+        }
+
+        &:not(.bg-accent-600, .bg-red-600, :disabled) {
+            background-color: transparent;
+        }
+
+        &:not(:disabled):hover {
+            color: var(--term-on-accent);
+            background-color: rgb(var(--accent-600));
+        }
+
+        &:not(:disabled):hover .material-icons-round {
+            color: inherit;
+        }
+
+        &:disabled,
+        &:disabled .material-icons-round {
+            color: rgb(var(--surface-600));
+            background-color: transparent;
+        }
+
+        /* Told apart by more than a color */
+        &:disabled::before,
+        &:disabled::after {
+            visibility: hidden;
+        }
+    }
+
+    &[data-polaris-theme-polarity="light"] .term-button:disabled,
+    &[data-polaris-theme-polarity="light"] .term-button:disabled .material-icons-round {
+        color: rgb(var(--surface-400));
+    }
+
+    & .bg-red-600 {
+        color: var(--term-on-accent) !important;
+        background-color: var(--term-coral) !important;
+
+        & * {
+            color: inherit !important;
+        }
+    }
+
+    /* Reverse video. The light and dark accents both have readable text on top. */
+    & .bg-accent-600:not(.term-toggle),
+    & .bg-accent-600 .material-icons-round,
+    & .bg-accent-600 .nav-label {
+        color: var(--term-on-accent) !important;
+    }
+
+    & .nav-item {
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.5rem;
+
+        & .nav-label {
+            display: inline;
+        }
+
+        &[aria-current="page"]::before {
+            content: ">";
+            content: ">" / "";
+        }
+
+        &:not([aria-current="page"])::before {
+            content: " ";
+            white-space: pre;
+        }
+    }
+
+    /* The chosen option isn't only told apart by its color */
+    & .term-choice:is([aria-pressed="true"], [aria-current="page"]) {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 0.35em;
+        text-decoration-thickness: 2px;
+    }
+
+    & .term-choice[aria-current="page"] {
+        color: var(--term-on-accent);
+        background-color: rgb(var(--accent-600));
+    }
+
+    & [aria-pressed="false"] > .term-choice {
+        color: inherit;
+        background-color: transparent;
+        box-shadow: inset 0 0 0 1px var(--term-frame);
+
+        &:hover {
+            background-color: rgb(var(--surface-100));
+        }
+    }
+
+    &[data-polaris-theme-polarity="dark"] [aria-pressed="false"] > .term-choice:hover {
+        background-color: rgb(var(--surface-800));
+    }
+
+    & [aria-pressed="true"] > .term-choice {
+        text-decoration: underline;
+        text-underline-offset: 0.35em;
+        text-decoration-thickness: 2px;
+    }
+
+    & .term-header > div {
+        flex-wrap: wrap;
+        row-gap: 0.75rem;
+    }
+
+    & .term-toggle {
+        width: 3ch;
+        height: 1.5rem;
+        border: 0;
+        background: none;
+        font-weight: 700;
+        color: rgb(var(--surface-600));
+
+        & > * {
+            display: none;
+        }
+
+        &::before {
+            content: "[ ]";
+            content: "[ ]" / "";
+            white-space: pre;
+        }
+
+        &[aria-checked="true"] {
+            color: rgb(var(--accent-600));
+
+            &::before {
+                content: "[x]";
+                content: "[x]" / "";
+            }
+        }
+    }
+
+    &[data-polaris-theme-polarity="dark"] .term-toggle:not([aria-checked="true"]) {
+        color: rgb(var(--surface-300));
+    }
+
+    & .term-knob {
+        width: 0.625rem;
+        height: 1.25rem;
+        border-color: var(--term-window);
+        background-color: var(--term-sand);
+    }
+
+    & .term-play {
+        width: 4.5rem;
+        height: 2.5rem;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    & :is(input, textarea, [aria-haspopup="listbox"]) {
+        box-shadow: inset 0 0 0 1px var(--term-frame);
+    }
+
+    & [data-pw="toggle-playlist"] {
+        top: 0.75rem;
+        left: 1.75rem;
+        width: auto;
+        height: 1.75rem;
+        padding: 0 0.25rem;
+        flex-direction: row;
+
+        & .material-icons-round {
+            font-size: 1rem !important;
+        }
+    }
+
+    & [data-pw="playlist-rail"] ~ [data-pw="toggle-playlist"] {
+        left: 0.5rem;
+    }
+
+    @media (width >= 60rem) {
+        & .term-header {
+            margin-top: 0.25rem;
+            margin-bottom: 1.25rem;
+
+            &.has-back,
+            [data-pw="playlist-panel"] & {
+                margin-top: 2.25rem;
+            }
+        }
+    }
+
+    /* Placeholders, while there is no song */
+    & [data-pw="player"] :is(.h-2\.5, .h-3) {
+        background-color: rgb(var(--surface-800));
+    }
+
+    &[data-polaris-theme-polarity="light"] [data-pw="player"] :is(.h-2\.5, .h-3) {
+        background-color: rgb(var(--surface-200));
+    }
+
+    /* ---- Messages ---- */
+
+    & .bg-red-50 {
+        background-color: transparent;
+        border: 1px solid var(--term-coral);
+
+        & * {
+            color: var(--term-coral) !important;
+        }
+    }
+
+    & .text-red-500,
+    & .text-red-600 {
+        color: var(--term-coral) !important;
+    }
+
+    /* ---- Art ---- */
+
+    & .art {
+        font-family: inherit;
+        white-space: pre;
+        user-select: none;
+
+        & pre {
+            font-family: inherit;
+        }
+    }
+
+    & .art-octopus-head {
+        color: var(--term-coral);
+    }
+
+    & .art-octopus-tentacles {
+        color: var(--term-violet);
+    }
+
+    & .art-bubbles {
+        color: rgb(var(--accent-600));
+    }
+
+    & .art-octagons {
+        color: var(--term-pattern);
+    }
+}
+
+/* Also set when the computer or phone asks for less motion */
+html[data-polaris-style="terminal"][data-polaris-motion="off"] {
+    & *,
+    & *::before,
+    & *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

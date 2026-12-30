@@ -5,28 +5,29 @@
         </label>
         <div :class="{ 'mt-2': label }" class="relative rounded-md shadow-sm">
             <div v-if="icon" class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-                <span class="material-icons-round text-ls-400" v-text="icon" />
+                <Icon :name="icon" class="text-ls-400" />
             </div>
             <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
-                :placeholder="placeholder" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
+                :placeholder="placeholder" :aria-label="label ? undefined : placeholder" :aria-invalid="error || undefined" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
                 :class="inputClass" class="w-full rounded-md border-0 py-2 pr-8 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
                 ring-1 ring-inset focus:ring-2 focus:ring-inset 
                 dark:bg-white/5
                 text-ls-900 dark:text-ds-0
                 placeholder:text-ls-400 dark:placeholder:text-ls-400 
                 ring-ls-300 dark:ring-white/10 focus:ring-accent-600 dark:focus:ring-accent-600" />
-            <div v-if="clearable && model" @click="clear"
+            <button type="button" v-if="clearable && model" @click="clear" aria-label="Clear"
                 class="absolute cursor-pointer inset-y-0 right-2 flex items-center text-ls-400 hover:text-ls-700 dark:text-ds-400 dark:hover:text-ds-200">
-                <span class="material-icons-round" v-text="'close'" />
-            </div>
+                <Icon name="close" />
+            </button>
             <div v-if="error" class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                <span class="material-icons-round text-red-500">error</span>
+                <Icon name="error" class="text-red-500" />
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, useTemplateRef } from 'vue';
 
 import { useTouch } from '@/layout';

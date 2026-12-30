@@ -8,6 +8,7 @@ import router from "./router";
 
 import "material-icons/iconfont/round.css";
 import "./style.css";
+import "./terminal.css";
 
 createApp(EntryPoint)
     .use(createPinia())

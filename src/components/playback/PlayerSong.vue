@@ -4,7 +4,7 @@
             <div v-if="artists && !miniPlayer" class="overflow-hidden text-ellipsis"
                 :title="artists.map(a => a.name).join(', ')">
                 <span v-for="artist, index in artists">
-                    <span @click="onArtistClicked(artist)"
+                    <span v-link="!!artist.url" @click="onArtistClicked(artist)"
                         :class="artist.url ? 'cursor-pointer hover:underline hover:text-accent-600' : 'pointer-events-none'">
                         {{ artist.name }}
                     </span>
@@ -12,14 +12,14 @@
                 </span>
             </div>
             <div v-if="artists && !miniPlayer" class="text-ls-400 dark:text-ds-200">-</div>
-            <span v-if="song" @click="router.push(makeSongURL(song.path))" :title="formatTitle(song)"
+            <button type="button" v-if="song" @click="router.push(makeSongURL(song.path))" :title="formatTitle(song)"
                 class="cursor-pointer hover:underline hover:text-accent-600 overflow-hidden text-ellipsis">
                 <span>{{ formatTitle(song) }}</span>
                 <span class="text-ls-400 dark:text-ds-500"
                     v-if="miniPlayer && song.artists && song.album_artists && !equals(song.artists, song.album_artists)">
                     ({{ formatArtists(song.artists) }})
                 </span>
-            </span>
+            </button>
             <span v-else class="rounded-full w-40 mt-1 h-3 mb-1 bg-ls-200 dark:bg-ds-700" />
         </div>
         <div class="flex grow items-center gap-4 text-xs text-ls-700 dark:text-ds-400">
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { vLink } from "@/link";
 import equals from "array-equal"
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';

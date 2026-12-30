@@ -1,13 +1,17 @@
 <template>
-    <div class="relative lg:mt-11 mb-4 lg:mb-8 shrink-0 border-ls-200 dark:border-ds-700 flex flex-col xl:flex-row short:flex-row gap-x-8 gap-y-4 xl:items-center short:items-center justify-between"
-        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10': backTo }">
+    <div class="term-header relative lg:mt-11 mb-4 lg:mb-8 shrink-0 border-ls-200 dark:border-ds-700 flex flex-col xl:flex-row short:flex-row gap-x-8 gap-y-4 xl:items-center short:items-center justify-between"
+        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo }">
         <BackButton v-if="backTo" :fallback="backTo" />
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
                 <div class="min-w-0 flex items-center">
-                    <h3 :title="title" class="text-2xl lg:text-4xl text-ls-500 dark:text-ds-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <h2 v-if="hasBubbles" class="shrink-0">
+						<span class="sr-only" v-text="title" />
+						<BubbleText :text="title" class="text-[0.625rem] lg:text-xs" />
+					</h2>
+					<h2 v-else :title="title" class="term-title text-2xl lg:text-4xl text-ls-500 dark:text-ds-400 whitespace-nowrap overflow-hidden text-ellipsis">
                         {{ title }}
-                    </h3>
+					</h2>
                     <slot name="post-title" />
                 </div>
             </slot>
@@ -30,9 +34,14 @@
 </template>
 
 <script setup lang="ts" generic="T">
+import { computed } from 'vue';
+
 import BackButton from '@/components/basic/BackButton.vue';
 import Button from '@/components/basic/Button.vue';
+import BubbleText from '@/components/terminal/BubbleText.vue';
 import SwitchText from '@/components/basic/SwitchText.vue';
+
+import { usePreferencesStore } from '@/stores/preferences';
 
 export type PageAction = {
     label?: string,
@@ -48,14 +57,19 @@ export type PageViewMode<T> = {
     value: T,
 };
 
-defineProps<{
-    title: string,
+const props = defineProps<{
+	title: string,
+	// Writes the title in bubble letters, when using a terminal theme. Only for short titles.
+	bubbles?: boolean,
     caption?: string,
     // Displays a back button, which leads to this URL when there is no previous page
     backTo?: string,
     actions?: PageAction[],
     viewModes?: PageViewMode<T>[],
 }>();
+
+const preferences = usePreferencesStore();
+const hasBubbles = computed(() => props.bubbles && preferences.isTerminal && preferences.showArt);
 
 const viewMode = defineModel<T>("viewMode", { required: false, });
 

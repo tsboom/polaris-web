@@ -4,6 +4,7 @@
 			'lg:flex-row lg:items-center p-4 lg:px-8 gap-y-8': mode == 'bar',
 			'p-4 pt-14 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
 		}">
+		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :error="error" :progress="trackProgress" @play="play"
@@ -26,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, Ref, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, Ref, ref, useTemplateRef, watch } from "vue";
 import { useMediaQuery } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
@@ -38,9 +39,10 @@ import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
 import notify from "@/notify";
 import { useSongPreloader } from "@/preload";
+import { isPlaying, playerControls } from "@/player-controls";
 import { usePlaybackStore } from "@/stores/playback";
 import { useTimeoutPoll } from "@vueuse/core";
-import { formatSong, getFileExtension, getPathTail } from "@/format";
+import { formatArtists, formatSong, formatTitle, getFileExtension, getPathTail } from "@/format";
 
 const router = useRouter();
 const playback = usePlaybackStore();
@@ -58,6 +60,35 @@ const paused = ref(true);
 const buffering = ref(false);
 const error: Ref<string | null> = ref(null);
 const htmlAudio = useTemplateRef("htmlAudio");
+
+watch([paused, buffering, error, () => playback.currentTrack], () => {
+	isPlaying.value = !paused.value && !buffering.value && !error.value && !!playback.currentTrack;
+}, { immediate: true });
+
+// Read out loud by screen readers when the song changes
+const announcement = computed(() => {
+	const song = playback.currentSong;
+	return song ? `Now playing ${formatTitle(song)} by ${formatArtists(song.artists || song.album_artists || ["Unknown Artist"])}` : "";
+});
+
+let volumeBeforeMute = 1;
+playerControls.value = {
+	togglePlayback: () => { if (playback.currentTrack && !error.value) { paused.value ? play() : pause(); } },
+	previous: () => { if (playback.hasPrevious()) { skipPrevious(); } },
+	next: () => { if (playback.hasNext()) { skipNext(); } },
+	toggleMute: () => {
+		if (volume.value > 0) {
+			volumeBeforeMute = volume.value;
+			volume.value = 0;
+		} else {
+			volume.value = volumeBeforeMute;
+		}
+	},
+};
+onUnmounted(() => {
+	playerControls.value = undefined;
+	isPlaying.value = false;
+});
 
 const audioURL = computed(() => playback.currentTrack ? makeAudioURL(playback.currentTrack.path) : null);
 const preloader = useSongPreloader();

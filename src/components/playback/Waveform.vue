@@ -1,5 +1,7 @@
 <template>
-    <div ref="root" class="cursor-pointer relative touch:touch-none" :draggable="!isTouch" @click="seekToCursor"
+    <div ref="root" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0" :aria-valuemax="Math.round(duration)"
+        :aria-valuenow="secondsPlayed" :aria-valuetext="`${formatDuration(secondsPlayed)} of ${formatDuration(Math.round(duration))}`"
+        @keydown="onKeyDown" class="cursor-pointer relative touch:touch-none" :draggable="!isTouch" @click="seekToCursor"
         @touchstart.passive="beginDrag" @touchend="endDrag" @touchcancel="endDrag" @dragstart="onDragStart"
         @dragend="endDrag">
         <!--
@@ -20,12 +22,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, Ref, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, ref, Ref, useTemplateRef, watch } from 'vue';
 import { refDebounced, useCssVar, useElementSize, useMouseInElement, watchPausable, watchThrottled } from '@vueuse/core';
 
 import { Peaks } from '@/api/dto';
 import { get_peaks } from '@/api/endpoints';
 import { blankElement } from '@/dnd';
+import { formatDuration } from '@/format';
 import { useTouch } from '@/layout';
 import { usePreferencesStore } from '@/stores/preferences';
 
@@ -65,9 +68,20 @@ function seekToCursor() {
     emit("seek", props.duration * Math.max(0, Math.min(mouseX.value / width.value, 1)));
 }
 
+const secondsPlayed = computed(() => Math.round(props.progress * props.duration));
+
+function onKeyDown(event: KeyboardEvent) {
+    const steps: { [code: string]: number } = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 };
+    const step = steps[event.code];
+    if (step && props.path) {
+        event.preventDefault();
+        emit("seek", Math.max(0, Math.min(props.progress * props.duration + step, props.duration)));
+    }
+}
+
 watch(() => props.path, endDrag);
 
-const playedColor = useCssVar(() => preferences.polarity == "light" ? "--accent-600" : "--accent-800", null, { observe: true });
+const playedColor = useCssVar(() => preferences.isTerminal ? "--accent-600" : preferences.polarity == "light" ? "--accent-600" : "--accent-800", null, { observe: true });
 const unplayedColor = useCssVar(() => preferences.polarity == "light" ? "--surface-300" : "--surface-700", null, { observe: true });
 
 watch(() => props.path, async () => {
@@ -88,7 +102,7 @@ watch(() => props.path, async () => {
 onMounted(redraw);
 
 watchThrottled(
-    [width, height, fullWaveform, playedWaveform, peaks, debouncedLoading, playedColor, unplayedColor],
+    [width, height, fullWaveform, playedWaveform, peaks, debouncedLoading, playedColor, unplayedColor, () => preferences.isTerminal],
     redraw,
     { throttle: 100 },
 );
@@ -100,6 +114,26 @@ function redraw() {
 
     if (playedWaveform.value) {
         draw(playedWaveform.value, playedColor.value);
+    }
+}
+
+// Bars as wide as a character, split into blocks
+function drawColumns(context: CanvasRenderingContext2D, data: Peaks, w: number, h: number) {
+    const columnWidth = 6;
+    const blockHeight = 4;
+    const numPeaks = Math.floor(data.length / 2);
+    const numColumns = Math.floor(w / columnWidth);
+    for (let column = 0; column < numColumns; column++) {
+        const first = Math.floor(column / numColumns * numPeaks);
+        const last = Math.max(first + 1, Math.floor((column + 1) / numColumns * numPeaks));
+        let loudest = 0;
+        for (let i = first; i < last; i++) {
+            loudest = Math.max(loudest, Math.abs(data[2 * i] / 128 - 1), Math.abs(data[2 * i + 1] / 128 - 1));
+        }
+        const numBlocks = Math.max(1, Math.round(loudest * h / blockHeight));
+        for (let block = 0; block < numBlocks; block++) {
+            context.fillRect(column * columnWidth, h - (block + 1) * blockHeight + 1, columnWidth - 2, blockHeight - 1);
+        }
     }
 }
 
@@ -123,6 +157,12 @@ function draw(canvas: HTMLCanvasElement, color: string) {
     }
 
     let data = peaks.value;
+
+    if (preferences.isTerminal) {
+        drawColumns(context, data, w, h);
+        return;
+    }
+
     const numPeaks = Math.floor(data.length / 2);
     const read = (i: number) => data[i] / 128 - 1;
     const halfHeight = h / 2;

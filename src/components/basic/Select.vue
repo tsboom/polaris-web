@@ -10,7 +10,7 @@
                 class="relative w-full cursor-default rounded-md bg-ls-0 dark:bg-white/5 py-2 pl-3 pr-10 text-left text-ls-900 dark:text-ds-0 shadow-sm ring-1 ring-inset ring-ls-300 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-accent-600 sm:text-sm sm:leading-6">
                 <span v-text="selected?.label" class="block truncate" />
                 <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                    <span class="material-icons-round text-ls-400 dark:text-ds-600">arrow_drop_down</span>
+                    <Icon name="arrow_drop_down" class="text-ls-400 dark:text-ds-600" />
                 </span>
             </ListboxButton>
 
@@ -27,7 +27,7 @@
                             </span>
                             <span v-if="selected"
                                 :class="[active ? 'text-ls-0 dark:text-ds-0' : 'text-accent-600', 'absolute inset-y-0 right-0 flex items-center pr-4']">
-                                <span class="material-icons-round">check</span>
+                                <Icon name="check" />
                             </span>
                         </li>
                     </ListboxOption>
@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number | boolean | object">
+import Icon from "@/components/basic/Icon.vue";
 import { Listbox, ListboxButton, ListboxLabel, ListboxOption, ListboxOptions } from '@headlessui/vue'
 
 export interface SelectOption<T> {

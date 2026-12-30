@@ -6,8 +6,7 @@
                 aria-label="Add to playlist" @click.stop="queue" @dblclick.stop class="h-6 flex items-center justify-center rounded-md
                     hover:bg-ls-200 hover:text-accent-600 dark:hover:bg-ds-0/20 dark:hover:text-accent-500
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600">
-                <span class="material-icons-round !text-lg !leading-none"
-                    v-text="justAdded ? 'check' : 'playlist_add'" />
+                <Icon :name="justAdded ? 'check' : 'playlist_add'" class="!text-lg !leading-none" />
             </button>
             <div :class="artistSongColumns.track" v-text="formatTrackNumber(song)" />
             <div :class="[artistSongColumns.title, wrapClass]"
@@ -63,6 +62,7 @@ function formatOtherArtists(song: Song, artist: string) {
 </script>
 
 <script setup lang="ts">
+import Icon from "@/components/basic/Icon.vue";
 import { computed, watch } from 'vue';
 import { refAutoReset } from '@vueuse/core';
 import { useRouter } from 'vue-router';
