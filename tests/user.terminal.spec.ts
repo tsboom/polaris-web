@@ -759,3 +759,33 @@ function makeSilence(seconds: number): Buffer {
     wav.writeUInt32LE(rate * seconds, 40);
     return wav;
 }
+
+test("the menu fits any display, without a scrollbar or cutting off the ghost", async ({ page }) => {
+    // A TV or a laptop with everything enlarged has as little room as a small window
+    const sizes = [[2560, 1440], [1920, 1080], [1920, 950], [1440, 820], [1280, 800], [1280, 720], [1280, 600], [1097, 617], [960, 540], [960, 480]];
+    for (const [theme, textScale] of [["ghost", 1], ["ghost", 0.85], ["ghost", 1.25], ["dark", 1]] as const) {
+        await page.goto("/#/albums");
+        await page.evaluate(([theme, textScale]) => {
+            const { name } = JSON.parse(localStorage.getItem('current_user')!);
+            localStorage.setItem(`${name}.theme`, String(theme));
+            localStorage.setItem(`${name}.textScale`, String(textScale));
+        }, [theme, textScale]);
+        await page.reload();
+        const menu = page.getByTestId('menu');
+        for (const [width, height] of sizes) {
+            await page.setViewportSize({ width, height });
+            const message = `${theme}, ${width}x${height}, text ${textScale}`;
+            await expect.poll(() => menu.evaluate(e => e.scrollHeight - e.clientHeight), message).toBeLessThanOrEqual(0);
+            await expect(menu.getByTestId('settings'), message).toBeInViewport({ ratio: 1 });
+            await expect(menu.getByTestId('logout'), message).toBeInViewport({ ratio: 0.99 });
+            if (theme == "ghost" && height >= 720 && textScale <= 1) {
+                await expect(menu.getByTestId('ghost'), message).toBeVisible();
+            }
+            if (await menu.getByTestId('ghost').isVisible()) {
+                const [above, ghost, below] = await Promise.all(['settings', 'ghost', 'logout'].map(id => menu.getByTestId(id).boundingBox()));
+                expect(ghost!.y, message).toBeGreaterThanOrEqual(above!.y + above!.height);
+                expect(ghost!.y + ghost!.height, message).toBeLessThanOrEqual(below!.y);
+            }
+        }
+    }
+});
