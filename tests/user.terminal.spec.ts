@@ -28,6 +28,7 @@ test("single-key shortcuts can be turned off", async ({ page }) => {
 
 test("lists the shortcuts", async ({ page }) => {
     await page.goto("/#/albums");
+    await expect(page.getByTestId('status-bar')).toBeVisible();
     await page.keyboard.press('?');
     await expect(page.getByTestId('shortcut-help')).toBeVisible();
     await page.keyboard.press('Escape');
