@@ -240,6 +240,8 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
         ...makeSongs('Exactly 30 Minutes', ['A', 'B', 'C', 'D', 'E'], 360),
         ...makeSongs('Four Songs', ['A', 'B', 'C', 'D'], 900),
         ...makeSongs('Repeated Titles', ['A', 'B', 'C', 'D', 'a', 'B '], 900),
+        ...makeSongs('Remixes', ['One', 'One (Someone Remix)', 'One [Dub]', 'Two', 'Two - Radio Edit', 'Two Club Mix', 'Three feat. Someone', 'Three'], 900),
+        ...makeSongs('Long With Remixes', ['One', 'One (Someone Remix)', 'Two', 'Three', 'Four - Part Of It', 'Four'], 400),
         ...makeSongs('Single', ['A'], 200),
     ];
     const names = [...new Set(songs.map(song => song.album))];
@@ -255,8 +257,7 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
     const listed = page.getByTestId('album');
     await expect(listed).toHaveCount(names.length);
     await page.getByRole('button', { name: 'LPs' }).click();
-    await expect(listed).toHaveCount(1);
-    await expect(listed).toContainText('Long');
+    await expect(listed).toHaveText([/Long\s*Someone/, /Long With Remixes/]);
     for (const name of ['Random', 'All', 'Recently Added']) {
         await page.getByRole('button', { name, exact: true }).click();
         await expect(listed).toHaveCount(names.length);

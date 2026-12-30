@@ -5,12 +5,34 @@ const MIN_SONGS = 5;
 const MIN_DURATION = 30 * 60; // Exclusive
 const BATCH_SIZE = 2000;
 const MIN_REFRESH_INTERVAL = 30 * 1000;
-const STORAGE_KEY = "longAlbumSizes";
+const STORAGE_KEY = "lpSizes";
 
 interface AlbumSize {
-	// Songs with different titles. The same song may be there several times, such as in different file types.
+	// Songs with different names. Remixes and other versions of a song don't count.
 	numSongs: number,
+	// The same recording may be there several times, such as in different file types, and counts once
 	duration: number,
+}
+
+const VERSION = /\b(remix(es|ed)?|rmx|re-?edit|edit|mix|dub|version|instrumental|a ?cap+ell?a|live|remaster(ed)?|rework|bootleg|vip|demo|extended|reprise|flip|refix|remake)\b/;
+
+// "Song (Someone Remix)", "Song [Live]", "Song - Radio Edit" and "Song feat. Someone" are all "song"
+function getSongName(title: string) {
+	const name = title
+		.replace(/\([^()]*\)|\[[^[\]]*\]/g, " ")
+		.replace(/\s(feat|ft|featuring)\b.*$/, "")
+		.replace(/\s+[-–—]\s+(.*)$/, (all, end) => VERSION.test(end) ? "" : all)
+		.replace(/\s+/g, " ")
+		.trim();
+	return name || title;
+}
+
+export function countDifferentSongs(titles: string[]) {
+	const names = new Set(titles.map(title => getSongName(title.trim().toLowerCase())));
+	// "Song Someone Remix", next to "Song"
+	const isVersion = (name: string) => VERSION.test(name)
+		&& [...names].some(other => other != name && name.startsWith(other + " ") && VERSION.test(name.slice(other.length)));
+	return [...names].filter(name => !isVersion(name)).length;
 }
 
 type AlbumSizes = Map<string, AlbumSize>;
@@ -54,7 +76,7 @@ async function fetchSizes(): Promise<AlbumSizes> {
 	(await Promise.all(batches)).forEach(batch => addSongs(batch.songs));
 
 	const sizes: AlbumSizes = new Map([...albums].map(([key, durations]) => [key, {
-		numSongs: durations.size,
+		numSongs: countDifferentSongs([...durations.keys()]),
 		duration: [...durations.values()].reduce((sum, duration) => sum + duration, 0),
 	}]));
 	saveSizes(sizes);
