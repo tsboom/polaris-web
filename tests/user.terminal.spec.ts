@@ -393,6 +393,21 @@ test("users fit on one line each, and their password can be changed", async ({ p
     expect(changes[1]).toMatch(/^PUT Robin .*new_is_admin":true/);
 });
 
+test("shuffle and the ways to display lists are icons with a name", async ({ page }) => {
+    await page.goto("/#/albums");
+    for (const name of ["Shuffle", "Compact", "List", "Grid"]) {
+        const buttons = page.getByRole('button', { name, exact: true });
+        await expect(buttons.first()).toBeVisible();
+        for (const button of await buttons.all()) {
+            await expect(button).toHaveAttribute('title', name);
+            expect(await button.locator('.material-icons-round').evaluate(e => getComputedStyle(e).fontFamily)).toContain('Material Icons');
+        }
+    }
+    const compact = page.getByRole('button', { name: "Compact", exact: true });
+    await compact.click();
+    await expect(compact).toHaveAttribute('aria-pressed', 'true');
+});
+
 test("rows of the file browser alternate, also in folders", async ({ page }) => {
     await page.route(/\/api\/browse/, route => {
         const isRoot = /browse\/?$/.test(new URL(route.request().url()).pathname);

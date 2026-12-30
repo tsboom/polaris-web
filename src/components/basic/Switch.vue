@@ -4,15 +4,13 @@
             :aria-label="iconLabels[item.icon] || item.icon" :title="iconLabels[item.icon]" :aria-pressed="isSelected(item)">
             <div class="term-choice flex flex-1 p-1.5 touch:p-2.5 items-center justify-center rounded-md font-semibold"
                 :class="itemClass(item)">
-                <span v-if="preferences.isTerminal" v-text="iconLabels[item.icon] || item.icon" class="px-1 text-sm" />
-                <Icon v-else :name="item.icon" />
+                <Icon :name="item.icon" real />
             </div>
         </button>
     </div>
 </template>
 
 <script setup lang="ts">
-import { usePreferencesStore } from "@/stores/preferences";
 import Icon from "@/components/basic/Icon.vue";
 export type SwitchItem = {
     icon: string,
@@ -22,13 +20,11 @@ export type SwitchItem = {
 
 const iconLabels: { [icon: string]: string } = {
     apps: "Grid",
-    compress: "Compact",
     text_fields: "Names",
     timeline: "Timeline",
+    view_headline: "Compact",
     view_list: "List",
 };
-
-const preferences = usePreferencesStore();
 
 defineProps<{ items: SwitchItem[] }>();
 

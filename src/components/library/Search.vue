@@ -20,7 +20,7 @@
 				<template #right>
 					<!-- TODO tooltips -->
 					<Switch v-model="preferences.searchResultsDisplayMode" :items="[
-						{ icon: 'compress', value: 'compact' },
+						{ icon: 'view_headline', value: 'compact' },
 						{ icon: 'view_list', value: 'tall' },
 					]" />
 				</template>

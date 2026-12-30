@@ -20,7 +20,6 @@ const glyphs: { [name: string]: string } = {
     checklist: "=",
     clear: "x",
     close: "x",
-    compress: "=",
     delete: "x",
     edit: "/",
     error: "!",
