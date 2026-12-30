@@ -14,7 +14,8 @@
             <InputText :class="yearClass" :model-value="filters.to" @update:model-value="to => update({ to })" id="filter-to"
                 placeholder="To" label-text="To year" numeric />
         </div>
-        <button v-else type="button" @click="openYears" :aria-label="yearsText ? `Years: ${yearsText}` : 'Years'" aria-expanded="false"
+        <!-- Pressing it doesn't take away the focus, as the button would move before the click -->
+        <button v-else type="button" @mousedown.prevent @click="openYears" :aria-label="yearsText ? `Years: ${yearsText}` : 'Years'" aria-expanded="false"
             title="Filter by year" data-pw="open-years" class="h-10 flex items-center justify-center gap-2 rounded-md shadow-sm
                 text-sm touch:text-base whitespace-nowrap ring-1 ring-inset ring-ls-300 dark:ring-white/10 dark:bg-white/5
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600"
@@ -58,8 +59,11 @@ const isWide = computed(() => width.value >= 560);
 
 const active = ref<Field>();
 
+// The button that opens the years goes away, and some browsers report this as a loss of focus
+let isOpening = false;
+
 function onFocusOut(event: FocusEvent) {
-    if (!bar.value?.contains(event.relatedTarget as Node | null)) {
+    if (!isOpening && !bar.value?.contains(event.relatedTarget as Node | null)) {
         active.value = undefined;
     }
 }
@@ -91,9 +95,11 @@ const yearsText = computed(() => {
 });
 
 async function openYears() {
+    isOpening = true;
     active.value = "years";
     await nextTick();
     bar.value?.querySelector<HTMLElement>("#filter-from")?.focus();
+    isOpening = false;
 }
 
 const genres = ref<string[]>([]);

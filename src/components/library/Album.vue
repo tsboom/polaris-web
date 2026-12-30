@@ -6,10 +6,10 @@
 			<template #jumbo v-if="!error && isTinyScreen">
 				<div class="lg:mb-4 flex gap-4 items-start shrink-0">
 					<div class="flex flex-col basis-[105px] aspect-square shrink-0">
-						<Draggable :disabled="!album" :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
+						<Draggable :make-payload="makeAlbumPayload" class="cursor-grab">
 							<AlbumArt :url="smallArtworkURL" />
 							<template #drag-preview>
-								<AlbumDragPreview v-if="album" :album="album" />
+								<AlbumDragPreview v-if="details" :album="details" />
 							</template>
 						</Draggable>
 					</div>
@@ -62,11 +62,11 @@
 
 			<div class="min-h-0 flex items-start gap-8">
 				<div class="basis-2/5 shrink-0 hidden xl:block pb-4" data-pw="album-cover">
-					<Draggable :disabled="!album" :make-payload="() => new DndPayloadAlbum({ ...album as AlbumDTO, songs: visibleSongs })" class="cursor-grab">
+					<Draggable :make-payload="makeAlbumPayload" class="cursor-grab">
 						<AlbumArt :url="artworkURL" :preview="smallArtworkURL" rounding="rounded-lg"
 							class="shadow-lg shadow-ls-100 dark:shadow-ds-900" />
 						<template #drag-preview>
-							<AlbumDragPreview v-if="album" :album="album" />
+							<AlbumDragPreview v-if="details" :album="details" />
 						</template>
 					</Draggable>
 					<div class="mt-3 px-4 italic text-ls-500 dark:text-ds-400 text-xs text-center">
@@ -125,7 +125,7 @@ import { computed, Ref, ref, useTemplateRef, watch, useId } from "vue";
 import { useAsyncState, useMediaQuery } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
-import { Album as AlbumDTO, AlbumKey, Song } from "@/api/dto";
+import { AlbumKey, Song } from "@/api/dto";
 import { getAlbum, makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from '@/components/AlbumArt.vue';
 import Badge from '@/components/basic/Badge.vue';
@@ -139,7 +139,7 @@ import SortButton from '@/components/basic/SortButton.vue';
 import Spinner from '@/components/basic/Spinner.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
 import AlbumSong from '@/components/library/AlbumSong.vue';
-import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
+import { DndPayloadAlbum, DndPayloadAlbumKey, DndPayloadSongs } from "@/dnd";
 import { filterByFileType, getPreferredTypes, isHomeAddress, listFileTypes } from "@/file-types";
 import { formatArtists, formatTitle, isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
@@ -194,6 +194,11 @@ const contextMenuItems = computed(() => {
 
 	return items;
 });
+
+function makeAlbumPayload() {
+	return album.value ? new DndPayloadAlbum({ ...album.value, songs: visibleSongs.value })
+		: new DndPayloadAlbumKey(props.albumKey.name, props.albumKey.artists);
+}
 
 // Usually already known from the list this album was opened from
 const details = computed(() => album.value || getKnownAlbum(props.albumKey));

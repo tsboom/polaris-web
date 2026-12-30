@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, Route } from '@playwright/test';
 
 import { checkPassword } from '../src/password';
 
@@ -61,8 +61,36 @@ test('can choose a display name', async ({ page }) => {
     }
 });
 
+// Songs in the test collection are over before anything can interrupt them
+function fulfillSilence(route: Route) {
+    const [rate, seconds] = [8000, 60];
+    const audio = Buffer.alloc(44 + rate * seconds, 128);
+    audio.write("RIFF", 0);
+    audio.writeUInt32LE(audio.length - 8, 4);
+    audio.write("WAVEfmt ", 8);
+    audio.writeUInt32LE(16, 16);
+    audio.writeUInt16LE(1, 20); // PCM
+    audio.writeUInt16LE(1, 22); // Mono
+    audio.writeUInt32LE(rate, 24);
+    audio.writeUInt32LE(rate, 28);
+    audio.writeUInt16LE(1, 32);
+    audio.writeUInt16LE(8, 34);
+    audio.write("data", 36);
+    audio.writeUInt32LE(audio.length - 44, 40);
+
+    const [, first, last] = /bytes=(\d+)-(\d*)/.exec(route.request().headers()["range"] || "bytes=0-")!;
+    const start = Number(first);
+    const end = Math.min(last ? Number(last) : Infinity, audio.length - 1);
+    return route.fulfill({
+        status: 206,
+        body: audio.subarray(start, end + 1),
+        headers: { "Content-Type": "audio/wav", "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${audio.length}` },
+    });
+}
+
 test('can change password without interrupting the song', async ({ page }) => {
     const requests = await fakeAccount(page);
+    await page.route(/\/api\/audio\//, route => fulfillSilence(route));
     await page.goto("/#/albums");
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('queue-all').click();

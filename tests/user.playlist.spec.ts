@@ -65,6 +65,8 @@ function makeAudioWithTags(comment: string, bpm: string): Buffer {
 
 test("the player shows the file extension, tempo and comment", async ({ page }) => {
     const audio = makeAudioWithTags("Recorded on a rainy night", "121.96");
+    // Otherwise the server reads the original files
+    await page.route("**/api/song_tags", route => route.fulfill({ status: 404 }));
     await page.route(/\/api\/audio\//, route => {
         const [, first, last] = /bytes=(\d+)-(\d*)/.exec(route.request().headers()["range"] || "bytes=0-")!;
         const start = Number(first);

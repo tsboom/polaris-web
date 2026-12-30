@@ -2,6 +2,9 @@ import { test, expect, Page } from '@playwright/test';
 
 // Only shows both years when there is space, or while they are being entered
 async function fillYear(page: Page, id: "from" | "to", year: string) {
+    await expect(page.locator('#filter-from').or(page.getByTestId('open-years'))).toBeVisible();
+    // Knows its width by now
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     const open = page.getByTestId('open-years');
     if (await open.isVisible()) {
         await open.click();

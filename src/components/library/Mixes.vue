@@ -8,7 +8,9 @@
                 v-text="`${filtered.length} ${filtered.length == 1 ? 'mix' : 'mixes'}`" />
         </div>
 
-        <div ref="table" v-show="filtered.length" class="grow min-h-0 flex flex-col">
+        <!-- Keeps its size while there are no results, which the list needs to know how many rows fit -->
+        <div v-show="mixes.length" class="relative grow min-h-0 flex flex-col">
+        <div ref="table" class="grow min-h-0 flex flex-col" :class="{ invisible: !filtered.length }">
             <div class="shrink-0 -mx-4 px-4 overflow-hidden [scrollbar-gutter:stable]">
                 <div class="px-3 pb-2 flex gap-3 text-xs font-semibold whitespace-nowrap border-b border-ls-200 dark:border-ds-700
                     text-ls-500 dark:text-ds-400" :class="{ 'gap-5': isNarrow }" data-pw="mix-sort">
@@ -28,13 +30,14 @@
             </SongList>
         </div>
 
-        <div v-if="filtered.length" />
-
-        <div v-else-if="mixes.length" class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
+        <div v-if="mixes.length && !filtered.length" class="absolute inset-0 flex items-start pt-40 short:pt-4 justify-center text-center">
             <BlankStateFiller icon="filter_alt_off">
                 No mixes match this filter.
             </BlankStateFiller>
         </div>
+        </div>
+
+        <div v-if="mixes.length" />
 
         <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />

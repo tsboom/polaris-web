@@ -130,7 +130,7 @@ test("the menu has icons", async ({ page }) => {
             await expect(icon).toBeVisible();
             await expect(icon).toHaveCSS('font-family', /Material Icons/);
             // The name of the icon would be wider
-            expect((await icon.boundingBox())!.width).toBeLessThan(40);
+            await expect.poll(async () => (await icon.boundingBox())!.width).toBeLessThan(40);
         }
     }
 });
