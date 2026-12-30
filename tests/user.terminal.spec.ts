@@ -184,6 +184,8 @@ test("shows who is online and what they are playing", async ({ page }) => {
         reports.push(report);
         await route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me", song: report.song }] });
     });
+    // Songs are only reported after a second, which is longer than some of the test songs last
+    await page.route("**/api/audio/**", route => route.fulfill({ contentType: "audio/wav", body: makeSilence(60) }));
     await page.goto("/#/albums");
     const listeners = page.getByTestId('listeners');
     await expect(listeners).toContainText('1 listening · 2 online');
@@ -340,3 +342,21 @@ test("small text fits more on the screen", async ({ page }) => {
     await expect(page.getByTestId('text-size')).toContainText("Small");
     await expect.poll(size).toBeCloseTo(normal * 0.85, 1);
 });
+
+function makeSilence(seconds: number): Buffer {
+    const rate = 8000;
+    const wav = Buffer.alloc(44 + rate * seconds, 128);
+    wav.write("RIFF", 0);
+    wav.writeUInt32LE(wav.length - 8, 4);
+    wav.write("WAVEfmt ", 8);
+    wav.writeUInt32LE(16, 16);
+    wav.writeUInt16LE(1, 20);
+    wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(rate, 24);
+    wav.writeUInt32LE(rate, 28);
+    wav.writeUInt16LE(1, 32);
+    wav.writeUInt16LE(8, 34);
+    wav.write("data", 36);
+    wav.writeUInt32LE(rate * seconds, 40);
+    return wav;
+}
