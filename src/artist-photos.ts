@@ -52,16 +52,40 @@ function makePhotoURL(file: string | null) {
 	return file ? `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=330` : undefined;
 }
 
-// Lists images that can represent an artist, in order of preference: their photo, then one of their album covers
-export async function getArtistImages(name: string, albums: AlbumHeader[] | Promise<AlbumHeader[]>): Promise<string[]> {
+// Finds images that can represent an artist, and reports them in order of preference: their photo, then one of their
+// album covers. The cover is reported first, because looking up and downloading the photo can take a while.
+export async function getArtistImages(
+	name: string,
+	albums: AlbumHeader[] | Promise<AlbumHeader[]>,
+	onImages: (urls: string[]) => void,
+) {
 	if (isFakeArtist(name)) {
-		return [];
+		onImages([]);
+		return;
 	}
-	const [photo, allAlbums] = await Promise.all([getArtistPhoto(name), albums]);
-	const candidates = allAlbums.filter(a => a.artwork);
+	const photoRequest = getArtistPhoto(name);
+	const candidates = (await albums).filter(a => a.artwork);
 	const artwork = (candidates.find(a => a.main_artists.includes(name)) || candidates[0])?.artwork;
-	const cover = artwork ? makeThumbnailURL(artwork, "small") : undefined;
-	return [photo, cover].filter(url => url != undefined);
+	const covers = artwork ? [makeThumbnailURL(artwork, "small")] : [];
+	if (covers.length) {
+		onImages(covers);
+	}
+	const photo = await photoRequest;
+	if (photo && await preload(photo)) {
+		onImages([photo, ...covers]);
+	} else if (!covers.length) {
+		onImages([]);
+	}
+}
+
+function preload(url: string): Promise<boolean> {
+	return new Promise(resolve => {
+		const image = new Image();
+		image.referrerPolicy = "no-referrer";
+		image.onload = () => resolve(true);
+		image.onerror = () => resolve(false);
+		image.src = url;
+	});
 }
 
 // Resolves to undefined when there is no known photo, or when it could not be looked up

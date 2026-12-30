@@ -152,13 +152,14 @@ const otherWorks = computed(() => {
 });
 
 const images = ref<string[]>();
-watchImmediate(artist, async (newArtist) => {
+watchImmediate(artist, newArtist => {
     images.value = undefined;
     if (newArtist) {
-        const newImages = await getArtistImages(newArtist.name, newArtist.albums);
-        if (artist.value === newArtist) {
-            images.value = newImages;
-        }
+        getArtistImages(newArtist.name, newArtist.albums, newImages => {
+            if (artist.value === newArtist) {
+                images.value = newImages;
+            }
+        });
     }
 });
 
