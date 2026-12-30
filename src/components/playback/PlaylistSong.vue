@@ -6,7 +6,7 @@
                 class="text-ls-600 dark:text-ds-300 translate-x-1.5 xl:translate-x-0" />
         </div>
         <SongListRow :path="entry.path" :compact="compact" :index="index" :selected="selected" :focused="focused"
-            :is-current="isCurrent" simple />
+            :is-current="isCurrent" simple show-comment />
         <MenuButton v-if="isTouch" @click.stop="emit('menu', $event)" />
     </div>
 </template>

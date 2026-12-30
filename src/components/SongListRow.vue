@@ -6,16 +6,22 @@
         </div>
         <div v-if="isTinyScreen" class="grow basis-0 min-w-0">
             <div v-if="song && isMobile" class="text-sm leading-tight">
-                <div v-text="formatTitle(song)" class="truncate" />
+                <div class="flex items-center">
+                    <div v-text="formatTitle(song)" class="truncate" />
+                    <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0 !h-4" />
+                </div>
                 <div v-text="formatArtists(song.artists || song.album_artists || ['Unknown Artist'])" class="truncate text-xs"
                     :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" />
             </div>
-            <div v-else-if="song && simple" v-text="`${artistNames} - ${formatTitle(song)}`"
-                :title="`${artistNames} - ${formatTitle(song)}`" :class="wrapClass" />
-            <div v-else-if="song" :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
-                {{ formatTrackShort(song) }}
-                <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
-                    :class="selected ? '' : 'text-ls-400 dark:text-ds-600'" />
+            <div v-else-if="song" class="flex items-center">
+                <div v-if="simple" v-text="`${artistNames} - ${formatTitle(song)}`"
+                    :title="`${artistNames} - ${formatTitle(song)}`" :class="wrapClass" />
+                <div v-else :title="formatTrackShort(song) + (labels ? ` · ${labels}` : '')" :class="wrapClass">
+                    {{ formatTrackShort(song) }}
+                    <span v-if="labels" v-text="`· ${labels}`" data-pw="song-label"
+                        :class="selected ? '' : 'text-ls-400 dark:text-ds-600'" />
+                </div>
+                <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0" />
             </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
@@ -28,12 +34,14 @@
             <span v-if="song && song.track_number"> {{ formatTrackNumber(song) }}.</span>
         </div>
         <div v-if="!isTinyScreen" class="grow basis-0 min-w-0 pr-4">
-            <div v-if="song" :class="wrapClass"
-                :title="formatTitle(song) + (otherArtists ? ` (${otherArtists})` : '')">
-                {{ formatTitle(song) }}
-                <span v-if="otherArtists" :class="selected ? '' : 'text-ls-400 dark:text-ds-600'">
-                    ({{ otherArtists }})
-                </span>
+            <div v-if="song" class="flex items-center">
+                <div :class="wrapClass" :title="formatTitle(song) + (otherArtists ? ` (${otherArtists})` : '')">
+                    {{ formatTitle(song) }}
+                    <span v-if="otherArtists" :class="selected ? '' : 'text-ls-400 dark:text-ds-600'">
+                        ({{ otherArtists }})
+                    </span>
+                </div>
+                <CommentNote v-if="comment" :comment="comment" class="ml-1 shrink-0" />
             </div>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>
@@ -41,7 +49,7 @@
             <div v-if="labels" v-text="labels" :title="labels" data-pw="song-label"
                 :class="[wrapClass, selected ? '' : 'text-ls-500 dark:text-ds-500']" />
         </div>
-        <div v-if="!simple" class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-file-type" title="File type"
+        <div class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-file-type" title="File type"
             :class="selected ? '' : 'text-ls-500 dark:text-ds-500'">
             <span v-if="song" v-text="getFileType(path)" />
         </div>
@@ -62,6 +70,7 @@ import { useMediaQuery } from "@vueuse/core";
 import { Song } from "@/api/dto";
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from '@/components/AlbumArt.vue';
+import CommentNote from '@/components/library/CommentNote.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@/format';
 import { getFileType } from '@/file-types';
 import { getLabel, useLabelRequests } from '@/labels';
@@ -79,7 +88,8 @@ const props = defineProps<{
     focused: boolean,
     isCurrent?: boolean,
     showBpm?: boolean,
-    // Only the artwork, artists, title and duration
+    showComment?: boolean,
+    // Only the artwork, artists, title, file type and duration
     simple?: boolean,
 }>();
 
@@ -88,7 +98,8 @@ const isTinyScreen = useMediaQuery("(width < 80rem)");
 
 const song = computed(() => songs.cache.get(props.path));
 
-const tags = useSongTags(() => props.showBpm ? props.path : "");
+const tags = useSongTags(() => props.showBpm || props.showComment ? props.path : "");
+const comment = computed(() => props.showComment ? tags.value.comment : "");
 
 useLabelRequests(() => song.value && !props.simple ? [song.value] : []);
 const labels = computed(() => song.value ? getLabel(song.value) : "");
@@ -121,13 +132,9 @@ const rowClass = computed(() => {
     let background;
     if (props.selected) {
         background = "bg-accent-100 dark:bg-accent-900";
-    } else if (props.compact) {
-        background = isOdd ? "bg-ls-50 hover:bg-ls-100 dark:bg-ds-800/30 dark:hover:bg-ds-700/30" : "bg-ls-0 hover:bg-ls-100 dark:bg-ds-900/30 dark:hover:bg-ds-700/30";
     } else {
-        background = [
-            "bg-gradient-to-r from-ls-0/0 dark:from-ds-900/0 to-[50px] hover:to-ls-100 dark:hover:to-ds-700/20",
-            isOdd ? "to-ls-50 dark:to-ds-800/20" : "to-ls-0 dark:to-ds-900/20",
-        ];
+        // Tinted with the accent color, so that it suits every theme
+        background = ["hover:bg-accent-500/20", isOdd ? "bg-accent-500/10" : ""];
     }
 
     let text;

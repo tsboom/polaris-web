@@ -31,7 +31,7 @@
         </div>
 
         <div v-show="songs?.length" data-pw="saved-playlist-songs" class="flex flex-col min-h-0">
-            <SongList v-model="songs" :compact="preferences.savedPlaylistDisplayMode == 'compact'" invert-stripes show-bpm />
+            <SongList v-model="songs" :compact="preferences.savedPlaylistDisplayMode == 'compact'" invert-stripes show-bpm show-comment />
         </div>
 
         <div v-if="songs?.length" />

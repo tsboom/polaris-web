@@ -12,7 +12,7 @@
                 <slot :path="item.data.key" :index="item.index + +!!invertStripes"
                     :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key">
                     <SongListRow :path="item.data.key" :index="item.index + +!!invertStripes" :compact="compact"
-                        :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key" :show-bpm="showBpm" />
+                        :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key" :show-bpm="showBpm" :show-comment="showComment" />
                 </slot>
                 <MenuButton v-if="isTouch" @click.stop="onSongRightClicked($event, item.data.key)" />
                 </div>
@@ -52,6 +52,7 @@ const songs = useSongsStore();
 
 const props = defineProps<{
     showBpm?: boolean,
+    showComment?: boolean,
     compact: boolean,
     invertStripes?: boolean,
     // For rows which don't all have the same height
