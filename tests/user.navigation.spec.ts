@@ -25,3 +25,15 @@ for (const [name, width, height] of [["small phone", 320, 568], ["sideways phone
         await expect(page).toHaveURL(/#\/genres$/);
     });
 }
+
+test("Headings and names of folders are bold", async ({ page }) => {
+    for (const [url, title] of [["files", "Files"], ["artists", "Artists"], ["albums", "Albums"], ["genres", "Genres"], ["playlists", "Playlists"], ["settings/preferences", "Settings"]]) {
+        await page.goto(`/#/${url}`);
+        await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCSS('font-weight', '700');
+    }
+
+    await page.goto("/#/files");
+    const folder = page.getByTestId('node').first();
+    await expect(folder.locator('.material-icons-round').last()).toHaveText('folder');
+    await expect(folder.locator('span[title]')).toHaveCSS('font-weight', '700');
+});

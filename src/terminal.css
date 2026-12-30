@@ -340,7 +340,7 @@ html[data-polaris-style="terminal"] {
 
     & .term-title {
         color: var(--term-violet);
-        font-weight: 600;
+        font-weight: 700;
     }
 
     & h2.term-title {

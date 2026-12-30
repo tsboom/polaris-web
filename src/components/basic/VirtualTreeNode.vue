@@ -8,7 +8,7 @@
             <Icon :name="expanded ? 'expand_more' : 'chevron_right'" v-else :class="iconClass" class="-mt-0.5" />
         </button>
         <Icon :name="node.icon || ''" :class="iconClass" class="mr-2" />
-        <span v-text="props.node.label" :title="props.node.label" class="text-nowrap touch:grow touch:min-w-0 touch:whitespace-normal touch:line-clamp-2 touch:text-[0.8125rem] touch:leading-4 touch:[overflow-wrap:anywhere]" />
+        <span v-text="props.node.label" :title="props.node.label" :class="{ 'font-bold': !node.leaf }" class="text-nowrap touch:grow touch:min-w-0 touch:whitespace-normal touch:line-clamp-2 touch:text-[0.8125rem] touch:leading-4 touch:[overflow-wrap:anywhere]" />
         <MenuButton v-if="isTouch" class="touch:h-10" @click.stop="emit('node-menu', $event)" />
     </div>
 </template>

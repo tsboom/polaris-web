@@ -15,7 +15,7 @@
 					</div>
 					<div class="grow self-stretch flex flex-col gap-2 pb-3 border-b border-ls-200 dark:border-ds-700">
 						<div>
-							<span v-text="`${albumKey.name}`" class="text-md text-ls-700 dark:text-ds-300" />
+							<span v-text="`${albumKey.name}`" class="text-md font-bold text-ls-700 dark:text-ds-300" />
 							<span v-if="details?.year" v-text="` (${details.year})`"
 								class="text-xs italic text-ls-400 dark:text-ds-500" />
 						</div>
