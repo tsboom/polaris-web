@@ -600,6 +600,17 @@ html[data-polaris-style="terminal"] {
         box-shadow: inset 0 0 0 1px var(--term-frame);
     }
 
+    /* Dropdowns have the same text as the buttons next to them */
+    & [aria-haspopup="listbox"],
+    & [role="listbox"]:has(> [role="option"]) {
+        font-size: 0.875rem;
+        line-height: 1.5rem;
+    }
+
+    & [aria-haspopup="listbox"] {
+        font-weight: 600;
+    }
+
     & [data-pw="toggle-playlist"] {
         top: 0.75rem;
         left: 1.5rem;
