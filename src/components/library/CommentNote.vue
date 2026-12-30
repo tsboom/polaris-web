@@ -5,8 +5,8 @@
         <Icon name="sticky_note_2" class="!text-lg !leading-none" />
         <Teleport to="body" v-if="position">
             <!-- The comment itself is on the icon's label -->
-            <div data-pw="comment-popup" aria-hidden="true" :style="position" class="fixed z-[200] pointer-events-none
-                w-max max-w-[min(20rem,80vw)] max-h-[45vh] overflow-hidden p-3 rounded-md rounded-br-none
+            <div ref="popup" data-pw="comment-popup" aria-hidden="true" :style="position" class="fixed z-[200] pointer-events-none
+                w-max max-w-[min(20rem,80vw)] max-h-[45vh] overflow-hidden p-3 rounded-md rounded-bl-none
                 whitespace-pre-line [overflow-wrap:anywhere] text-sm
                 shadow-lg bg-amber-100 text-amber-950 ring-1 ring-amber-300" v-text="comment" />
         </Teleport>
@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import Icon from "@/components/basic/Icon.vue";
-import { CSSProperties, ref, useTemplateRef, watch } from 'vue';
+import { CSSProperties, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { vOnClickOutside } from '@vueuse/components';
 
 import { useTouch } from '@/layout';
@@ -23,6 +23,7 @@ import { useTouch } from '@/layout';
 const props = defineProps<{ comment: string }>();
 
 const icon = useTemplateRef("icon");
+const popup = useTemplateRef("popup");
 const position = ref<CSSProperties>();
 
 watch(() => props.comment, () => position.value = undefined);
@@ -41,20 +42,27 @@ function hide() {
     position.value = undefined;
 }
 
-// Opens towards whichever side of the window has more space
-function show() {
+// Opens to the right, and up or down depending on which side of the window has more space
+async function show() {
     if (!icon.value) {
         return;
     }
-    const { left, right, top, bottom } = icon.value.getBoundingClientRect();
+    const { left, top, bottom } = icon.value.getBoundingClientRect();
     const gap = 4;
-    position.value = {
-        ...(right > window.innerWidth / 2
-            ? { right: `${window.innerWidth - right}px` }
-            : { left: `${left}px` }),
-        ...(bottom > window.innerHeight / 2
-            ? { bottom: `${window.innerHeight - top + gap}px` }
-            : { top: `${bottom + gap}px` }),
-    };
+    const vertical = bottom > window.innerHeight / 2
+        ? { bottom: `${window.innerHeight - top + gap}px` }
+        : { top: `${bottom + gap}px` };
+    position.value = { left: `${left}px`, ...vertical };
+
+    // Moves left only as far as needed to stay inside the window
+    await nextTick();
+    if (!popup.value || !position.value) {
+        return;
+    }
+    const margin = 8;
+    const maxLeft = document.documentElement.clientWidth - popup.value.offsetWidth - margin;
+    if (left > maxLeft) {
+        position.value = { left: `${Math.max(margin, maxLeft)}px`, ...vertical };
+    }
 }
 </script>
