@@ -121,6 +121,20 @@ test("the number of each page is in front of its name", async ({ page }) => {
     expect(number!.x + number!.width).toBeLessThan(name!.x);
 });
 
+test("the menu has icons", async ({ page }) => {
+    for (const [menu, viewport] of [["sidebar", { width: 1280, height: 800 }], ["mobile-navigation", { width: 390, height: 844 }], ["mobile-navigation", { width: 844, height: 390 }]] as const) {
+        await page.setViewportSize(viewport);
+        await page.goto("/#/albums");
+        for (const id of ['search', 'files', 'artists', 'albums', 'playlists', 'genres', 'settings']) {
+            const icon = page.getByTestId(menu).getByTestId(id).locator('.material-icons-round');
+            await expect(icon).toBeVisible();
+            expect(await icon.evaluate(e => getComputedStyle(e).fontFamily)).toContain('Material Icons');
+            // The name of the icon would be wider
+            expect((await icon.boundingBox())!.width).toBeLessThan(40);
+        }
+    }
+});
+
 test("the player has a title bar that moves with the music and shows loading", async ({ page }) => {
     let isSlow = true;
     await page.route(/api\/audio\/(?!.*original)/, async route => {

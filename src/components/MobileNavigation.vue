@@ -8,7 +8,7 @@
 				rail ? 'min-h-11 short:min-h-9 grow max-h-14' : 'h-12 basis-0 grow min-w-0',
 				item.current ? 'text-accent-600 dark:text-accent-500' : 'text-ls-500 dark:text-ds-400',
 			]">
-			<Icon :name="item.icon" />
+			<Icon real :name="item.icon" />
 			<span v-text="item.label" />
 		</button>
 	</nav>
