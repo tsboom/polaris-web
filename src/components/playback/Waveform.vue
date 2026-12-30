@@ -1,5 +1,6 @@
 <template>
-    <div ref="root" class="cursor-pointer relative" draggable="true" @click="seekToCursor" @dragstart="onDragStart"
+    <div ref="root" class="cursor-pointer relative touch:touch-none" :draggable="!isTouch" @click="seekToCursor"
+        @touchstart.passive="beginDrag" @touchend="endDrag" @touchcancel="endDrag" @dragstart="onDragStart"
         @dragend="endDrag">
         <!--
          Preferably, we would draw a single white waveform canvas. We would then
@@ -25,8 +26,10 @@ import { refDebounced, useCssVar, useElementSize, useMouseInElement, watchPausab
 import { Peaks } from '@/api/dto';
 import { get_peaks } from '@/api/endpoints';
 import { blankElement } from '@/dnd';
+import { useTouch } from '@/layout';
 import { usePreferencesStore } from '@/stores/preferences';
 
+const isTouch = useTouch();
 const preferences = usePreferencesStore();
 
 const props = defineProps<{
@@ -59,7 +62,7 @@ function onDragStart(event: DragEvent) {
 }
 
 function seekToCursor() {
-    emit("seek", props.duration * mouseX.value / width.value);
+    emit("seek", props.duration * Math.max(0, Math.min(mouseX.value / width.value, 1)));
 }
 
 watch(() => props.path, endDrag);

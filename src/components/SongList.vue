@@ -4,13 +4,16 @@
             <Draggable v-for="item in virtualItems" :key="item.index" :allow-pointer-events-inside="true"
                 @draggable-start="onDragStart($event, item.data.key)"
                 :make-payload="() => new DndPayloadPaths(selection.map(s => s.key))" :style="`height: ${getItemHeight(item.index)}px`"
-                @click="(e: MouseEvent) => clickItem(e, item.data)" @dblclick="onSongDoubleClicked(item.data.key)"
+                @click="(e: MouseEvent) => onSongClicked(e, item.data)" @dblclick="!isTouch && playSong(item.data.key)"
                 @contextmenu="(e: MouseEvent) => onSongRightClicked(e, item.data.key)">
+                <div class="h-full flex items-center">
                 <slot :path="item.data.key" :index="item.index + +!!invertStripes"
                     :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key">
                     <SongListRow :path="item.data.key" :index="item.index + +!!invertStripes" :compact="compact"
                         :selected="selectedKeys.has(item.data.key)" :focused="focusedKey == item.data.key" />
                 </slot>
+                <MenuButton v-if="isTouch" @click.stop="onSongRightClicked($event, item.data.key)" />
+                </div>
                 <template #drag-preview="{ payload }">
                     <div class="flex items-center gap-2">
                         <span v-text="'audiotrack'" class="material-icons-round" />
@@ -32,8 +35,10 @@ import { DndPayloadPaths } from '@/dnd';
 import useMultiselect from '@/multiselect';
 import ContextMenu, { ContextMenuItem } from '@/components/basic/ContextMenu.vue';
 import Draggable from '@/components/basic/Draggable.vue';
+import MenuButton from '@/components/basic/MenuButton.vue';
 import SongListRow from '@/components/SongListRow.vue';
 import { saveScrollState, useHistory } from '@/history';
+import { getSongHeight, useTouch } from '@/layout';
 import { usePlaybackStore } from '@/stores/playback';
 import { useSongsStore } from '@/stores/songs';
 import { makeAlbumURLFromSongPaths, makeSongURL } from '@/router';
@@ -54,11 +59,12 @@ const paths = defineModel<string[]>({ required: true });
 const items = computed(() => paths.value.map(p => ({ key: p })));
 
 
-const itemHeight = computed(() => props.compact ? 32 : 48);
+const isTouch = useTouch();
+const itemHeight = computed(() => getSongHeight(props.compact, isTouch.value));
 
 function getItemHeight(index: number) {
     const path = paths.value[index];
-    return (path != undefined && props.getRowHeight?.(path)) || itemHeight.value;
+    return Math.max((path != undefined && props.getRowHeight?.(path)) || 0, props.getRowHeight && !isTouch.value ? 0 : itemHeight.value) || itemHeight.value;
 }
 
 const overscan = 1;
@@ -128,7 +134,14 @@ function onDragStart(event: DragEvent, path: string) {
     }
 }
 
-function onSongDoubleClicked(path: string) {
+function onSongClicked(event: MouseEvent, item: { key: string }) {
+    clickItem(event, item);
+    if (isTouch.value) {
+        playSong(item.key);
+    }
+}
+
+function playSong(path: string) {
     playback.clear();
     playback.stop();
     playback.queueTracks([path]);

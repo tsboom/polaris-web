@@ -1,22 +1,38 @@
 <template>
 	<div data-pw="player"
-		class="relative flex flex-col gap-y-8 justify-center items-stretch min-h-0 lg:flex-row lg:items-center p-4 lg:px-8 bg-ls-0 dark:bg-ds-900 whitespace-nowrap">
+		class="relative flex flex-col justify-center items-stretch min-h-0 bg-ls-0 dark:bg-ds-900 whitespace-nowrap" :class="{
+			'lg:flex-row lg:items-center p-4 lg:px-8 gap-y-8': mode == 'bar',
+			'p-4 pt-14 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
+		}">
 		<audio ref="htmlAudio" v-if="audioURL" v-bind:src="audioURL" @timeupdate="onTimeUpdate" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
-		<PlayerAlbum :mini-player="isMiniPlayer" class="lg:basis-80 min-w-0 min-h-0 lg:grow shrink" />
+		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :error="error" :progress="trackProgress" @play="play"
+			@pause="pause" @next="skipNext" />
+		<template v-else>
+		<div v-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
+			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
+				data-pw="close-player" @click="closePlayer" />
+			<Button icon="queue_music" severity="tertiary" size="lg" title="Show playlist" aria-label="Show playlist"
+				data-pw="open-queue" @click="router.push('/queue')" />
+		</div>
+		<PlayerAlbum :mini-player="isMiniPlayer" class="lg:basis-80 min-w-0 min-h-0 lg:grow shrink short:row-span-2 short:h-full short:justify-center" />
 		<PlayerSong :mini-player="isMiniPlayer" :seconds-played="secondsPlayed" :duration="duration"
 			:progress="trackProgress" @seek="seekTo" class="lg:grow-[8] lg:basis-80 min-w-32 lg:mx-8 xl:mx-16" />
 		<PlayerControls class="lg:basis-80 lg:min-w-0 lg:grow lg:shrink" v-model:volume="volume" :paused="paused"
 			:buffering="buffering" :error="error" @play="play" @pause="pause" @previous="skipPrevious"
 			@next="skipNext" />
+		</template>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, Ref, ref, useTemplateRef, watch } from "vue";
 import { useMediaQuery } from "@vueuse/core";
+import { useRouter } from "vue-router";
 
 import { makeAudioURL, makeThumbnailURL } from "@/api/endpoints";
+import Button from "@/components/basic/Button.vue";
+import MiniPlayer from "@/components/playback/MiniPlayer.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
@@ -25,7 +41,13 @@ import { usePlaybackStore } from "@/stores/playback";
 import { useTimeoutPoll } from "@vueuse/core";
 import { formatSong, getFileExtension, getPathTail } from "@/format";
 
+const router = useRouter();
 const playback = usePlaybackStore();
+
+defineProps<{
+	// Respectively: along the bottom of large screens, along the bottom of small screens, and filling small screens
+	mode: "bar" | "mini" | "full",
+}>();
 
 const isMiniPlayer = useMediaQuery("(width < 64rem)");
 
@@ -95,6 +117,10 @@ function playFromStart() {
 			// https://developer.chrome.com/blog/play-request-was-interrupted/
 			// This .play() promise will be rejected if we skip to a different
 			// song while it is in progress.
+			if (e instanceof DOMException && e.name == "NotAllowedError") {
+				// Phones may insist on the play button itself being tapped
+				paused.value = true;
+			}
 		}
 	});
 }
@@ -129,6 +155,14 @@ async function skipNext() {
 	const newTrack = await playback.next();
 	if (newTrack?.key == oldTrack?.key) {
 		playFromStart();
+	}
+}
+
+function closePlayer() {
+	if (history.state?.back) {
+		router.back();
+	} else {
+		router.push("/files");
 	}
 }
 

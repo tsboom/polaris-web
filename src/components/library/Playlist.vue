@@ -13,7 +13,7 @@
             :editable="!owner" class="mb-6 -mt-3 shrink-0" />
 
         <div v-if="playlist" data-pw="playlist-info"
-            class="mb-8 -mt-2 min-h-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            class="mb-4 lg:mb-8 -mt-2 min-h-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <div class="text-sm text-ls-500 dark:text-ds-400" :title="playlist.created_at ? `Created ${formatDate(playlist.created_at)}` : undefined"
                 v-text="info" />
             <Toggle v-if="playlist.owner && !owner" :model-value="!playlist.is_public"
@@ -22,7 +22,7 @@
                 title="Private playlists can only be seen and played by you" />
         </div>
 
-        <div v-if="songs.length" class="mb-8 basis-10 shrink-0 flex items-center justify-between">
+        <div v-if="songs.length" class="mb-4 lg:mb-8 basis-10 shrink-0 flex items-center justify-between">
             <div class="basis-0 grow max-h-6 mr-6 mt-1.5 overflow-hidden flex flex-wrap gap-2">
                 <Badge v-for="genre of genres" :label="genre" :auto-color="true" @click="onGenreClicked(genre)" />
             </div>
@@ -36,7 +36,7 @@
 
         <div v-if="songs?.length" />
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 
@@ -44,7 +44,7 @@
             Something went wrong while retrieving this playlist.
         </Error>
 
-        <div v-else class="grow flex items-start mt-40 justify-center text-center">
+        <div v-else class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
             <BlankStateFiller icon="music_off">
                 This playlist is empty.
             </BlankStateFiller>

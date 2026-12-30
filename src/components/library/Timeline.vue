@@ -4,7 +4,7 @@
             <div class="flex gap-x-4 items-center">
 
                 <div @click="onAlbumClicked(event.album)"
-                    :class="event.isMainRelease ? 'h-24 w-24 rounded-lg' : 'h-12 w-12 mx-6 rounded-full'" class="
+                    :class="event.isMainRelease ? 'h-16 w-16 lg:h-24 lg:w-24 rounded-lg' : 'h-12 w-12 mx-2 lg:mx-6 rounded-full'" class="
                     shrink-0 overflow-hidden shadow-md
                     cursor-pointer origin-center
                     transition-all ease-out duration-100
@@ -19,7 +19,7 @@
                 </div>
 
                 <div class="flex min-w-0 flex-1 justify-between space-x-4">
-                    <div class="mr-8 flex flex-col text-sm text-ls-500 dark:text-ds-400">
+                    <div class="mr-2 lg:mr-8 flex flex-col text-sm text-ls-500 dark:text-ds-400">
 
                         <p class="whitespace-pre-line leading-6">
 
@@ -60,7 +60,7 @@
                     </div>
                 </div>
             </div>
-            <div v-if="index != events.length - 1" class="h-6 mx-12 my-2 w-px bg-ls-300 dark:bg-ds-600" />
+            <div v-if="index != events.length - 1" class="h-6 mx-8 lg:mx-12 my-2 w-px bg-ls-300 dark:bg-ds-600" />
         </div>
     </div>
 </template>

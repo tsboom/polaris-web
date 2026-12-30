@@ -1,5 +1,5 @@
 <template>
-    <div @dblclick="playback.play(entry)" data-pw="playlist-song" class="flex" :style="{ height: height + 'px' }">
+    <div @click="isTouch && playback.play(entry)" @dblclick="!isTouch && playback.play(entry)" data-pw="playlist-song" class="flex" :style="{ height: height + 'px' }">
         <!-- TODO tooltips -->
         <div class="basis-8 shrink-0 flex justify-center items-center" :class="!compact ? '-translate-x-2' : ''">
             <span v-if="isCurrent"
@@ -7,6 +7,7 @@
         </div>
         <SongListRow :path="entry.path" :compact="compact" :index="index" :selected="selected" :focused="focused"
             :is-current="isCurrent" />
+        <MenuButton v-if="isTouch" @click.stop="emit('menu', $event)" />
     </div>
 </template>
 
@@ -15,6 +16,8 @@ import { computed } from 'vue';
 
 import { PlaylistEntry, usePlaybackStore } from "@/stores/playback";
 import SongListRow from '@/components/SongListRow.vue';
+import MenuButton from '@/components/basic/MenuButton.vue';
+import { useTouch } from '@/layout';
 
 const playback = usePlaybackStore();
 
@@ -27,5 +30,8 @@ const props = defineProps<{
     compact: boolean,
 }>();
 
+const emit = defineEmits<{ "menu": [event: MouseEvent] }>();
+
+const isTouch = useTouch();
 const isCurrent = computed(() => props.entry.key == playback.currentTrack?.key);
 </script>

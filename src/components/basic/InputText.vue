@@ -7,9 +7,9 @@
             <div v-if="icon" class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
                 <span class="material-icons-round text-ls-400" v-text="icon" />
             </div>
-            <input ref="input" v-focus="autofocus" v-model="model" :id="id" :type="password ? 'password' : 'text'"
-                :placeholder="placeholder" :autocomplete="autocomplete" :autofocus="autofocus" :required="required"
-                :class="inputClass" class="w-full rounded-md border-0 py-2 pr-8 shadow-sm text-sm leading-6
+            <input ref="input" v-focus="autofocus && !isTouch" v-model="model" :id="id" :type="password ? 'password' : 'text'"
+                :placeholder="placeholder" :autocomplete="autocomplete" :autocapitalize="autocomplete ? 'none' : undefined" :autofocus="autofocus && !isTouch" :required="required"
+                :class="inputClass" class="w-full rounded-md border-0 py-2 pr-8 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
                 ring-1 ring-inset focus:ring-2 focus:ring-inset 
                 dark:bg-white/5
                 text-ls-900 dark:text-ds-0
@@ -29,7 +29,12 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue';
 
+import { useTouch } from '@/layout';
+
 const input = useTemplateRef("input");
+
+// Focusing brings up the on-screen keyboard, which hides half of the page
+const isTouch = useTouch();
 
 const vFocus = {
     mounted: (el: HTMLElement, binding: { value: any }) => {

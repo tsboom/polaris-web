@@ -3,10 +3,10 @@
         <PageHeader :title="name" back-to="/artists">
             <template #jumbo>
                 <div class="min-w-0 flex items-center gap-6">
-                    <ArtistPhoto :name="name" :image-urls="error ? [] : images" class="size-32 shrink-0 shadow-md"
+                    <ArtistPhoto :name="name" :image-urls="error ? [] : images" class="size-20 lg:size-32 shrink-0 shadow-md"
                         data-pw="artist-photo" />
                     <h3 v-text="name" :title="name"
-                        class="min-w-0 line-clamp-2 text-4xl leading-tight text-ls-500 dark:text-ds-400" />
+                        class="min-w-0 line-clamp-2 text-2xl lg:text-4xl leading-tight text-ls-500 dark:text-ds-400" />
                 </div>
             </template>
             <template #right>
@@ -20,14 +20,14 @@
         <div v-if="artist" class="relative grow flex flex-col min-h-0">
 
             <template v-if="preferences.artistDisplayMode == 'songs'">
-                <Switch class="absolute top-0.5 right-0" v-model="preferences.artistDisplayMode" :items="displayModes"
+                <Switch class="mb-4 justify-end sm:mb-0 sm:absolute sm:top-0.5 sm:right-0" v-model="preferences.artistDisplayMode" :items="displayModes"
                     data-pw="artist-display-mode" />
                 <ArtistSongs :artist="artist.name" :albums="artist.albums" class="grow min-h-0" />
             </template>
 
             <div v-else ref="viewport" class="relative grow -m-4 p-4 mb-0 overflow-y-auto flex flex-col gap-8">
 
-                <Switch class="absolute mt-0.5 top-4 right-4" v-model="preferences.artistDisplayMode"
+                <Switch class="-mb-4 justify-end sm:mb-0 sm:absolute sm:mt-0.5 sm:top-4 sm:right-4" v-model="preferences.artistDisplayMode"
                     :items="displayModes" data-pw="artist-display-mode" />
 
                 <div v-if="preferences.artistDisplayMode != 'timeline' && mainWorks?.length">
@@ -51,7 +51,7 @@
                 </div>
 
                 <Timeline v-if="preferences.artistDisplayMode == 'timeline'" :artist="artist.name"
-                    :albums="artist.albums" class="m-16" />
+                    :albums="artist.albums" class="mt-4 sm:mt-16 lg:m-16" />
 
             </div>
 
@@ -59,7 +59,7 @@
 
         </div>
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 

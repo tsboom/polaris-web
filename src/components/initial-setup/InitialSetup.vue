@@ -1,10 +1,10 @@
 <template>
-	<div class="flex flex-col items-center justify-center bg-ls-50 dark:bg-ds-800">
-		<div class="w-[800px] bg-ls-0 dark:bg-ds-900 p-12 pl-0 flex justify-between items-center rounded-lg shadow">
-			<div class="basis-64 shrink-0 flex items-center justify-center">
-				<img class="w-28 h-28" src="/assets/logo_no_text.svg" />
+	<div class="flex flex-col items-center justify-center p-4 bg-ls-50 dark:bg-ds-800">
+		<div class="w-full max-w-[800px] max-h-full overflow-y-auto bg-ls-0 dark:bg-ds-900 p-6 sm:p-12 sm:pl-0 flex flex-col sm:flex-row gap-6 sm:gap-0 justify-between items-center rounded-lg shadow">
+			<div class="sm:basis-64 shrink-0 flex items-center justify-center">
+				<img class="w-16 h-16 sm:w-28 sm:h-28" src="/assets/logo_no_text.svg" />
 			</div>
-			<div class="grow">
+			<div class="grow min-w-0">
 				<Welcome v-if="step == 'welcome'" v-on:proceed="ackWelcome" />
 				<Mount v-if="step == 'mount'" />
 				<User v-if="step == 'user'" />

@@ -2,7 +2,7 @@
 	<div class="flex flex-col">
 		<PageHeader title="Files" caption="Browse music as a hierarchy of files and folders." />
 
-		<InputText class="mb-8" v-model="filterQuery" id="filter" placeholder="Filter" icon="filter_alt" autofocus
+		<InputText class="mb-4 lg:mb-8" v-model="filterQuery" id="filter" placeholder="Filter" icon="filter_alt" autofocus
 			clearable />
 
 		<div v-show="treeModel.length" class="grow min-h-0 flex flex-col">
@@ -18,10 +18,10 @@
 					v-model="filterTreeModel" @node-double-click="playSong" @node-right-click="onRightClick"
 					@keydown="onKeyDown" @nodes-drag-start="onDragStartFiltered" @nodes-drag="updateDrag"
 					@nodes-drag-end="endDrag" />
-				<div v-else-if="filtering" class="grow flex mt-24 items-start justify-center">
+				<div v-else-if="filtering" class="grow flex mt-24 short:mt-4 items-start justify-center">
 					<Spinner />
 				</div>
-				<div v-else class="grow flex items-start mt-40 justify-center text-center">
+				<div v-else class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
 					<BlankStateFiller icon="filter_alt_off">
 						No files match this filter.
 					</BlankStateFiller>
@@ -33,13 +33,13 @@
 			Something went wrong while listing files.
 		</Error>
 
-		<div v-else-if="!treeModel.length && isReady" class="grow flex items-start mt-40 justify-center text-center">
+		<div v-else-if="!treeModel.length && isReady" class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
 			<BlankStateFiller icon="folder_off" suggestion="collectionSettings">
 				No files found.
 			</BlankStateFiller>
 		</div>
 
-		<div v-else-if="!treeModel.length && isLoading" class="grow flex mt-24 items-start justify-center">
+		<div v-else-if="!treeModel.length && isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
 

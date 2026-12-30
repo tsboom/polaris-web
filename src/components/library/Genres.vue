@@ -3,7 +3,7 @@
         <PageHeader title="Genres" caption="Explore music by genre tags." />
 
         <div v-if="genres && genres.length" class="grow min-h-0 flex flex-col">
-            <InputText class="mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
+            <InputText class="mb-4 lg:mb-8" v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                 clearable />
             <div v-if="filtered.length" ref="viewport" class="flex flex-wrap gap-2 -mx-4 px-4 overflow-y-auto">
                 <Draggable v-for="genre of filtered" :make-payload="() => new DndPayloadGenre(genre.name)"
@@ -17,20 +17,20 @@
                     </template>
                 </Draggable>
             </div>
-            <div v-else class="grow flex mt-40 justify-center text-center">
+            <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="label_off">
                     No genres match this filter.
                 </BlankStateFiller>
             </div>
         </div>
 
-        <div v-else-if="genres && !genres.length" class="grow flex mt-40 justify-center text-center">
+        <div v-else-if="genres && !genres.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
             <BlankStateFiller icon="label_off">
                 No genres found.
             </BlankStateFiller>
         </div>
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 

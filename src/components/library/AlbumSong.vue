@@ -11,7 +11,7 @@
             selected ? 'text-accent-500 dark:text-accent-700' : 'text-ls-500 dark:text-ds-400',
             song.track_number ? '' : 'opacity-0',
         ]" />
-        <div class="z-10 grow min-w-0 mb-2 pb-2 flex gap-3 border-ls-200 dark:border-ds-700" :class="isLast ? 'border-0' : 'border-b'">
+        <div class="z-10 grow min-w-0 mb-2 pb-2 touch:mb-3 touch:pb-3 flex gap-3 touch:gap-1 border-ls-200 dark:border-ds-700" :class="isLast ? 'border-0' : 'border-b'">
             <div class="grow min-w-0 [overflow-wrap:anywhere]">
                 <span v-text="formatTitle(song)"
                     :class="selected ? 'text-accent-700 dark:text-accent-600' : 'text-ls-700 dark:text-ds-300'" />
@@ -20,18 +20,19 @@
                     <span v-text="` (`" />
                     <span v-for="(artist, index) of artists">
                         <span v-text="artist" @click="onArtistClicked($event, artist)"
-                            class="cursor-pointer hover:underline" />
+                            class="cursor-pointer hover:underline touch:pointer-events-none" />
                         <span v-if="index < artists.length - 1" v-text="`, `" />
                     </span>
                     <span v-text="`)`" />
                 </span>
             </div>
-            <div class="basis-6 shrink-0">
+            <div class="basis-6 shrink-0" :class="{ 'hidden sm:block': !comment }">
                 <CommentNote v-if="comment" :comment="comment" />
             </div>
             <div class="basis-12 shrink-0 text-right text-sm leading-6" data-pw="album-song-duration"
                 :class="selected ? 'text-accent-500 dark:text-accent-700' : 'text-ls-500 dark:text-ds-400'"
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />
+            <MenuButton v-if="isTouch" class="-my-2 !h-10" @click.stop="emit('menu', $event)" />
         </div>
     </div>
 </template>
@@ -42,6 +43,8 @@ import { useRouter } from 'vue-router';
 
 import { Song } from '@/api/dto';
 import CommentNote from '@/components/library/CommentNote.vue';
+import MenuButton from '@/components/basic/MenuButton.vue';
+import { useTouch } from '@/layout';
 import { formatDuration, formatTitle, isFakeArtist } from '@/format';
 import { makeArtistURL } from '@/router';
 import { useSongComment } from '@/song-comments';
@@ -56,6 +59,10 @@ const { song } = defineProps<{
 }>();
 
 defineExpose({ song });
+
+const emit = defineEmits<{ "menu": [event: MouseEvent] }>();
+
+const isTouch = useTouch();
 
 const comment = useSongComment(() => song.path);
 

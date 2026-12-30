@@ -3,7 +3,7 @@
         <label v-if="label" :for="id" class="block mb-2 text-sm font-medium leading-6 text-ls-900 dark:text-ds-0"
             v-text="label" />
         <textarea ref="input" v-model="model" :id="id" :rows="rows" :placeholder="placeholder"
-            :aria-label="label || placeholder" class="block w-full rounded-md border-0 py-2 shadow-sm text-sm leading-6
+            :aria-label="label || placeholder" class="block w-full rounded-md border-0 py-2 shadow-sm text-sm touch:text-base leading-6 touch:leading-6
             ring-1 ring-inset focus:ring-2 focus:ring-inset
             bg-ls-0 dark:bg-white/5
             text-ls-900 dark:text-ds-0

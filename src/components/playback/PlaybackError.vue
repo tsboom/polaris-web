@@ -1,5 +1,5 @@
 <template>
-    <div ref="container" class="relative flex items-center" data-pw="playback-error" @mouseenter="hovered = true"
+    <div ref="container" class="lg:relative flex items-center" data-pw="playback-error" @mouseenter="hovered = true"
         @mouseleave="hovered = false" @keydown.esc="pinned = false">
         <button type="button" @click="pinned = !pinned" aria-label="Show playback error" :aria-expanded="visible"
             class="flex rounded-full outline-none focus-visible:ring-2 ring-red-500 dark:ring-red-700">

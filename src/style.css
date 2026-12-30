@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    /* Pulling down on a list must not reload the page, which would stop the music */
+    overscroll-behavior-y: none;
+    /* Tapping twice must not zoom in */
+    touch-action: manipulation;
+}
+
 @font-face {
     font-family: InterVariable;
     font-style: normal;

@@ -5,7 +5,7 @@
             :style="{ height: `${props.items.length * rowHeight}px` }">
             <TransitionGroup :name="isReordering ? 'reorder' : 'drop'" :css="isReordering">
                 <div v-for="item, index of virtualItems" @click="e => clickItem(e, item)" :key="item.key"
-                    :draggable="true" @dragstart="e => onDragStart(e, item)" @dragend="onDragEnd"
+                    :draggable="!isTouch" @dragstart="e => onDragStart(e, item)" @dragend="onDragEnd"
                     class="absolute w-full"
                     :style="{ translate: `0 ${rowOffset(firstVirtualIndex + index)}px`, height: `${itemHeight}px` }">
 
@@ -32,6 +32,9 @@ import { computed, nextTick, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { useCached, useElementSize, useLastChanged, useMouseInElement, useMousePressed, useRafFn, useScroll } from '@vueuse/core';
 
 import useMultiselect from '@/multiselect';
+import { useTouch } from '@/layout';
+
+const isTouch = useTouch();
 
 const { divider = false, ...props } = defineProps<{
     items: T[],

@@ -5,7 +5,7 @@
 
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
-            <div class="mb-8 flex items-center justify-between gap-4">
+            <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
                 <InputText v-if="viewMode == 'all'" class="w-64 xl:w-80" v-model="filter" id="filter"
                     placeholder="Filter" icon="filter_alt" autofocus clearable />
                 <Switch class="ml-auto" v-model="preferences.albumDisplayMode"
@@ -13,7 +13,7 @@
                     data-pw="album-display-mode" />
             </div>
 
-            <div v-if="!filtered.length" class="grow flex mt-40 justify-center text-center">
+            <div v-if="!filtered.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No albums match this filter.
                 </BlankStateFiller>
@@ -38,7 +38,7 @@
 
         </div>
 
-        <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+        <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
             <Spinner />
         </div>
 
@@ -46,7 +46,7 @@
             Something went wrong while listing albums.
         </Error>
 
-        <div v-else-if="isReady && !albums.length" class="grow flex mt-40 justify-center text-center">
+        <div v-else-if="isReady && !albums.length" class="grow flex mt-40 short:mt-4 justify-center text-center">
             <BlankStateFiller icon="music_off" suggestion="collectionSettings">
                 No albums found with more than 4 songs, or longer than 30 minutes.
             </BlankStateFiller>

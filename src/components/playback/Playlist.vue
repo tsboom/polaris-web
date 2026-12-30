@@ -1,6 +1,6 @@
 <template>
 
-	<div class="flex flex-col py-8 pl-8 xl:pl-16 pr-8 bg-ls-0 dark:bg-ds-900">
+	<div class="flex flex-col px-4 pt-4 lg:py-8 lg:pl-8 xl:pl-16 lg:pr-8 bg-ls-0 dark:bg-ds-900">
 
 		<div class="relative flex gap-2">
 			<ScreenFade>
@@ -36,10 +36,10 @@
 
 		<PageHeader :title="playlistName || 'New Playlist'" :actions="pageActions" />
 
-		<div class="mb-8 flex items-center justify-between">
-			<div class="flex gap-4">
-				<Select class="w-40 xl:w-48" v-model="playbackOrder" :options="playbackOrderOptions" />
-				<Button label="Shuffle" severity="secondary" size="base" icon="shuffle" @click="playback.shuffle" />
+		<div class="mb-4 lg:mb-8 flex items-center justify-between gap-2">
+			<div class="flex gap-2 lg:gap-4">
+				<Select class="w-40 min-w-0 xl:w-48" v-model="playbackOrder" :options="playbackOrderOptions" />
+				<Button :label="isMobile ? undefined : 'Shuffle'" title="Shuffle" aria-label="Shuffle" severity="secondary" size="base" icon="shuffle" @click="playback.shuffle" />
 			</div>
 			<!-- TODO tooltips -->
 			<Switch v-model="preferences.playlistDisplayMode"
@@ -47,12 +47,13 @@
 		</div>
 
 		<div data-pw="playlist-songs" class="grow relative min-h-0">
-			<OrderableList ref="orderableList" class="h-full -ml-8 -mr-4 pr-4" :items="playback.playlist"
+			<OrderableList ref="orderableList" class="h-full -ml-4 lg:-ml-8 -mr-4 pr-4 touch:pr-0" :items="playback.playlist"
 				:item-height="itemHeight" :show-drop-preview="activeDnD != undefined && !preferences.playlistCollapsed" @keydown="onKeyDown"
 				@list-reorder="onReorder" @list-delete="playback.removeTracks" @list-drop="onDrop">
 				<template #default="{ item, index, selected, focused }">
 					<PlaylistSong :entry="item" :compact="compact" :height="itemHeight" :index="index"
 						:selected="selected" :focused="focused"
+						@menu="(e: MouseEvent) => onSongRightClicked(e, item)"
 						@contextmenu="(e: MouseEvent) => onSongRightClicked(e, item)" />
 				</template>
 				<template #drop-preview>
@@ -71,7 +72,8 @@
 			<div v-if="!playback.playlist.length"
 				class="pointer-events-none absolute top-0 left-0 bottom-0 right-0 flex items-center justify-center text-center">
 				<BlankStateFiller icon="queue">
-					Make a playlist by dragging music<br />from your collection to here.
+					<template v-if="isTouch">Songs you play or queue<br />will show up here.</template>
+					<template v-else>Make a playlist by dragging music<br />from your collection to here.</template>
 				</BlankStateFiller>
 			</div>
 		</div>
@@ -100,6 +102,7 @@ import OrderableList from '@/components/basic/OrderableList.vue';
 import SidePanel from '@/components/basic/SidePanel.vue';
 import PlaylistSong from '@/components/playback/PlaylistSong.vue';
 import { useDragAndDrop } from '@/dnd';
+import { getSongHeight, useMobileLayout, useTouch } from "@/layout";
 import { makeAlbumURLFromSongPaths, makeSongURL } from "@/router";
 import { usePlaybackStore, PlaylistEntry, PlaybackOrder } from '@/stores/playback';
 import { usePlaylistsStore } from "@/stores/playlists";
@@ -116,10 +119,13 @@ const preferences = usePreferencesStore();
 const router = useRouter();
 const songs = useSongsStore();
 
+const isMobile = useMobileLayout();
+const isTouch = useTouch();
+
 const orderableList = useTemplateRef("orderableList");
 
 const compact = computed(() => preferences.playlistDisplayMode == "compact");
-const itemHeight = computed(() => compact.value ? 32 : 48);
+const itemHeight = computed(() => getSongHeight(compact.value, isTouch.value));
 
 const savingPlaylist = ref(false);
 const playlistName = computed({
@@ -224,12 +230,23 @@ function onSongRightClicked(event: MouseEvent, entry: PlaylistEntry) {
 	contextMenu.value?.show(event);
 }
 
+function playNext(entries: PlaylistEntry[]) {
+	const others = playback.playlist.filter(e => !entries.includes(e));
+	const currentIndex = others.findIndex(e => e.key == playback.currentTrack?.key);
+	playback.reorder(entries, currentIndex + 1);
+}
+
 const contextMenu = useTemplateRef("contextMenu");
 const contextMenuItems = computed(() => {
 	const selection = orderableList.value?.selection || [];
 	const items: ContextMenuItem[] = [
 		{ label: "Remove", shortcut: "Del", action: () => { playback.removeTracks(selection) } },
 	];
+
+	// Without a mouse, songs can't be dragged to another spot
+	if (isTouch.value && playback.currentTrack && !selection.some(s => s.key == playback.currentTrack?.key)) {
+		items.unshift({ label: "Play Next", action: () => { playNext(selection) } });
+	}
 
 	const selectedSongs = selection.map(s => s.path);
 	const albumURL = makeAlbumURLFromSongPaths(selectedSongs);

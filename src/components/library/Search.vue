@@ -2,7 +2,7 @@
 	<div class="flex flex-col">
 		<PageHeader title="Search" caption="Find music by querying song metadata." />
 
-		<div class="mb-8 flex gap-2">
+		<div class="mb-4 lg:mb-8 flex gap-2">
 			<InputText class="grow" v-model="query" id="search" placeholder="Search" icon=" search" autofocus
 				clearable />
 			<Button icon="menu_book" label="Help" severity="tertiary" @click="showHelp = true" />
@@ -30,13 +30,13 @@
 
 		<div v-if="songPaths.length" />
 
-		<div v-else-if="query.trim().length < 2" class="grow flex items-start mt-40 justify-center text-center">
+		<div v-else-if="query.trim().length < 2" class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
 			<BlankStateFiller icon="manage_search">
 				Type a search query to get started.
 			</BlankStateFiller>
 		</div>
 
-		<div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+		<div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
 
@@ -44,7 +44,7 @@
 			Something went wrong while searching for songs. Please verify the query syntax is correct.
 		</Error>
 
-		<div v-else class="grow flex items-start mt-40 justify-center text-center">
+		<div v-else class="grow flex items-start mt-40 short:mt-4 justify-center text-center">
 			<BlankStateFiller icon="search_off">
 				No songs found for this query.
 			</BlankStateFiller>

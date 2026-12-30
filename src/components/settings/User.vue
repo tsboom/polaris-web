@@ -11,7 +11,7 @@
                 <div v-text="user.name" class="font-medium text-ls-600 dark:text-ds-300" />
             </div>
 
-            <div class="relative flex gap-4 justify-end">
+            <div class="relative flex flex-wrap gap-4 lg:justify-end">
                 <Button label="Change Password" icon="key" severity="secondary" size="base"
                     @click="editingPassword = true" />
                 <Button label="Delete User" icon="delete" severity="danger" size="base" data-pw="delete-user"
@@ -22,7 +22,7 @@
                 </ScreenFade>
 
                 <Transition appear name="slide">
-                    <div v-if="editingPassword" v-on-click-outside="cancelPasswordChange" class="z-10 absolute right-0 -bottom-2 w-80 translate-y-full
+                    <div v-if="editingPassword" v-on-click-outside="cancelPasswordChange" class="z-10 absolute left-0 sm:left-auto sm:right-0 -bottom-2 w-80 max-w-full translate-y-full
 							rounded-md
 							bg-ls-0 dark:bg-ds-950
 							shadow-lg shadow-accent-600/20	

@@ -3,13 +3,13 @@
 		<Section class="flex flex-col gap-8">
 			<Select v-model="theme" label="Theme" :options="themeOptions" data-pw="theme" class="w-48" />
 			<Slider v-model="preferences.accentBaseHue" label="Accent Hue" size="lg" :min="0" :max="360"
-				data-pw="accent-hue" class="w-80">
+				data-pw="accent-hue" class="w-full max-w-80">
 				<template #fill>
 					<div class="absolute h-full w-full rounded-full" :style="hueScale" />
 				</template>
 			</Slider>
 			<Slider v-model="preferences.accentChromaMultiplier" label="Accent Saturation" size="lg"
-				:min="minChromaMultiplier" :max="maxChromaMultiplier" data-pw="accent-saturation" class="w-80">
+				:min="minChromaMultiplier" :max="maxChromaMultiplier" data-pw="accent-saturation" class="w-full max-w-80">
 				<template #fill>
 					<div class="absolute h-full w-full rounded-full" :style="chromaScale" />
 				</template>

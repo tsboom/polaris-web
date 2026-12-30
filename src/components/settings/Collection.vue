@@ -1,7 +1,7 @@
 <template>
 	<div class="grow overflow-y-auto -mx-4 px-4">
 		<div v-if="!settings || !mountDirs.fetchedInitialState || !indexStatus"
-			class="grow flex mt-24 items-start justify-center">
+			class="grow flex mt-24 short:mt-4 items-start justify-center">
 			<Spinner />
 		</div>
 

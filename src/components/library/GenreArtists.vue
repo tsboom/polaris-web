@@ -11,7 +11,7 @@
             </div>
             <ArtistList ref="list" v-if="filteredArtists.length" :artists="filteredArtists" :list-mode="displayMode"
                 class="-mx-4 px-4" />
-            <div v-else class="grow flex mt-40 justify-center text-center">
+            <div v-else class="grow flex mt-40 short:mt-4 justify-center text-center">
                 <BlankStateFiller icon="filter_alt_off">
                     No artists match this filter.
                 </BlankStateFiller>
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div v-else-if="isLoading" class="grow flex mt-24 items-start justify-center">
+    <div v-else-if="isLoading" class="grow flex mt-24 short:mt-4 items-start justify-center">
         <Spinner />
     </div>
 
@@ -27,7 +27,7 @@
         Something went wrong while listing artists.
     </Error>
 
-    <div v-else-if="artists" class="grow flex mt-40 justify-center text-center">
+    <div v-else-if="artists" class="grow flex mt-40 short:mt-4 justify-center text-center">
         <BlankStateFiller icon="person_off">
             No artists found.
         </BlankStateFiller>

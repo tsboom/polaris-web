@@ -17,12 +17,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useElementSize, useScroll } from '@vueuse/core';
 
 import { AlbumHeader } from '@/api/dto';
 import AlbumGridCell from '@/components/library/AlbumGridCell.vue';
-import { useGridColumns } from '@/grid';
+import { useGridColumns, useGridGap } from '@/grid';
 
 const props = defineProps<{
     albums: AlbumHeader[],
@@ -30,8 +30,7 @@ const props = defineProps<{
     maxRows?: number,
 }>();
 
-const gapSize = ref(32);
-
+const gapSize = useGridGap();
 const numColumns = useGridColumns();
 const cellSize = computed(() =>
     numColumns.value <= 3 ? "lg" : "md",

@@ -3,9 +3,9 @@
         <div :list="visibleNodes" v-bind="containerProps" @keydown="onKeyDown" class="h-full">
             <div v-bind="wrapperProps" ref="virtualList" tabindex="-1" class="outline-none">
                 <VirtualTreeNode v-for="node in virtualNodes" :style="`height: ${itemHeight}px`" :node="node.data"
-                    tabindex="-1" @node-toggle="toggleNode" @click="clickNode($event, node.data)"
+                    tabindex="-1" @node-toggle="toggleNode" @click="onNodeClick($event, node.data)" @node-menu="onNodeRightClick($event, node.data)"
                     @contextmenu="onNodeRightClick($event, node.data)" @dblclick="onNodeDoubleClick($event, node.data)"
-                    draggable="true" @dragstart="onDragStart($event, node.data)" @drag="onDrag($event)"
+                    :draggable="!isTouch" @dragstart="onDragStart($event, node.data)" @drag="onDrag($event)"
                     @dragend="onDragEnd($event)" :expanded="expandedKeys.has(node.data.key)"
                     :focused="focusedKey == node.data.key" :selected="selectedKeys.has(node.data.key)">
                 </VirtualTreeNode>
@@ -31,6 +31,7 @@ import { vOnClickOutside } from "@vueuse/components";
 import VirtualTreeNode from "@/components/basic/VirtualTreeNode.vue";
 import { saveScrollState, useHistory } from '@/history';
 import useMultiselect from '@/multiselect';
+import { useTouch } from '@/layout';
 
 export interface Node {
     depth: number,
@@ -41,7 +42,8 @@ export interface Node {
     loading?: boolean,
 }
 
-const itemHeight = ref(36);
+const isTouch = useTouch();
+const itemHeight = ref(isTouch.value ? 48 : 36);
 
 const nodes = defineModel<T[]>({ required: true });
 
@@ -133,7 +135,20 @@ function toggleNode(node: T) {
     virtualList.value?.focus();
 }
 
+function onNodeClick(event: MouseEvent, node: T) {
+    clickNode(event, node);
+    if (isTouch.value) {
+        activateNode(node);
+    }
+}
+
 function onNodeDoubleClick(event: MouseEvent, node: T) {
+    if (!isTouch.value) {
+        activateNode(node);
+    }
+}
+
+function activateNode(node: T) {
     if (!node.leaf) {
         toggleNode(node);
     }

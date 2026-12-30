@@ -1,7 +1,7 @@
 <template>
     <div class="flex gap-2">
         <div v-for="item of items" @click="onItemClicked(item)">
-            <div class="flex flex-1 p-1.5 items-center justify-center rounded-md font-semibold"
+            <div class="flex flex-1 p-1.5 touch:p-2.5 items-center justify-center rounded-md font-semibold"
                 :class="itemClass(item)">
                 <span v-text="item.icon" class="material-icons-round" />
             </div>

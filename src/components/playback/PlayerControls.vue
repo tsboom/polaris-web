@@ -1,5 +1,5 @@
 <template>
-    <div class="flex gap-4 items-center justify-center lg:justify-end">
+    <div class="relative lg:static flex gap-4 items-center justify-center lg:justify-end">
         <PlaybackError v-if="error" :error="error" />
         <Spinner v-else-if="debouncedBuffering" class="text-ls-700 dark:text-ls-500" />
         <div class="flex gap-2 items-center">
@@ -34,7 +34,7 @@
 
         </div>
 
-        <div class="flex items-center gap-0.5">
+        <div v-if="canSetVolume" class="flex items-center gap-0.5">
             <span @click="toggleMute" class="cursor-pointer material-icons-round"
                 :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
                 {{ isQuiet ? 'volume_mute' : 'volume_down' }}
@@ -69,6 +69,13 @@ const emit = defineEmits<{
     "pause": [],
     "play": [],
 }>();
+
+// iPhones and iPads only let their own buttons change the volume
+const canSetVolume = (() => {
+    const audio = new Audio();
+    audio.volume = 0.5;
+    return audio.volume == 0.5;
+})();
 
 const debouncedVolume = refDebounced(volume, 100);
 const savedVolume = ref(volume.value);
