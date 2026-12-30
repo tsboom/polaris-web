@@ -1,6 +1,6 @@
 <template>
-    <!-- Like the title bars of old computers. Mostly decoration: screen readers get the name of the region instead. -->
-    <div class="term-titlebar" :class="{ 'is-moving': moving, 'is-loading': loading, 'is-full': size == 'full', 'is-mini': size == 'mini' }" :aria-hidden="size == 'bar'" data-pw="title-bar"
+    <!-- Like the title bars of old computers. Screen readers get the name of the region instead of its text. -->
+    <div class="term-titlebar" :class="{ 'is-moving': moving, 'is-loading': loading, 'is-full': size == 'full', 'is-mini': size == 'mini' }" data-pw="title-bar"
         @click="size == 'mini' && emit('open')">
         <div class="term-colors" :class="{ 'is-moving': moving }" />
         <div class="term-titlebar-stripes" />
@@ -19,11 +19,10 @@
             <span v-text="loading ? `Loading ${meter}` : 'Now playing'" />
         </span>
         <span class="term-titlebar-lines" />
-        <button v-if="size == 'full'" type="button" class="term-titlebar-box" title="Show playlist" aria-label="Show playlist"
-            data-pw="open-queue" @click="emit('openPlaylist')">
+        <button type="button" class="term-titlebar-box" :title="playlistLabel" :aria-label="playlistLabel"
+            data-pw="open-queue" @click.stop="emit('openPlaylist')">
             <Icon name="queue_music" real />
         </button>
-        <span v-else class="term-titlebar-box">♪</span>
     </div>
 </template>
 
@@ -32,7 +31,7 @@ import { computed } from "vue";
 
 import Icon from "@/components/basic/Icon.vue";
 
-const { progress } = defineProps<{
+const { progress, size } = defineProps<{
     // Not paused, but maybe still waiting for data
     playing: boolean,
     moving: boolean,
@@ -48,6 +47,8 @@ const emit = defineEmits<{
     open: [],
     openPlaylist: [],
 }>();
+
+const playlistLabel = computed(() => size == "bar" ? "Show or hide playlist" : "Show playlist");
 
 const WIDTH = 10;
 const meter = computed(() => {

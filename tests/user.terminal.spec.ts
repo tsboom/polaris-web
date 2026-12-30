@@ -306,16 +306,53 @@ test("the player on small screens has centered buttons, a small volume button an
 
         const slider = page.getByTestId('player').getByRole('slider', { name: 'Volume' });
         await expect(slider).toHaveCount(0);
+
+        // Pressing it mutes, holding it opens an upright slider that the same finger can move
         await button.click();
+        await expect(button).toHaveAccessibleName('Unmute');
+        await button.click();
+        await expect(button).toHaveAccessibleName('Mute');
+        await expect(slider).toHaveCount(0);
+        const at = (await button.boundingBox())!;
+        await page.mouse.move(at.x + 20, at.y + 20);
+        await page.mouse.down();
         await expect(slider).toBeInViewport({ ratio: 1 });
-        await page.getByTestId('mute').click();
-        await expect(slider).toHaveAttribute('aria-valuetext', '0%');
-        await page.getByTestId('mute').click();
-        await expect(slider).not.toHaveAttribute('aria-valuetext', '0%');
+        const track = (await slider.boundingBox())!;
+        expect(track.height).toBeGreaterThan(track.width * 5);
+        const getVolume = async () => Number(await slider.getAttribute('aria-valuenow'));
+        const before = await getVolume();
+        await page.mouse.move(at.x + 20, at.y + 20 + track.height / 4);
+        await expect.poll(getVolume).toBeCloseTo(before - 0.25, 1);
+        await page.mouse.up();
+        await expect(button).toHaveAccessibleName('Mute');
+        await slider.click({ position: { x: 2, y: track.height * 0.2 } });
+        await expect.poll(getVolume).toBeCloseTo(0.8, 1);
         await page.getByTestId('title-bar').click({ position: { x: viewport.width / 2, y: 20 } });
         await expect(slider).toHaveCount(0);
         await expect(page.getByTestId('mobile-ghost').locator('pre')).toBeInViewport({ ratio: 1 });
     }
+});
+
+test("the playlist icon in the title bar shows and hides the playlist", async ({ page }) => {
+    await page.goto("/#/files");
+    const button = page.getByTestId('title-bar').getByRole('button', { name: "Show or hide playlist" });
+    const heading = page.getByRole('heading', { name: "New Playlist" });
+    await expect(heading).toBeVisible();
+    await button.click();
+    await expect(heading).toBeHidden();
+    await button.click();
+    await expect(heading).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId('title-bar').getByRole('button', { name: "Show playlist" }).click();
+    await expect(page).toHaveURL(/#\/queue$/);
+});
+
+test("the file browser has icons for folders", async ({ page }) => {
+    await page.goto("/#/files");
+    const icon = page.getByTestId('node').first().locator('.material-icons-round').last();
+    await expect(icon).toHaveText('folder');
+    await expect(icon).toHaveClass(/is-real/);
 });
 
 test("every album is listed, and LPs are the long ones", async ({ page }) => {

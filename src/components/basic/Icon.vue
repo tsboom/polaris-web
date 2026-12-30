@@ -12,7 +12,6 @@ const glyphs: { [name: string]: string } = {
     access_time: "@",
     add: "+",
     apps: "::",
-    audio_file: "~",
     audiotrack: "~",
     auto_awesome: "*",
     bar_chart: "#",
@@ -27,7 +26,6 @@ const glyphs: { [name: string]: string } = {
     face: "@",
     filter_alt: ">",
     filter_alt_off: "?",
-    folder: "/",
     folder_off: "?",
     image_not_supported: "~",
     label: "#",
@@ -55,7 +53,7 @@ const glyphs: { [name: string]: string } = {
 };
 
 // Arrows and the like are clearer as icons, also in terminal themes
-const realIcons = new Set(["arrow_back", "arrow_downward", "arrow_drop_down", "arrow_upward", "chevron_left", "chevron_right",
+const realIcons = new Set(["arrow_back", "audio_file", "folder", "arrow_downward", "arrow_drop_down", "arrow_upward", "chevron_left", "chevron_right",
     "download", "expand_less", "expand_more", "lock", "logout", "play_arrow", "playlist_add", "public", "queue_music", "shuffle",
     "skip_next", "skip_previous", "upload"]);
 </script>

@@ -9,12 +9,12 @@
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @loadedmetadata="onLoadedMetadata" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
-		<TitleBar v-if="mode == 'mini' && preferences.isTerminal" size="mini" @open="router.push('/now-playing')"
+		<TitleBar v-if="mode == 'mini' && preferences.isTerminal" size="mini" @open="router.push('/now-playing')" @open-playlist="router.push('/queue')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :buffering="buffering" :error="error" :progress="trackProgress" @play="play"
 			@pause="pause" @next="skipNext" />
 		<template v-else>
-		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :size="mode == 'full' ? 'full' : 'bar'" @close="closePlayer" @open-playlist="router.push('/queue')"
+		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :size="mode == 'full' ? 'full' : 'bar'" @close="closePlayer" @open-playlist="openPlaylist"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<div v-if="mode == 'full' && preferences.isTerminal" class="absolute z-10 top-[3.25rem] left-4 py-1.5">
 			<MobileListeners />
@@ -62,7 +62,7 @@ const router = useRouter();
 const playback = usePlaybackStore();
 const preferences = usePreferencesStore();
 
-defineProps<{
+const props = defineProps<{
 	// Respectively: along the bottom of large screens, along the bottom of small screens, and filling small screens
 	mode: "bar" | "mini" | "full",
 }>();
@@ -216,6 +216,15 @@ async function skipNext() {
 	const newTrack = await playback.next();
 	if (newTrack?.key == oldTrack?.key) {
 		playFromStart();
+	}
+}
+
+// Computers have it next to the page
+function openPlaylist() {
+	if (props.mode == "full") {
+		router.push("/queue");
+	} else {
+		preferences.setPlaylistCollapsed(!preferences.playlistCollapsed);
 	}
 }
 

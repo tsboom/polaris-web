@@ -5,19 +5,22 @@
         </div>
         <div ref="root" @click="snapToCursor" @keydown="onKeyDown" tabindex="0" role="slider" :aria-label="label || ariaLabel" :aria-valuemin="min" :aria-valuemax="max"
             :aria-valuenow="Number(model.toFixed(2))" :aria-valuetext="`${Math.round(100 * unscale(model))}%`"
-            class="cursor-pointer group relative touch:touch-none touch:before:absolute touch:before:inset-x-0 touch:before:-inset-y-4 rounded-full bg-ls-300 dark:bg-ds-700" :class="sizes[size]">
+            :aria-orientation="vertical ? 'vertical' : 'horizontal'"
+            class="cursor-pointer group relative touch:touch-none touch:before:absolute rounded-full bg-ls-300 dark:bg-ds-700"
+            :class="vertical ? 'w-1.5 h-full touch:before:inset-y-0 touch:before:-inset-x-4' : [sizes[size], 'touch:before:inset-x-0 touch:before:-inset-y-4']">
             <slot name="fill">
-                <div class="absolute h-full rounded-full bg-accent-600 dark:bg-accent-700"
-                    :style="`width: ${100 * unscale(model)}%`" />
+                <div class="absolute bottom-0 rounded-full bg-accent-600 dark:bg-accent-700" :class="vertical ? 'w-full' : 'h-full'"
+                    :style="`${vertical ? 'height' : 'width'}: ${100 * unscale(model)}%`" />
             </slot>
             <div data-pw="knob" class="term-knob cursor-grab
-            absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5
+            absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5
             rounded-full shadow-sm border-2
             bg-ls-0 dark:bg-ds-900 
             border-ls-300 dark:border-ds-700
             group-active:border-accent-500 group-focus:border-accent-500
             dark:group-active:border-accent-600 dark:group-focus:border-accent-600"
-                :style="`left: ${100 * unscale(model)}%`" />
+                :class="{ 'is-vertical': vertical }"
+                :style="vertical ? `left: 50%; top: ${100 - 100 * unscale(model)}%` : `top: 50%; left: ${100 * unscale(model)}%`" />
         </div>
     </div>
 </template>
@@ -28,20 +31,22 @@ import { useMouseInElement, useMousePressed, watchPausable } from '@vueuse/core'
 
 const model = defineModel<number>({ required: true });
 
-const { min = 0, max = 1, size = "base" } = defineProps<{
+const { min = 0, max = 1, size = "base", vertical } = defineProps<{
     min?: number,
     max?: number
     label?: string,
     // For sliders without a visible label
     ariaLabel?: string,
     size?: "base" | "lg",
+    // As tall as the element around it, with the highest value at the top
+    vertical?: boolean,
 }>();
 
 const root = useTemplateRef("root");
 
-const { elementX: mouseX, elementWidth: width } = useMouseInElement(root);
+const { elementX: mouseX, elementY: mouseY, elementWidth: width, elementHeight: height } = useMouseInElement(root);
 const { pressed } = useMousePressed({ target: root })
-const { pause: endDrag, resume: beginDrag } = watchPausable(mouseX, snapToCursor);
+const { pause: endDrag, resume: beginDrag } = watchPausable([mouseX, mouseY], snapToCursor);
 
 onMounted(endDrag);
 
@@ -82,7 +87,7 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 function snapToCursor() {
-    model.value = scale(mouseX.value / width.value);
+    model.value = scale(vertical ? 1 - mouseY.value / height.value : mouseX.value / width.value);
     root.value?.focus();
 }
 </script>

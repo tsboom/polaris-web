@@ -35,15 +35,15 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-window: rgb(var(--surface-900));
     --term-desktop: rgb(var(--surface-950));
     --term-on-accent: rgb(var(--surface-950));
-    /* Orange, honey and light orange go with the lime accent */
-    --term-coral: #ff7a3d;
+    /* Coral, honey and rose go with the soft green accent */
+    --term-coral: #ff9583;
     --term-sand: #f4dfa8;
-    --term-violet: #ff9d66;
+    --term-violet: #e8aba6;
     --term-pattern: #3a2b40;
     --term-ghost: #fff1df;
-    --bubble-side: #2c8a3c;
-    --bubble-body: #86e07e;
-    --bubble-line: #0d3313;
+    --bubble-side: #4a8f6b;
+    --bubble-body: #b4e6c4;
+    --bubble-line: #143524;
 }
 
 html[data-polaris-style="terminal"] {
@@ -215,6 +215,7 @@ html[data-polaris-style="terminal"] {
         width: 1.25rem;
         height: 1rem;
         border: 1px solid currentColor;
+        pointer-events: auto;
     }
 
     /* Large enough for fingers */
@@ -608,6 +609,11 @@ html[data-polaris-style="terminal"] {
         height: 1.25rem;
         border-color: var(--term-window);
         background-color: var(--term-sand);
+
+        &.is-vertical {
+            width: 1.25rem;
+            height: 0.625rem;
+        }
     }
 
     & .term-play {
@@ -798,6 +804,76 @@ html[data-polaris-style="terminal"] {
 @keyframes term-bounce {
     0%, 100% { transform: translateY(1px); }
     50% { transform: translateY(-1.5px); }
+}
+
+/* Square scrollbars with a small arrow at each end. Touch screens keep their own, which are out of the way, and so
+   does Firefox, which only lets pages change the colors. */
+@media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+        html[data-polaris-style="terminal"][data-polaris-theme-polarity] {
+            --term-handle: rgb(var(--surface-400));
+            --term-handle-active: rgb(var(--surface-600));
+            /* Browsers ignore the rest when this is set */
+            scrollbar-color: auto;
+        }
+
+        html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
+            --term-handle: rgb(var(--surface-700));
+            --term-handle-active: rgb(var(--surface-500));
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar {
+            width: 0.875rem;
+            height: 0.875rem;
+            background-color: transparent;
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-corner {
+            background-color: transparent;
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-thumb {
+            border: 0.125rem solid transparent;
+            border-radius: 0;
+            background-color: var(--term-handle);
+            background-clip: content-box;
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-thumb:hover,
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-thumb:active {
+            background-color: var(--term-handle-active);
+        }
+
+        /* Macs only show buttons that are selected by the end they are at */
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:start:decrement,
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:end:increment {
+            display: block;
+            width: 0.875rem;
+            height: 0.875rem;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:vertical:start:decrement {
+            background-size: 0.5rem 0.25rem;
+            background-image: conic-gradient(from 135deg at 50% 0, var(--term-handle-active) 90deg, transparent 0);
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:vertical:end:increment {
+            background-size: 0.5rem 0.25rem;
+            background-image: conic-gradient(from -45deg at 50% 100%, var(--term-handle-active) 90deg, transparent 0);
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:horizontal:start:decrement {
+            background-size: 0.25rem 0.5rem;
+            background-image: conic-gradient(from 45deg at 0 50%, var(--term-handle-active) 90deg, transparent 0);
+        }
+
+        html[data-polaris-style="terminal"] ::-webkit-scrollbar-button:horizontal:end:increment {
+            background-size: 0.25rem 0.5rem;
+            background-image: conic-gradient(from 225deg at 100% 50%, var(--term-handle-active) 90deg, transparent 0);
+        }
+    }
 }
 
 @keyframes term-colors {
