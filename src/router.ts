@@ -14,6 +14,7 @@ import GenreAlbums from "@/components/library/GenreAlbums.vue";
 import GenreArtists from "@/components/library/GenreArtists.vue";
 import GenreOverview from "@/components/library/GenreOverview.vue";
 import Genres from "@/components/library/Genres.vue";
+import Mixes from "@/components/library/Mixes.vue";
 import Playlist from "@/components/library/Playlist.vue";
 import Playlists from "@/components/library/Playlists.vue";
 import Search from "@/components/library/Search.vue";
@@ -87,6 +88,7 @@ const routes = [
 			{ path: "/artists/:name", component: Artist, props: true },
 			{ path: "/albums", component: Albums },
 			{ path: "/albums/:artists/:name", component: Album, props: extractAlbumKey },
+			{ path: "/mixes", component: Mixes },
 			{ path: "/playlists", component: Playlists },
 			{ path: "/playlists/:name", component: Playlist, props: true },
 			{ path: "/playlists/by/:owner/:name", component: Playlist, props: true },

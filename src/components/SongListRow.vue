@@ -55,7 +55,7 @@
         </div>
         <div v-if="showBpm" class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-bpm" title="BPM"
             :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" v-text="tags.bpm" />
-        <div class="basis-12 lg:basis-16 shrink-0 text-right">
+        <div class="basis-12 lg:basis-16 shrink-0 pl-2 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
         </div>

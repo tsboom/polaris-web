@@ -226,6 +226,15 @@ export async function getLongAlbums(): Promise<AlbumHeader[]> {
 	return await response.json();
 }
 
+// Files longer than 30 minutes
+export async function getMixes(): Promise<SongList> {
+	const songs = useSongsStore();
+	const list: SongList = await (await request("/mixes")).json();
+	songs.ingest(list.first_songs);
+	songs.request(list.paths);
+	return list;
+}
+
 export async function getRandomAlbums(seed: number, offset: number, count: number): Promise<AlbumHeader[]> {
 	const response = await request(`/albums/random?seed=${seed}&offset=${offset}&count=${count}`);
 	return await response.json();

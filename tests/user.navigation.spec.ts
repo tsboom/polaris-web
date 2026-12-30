@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const pages = ['search', 'files', 'artists', 'albums', 'playlists', 'genres', 'settings'];
+const pages = ['search', 'files', 'artists', 'albums', 'mixes', 'playlists', 'genres', 'settings'];
 
 test("Sidebar links to every page", async ({ page }) => {
     await page.goto("/");

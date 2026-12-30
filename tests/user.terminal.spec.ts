@@ -125,7 +125,7 @@ test("the menu has icons", async ({ page }) => {
     for (const [menu, viewport] of [["sidebar", { width: 1280, height: 800 }], ["mobile-navigation", { width: 390, height: 844 }], ["mobile-navigation", { width: 844, height: 390 }]] as const) {
         await page.setViewportSize(viewport);
         await page.goto("/#/albums");
-        for (const id of ['search', 'files', 'artists', 'albums', 'playlists', 'genres', 'settings']) {
+        for (const id of ['search', 'files', 'artists', 'albums', 'mixes', 'playlists', 'genres', 'settings']) {
             const icon = page.getByTestId(menu).getByTestId(id).locator('.material-icons-round');
             await expect(icon).toBeVisible();
             await expect(icon).toHaveCSS('font-family', /Material Icons/);
