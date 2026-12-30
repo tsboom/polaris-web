@@ -50,7 +50,7 @@ import { getFileType } from '@/file-types';
 import { useTouch } from '@/layout';
 import { formatDuration, formatTitle, isFakeArtist } from '@/format';
 import { makeArtistURL } from '@/router';
-import { useSongComment } from '@/song-comments';
+import { useSongTags } from '@/song-tags';
 
 const router = useRouter();
 
@@ -67,7 +67,8 @@ const emit = defineEmits<{ "menu": [event: MouseEvent] }>();
 
 const isTouch = useTouch();
 
-const comment = useSongComment(() => song.path);
+const tags = useSongTags(() => song.path);
+const comment = computed(() => tags.value.comment);
 
 const artists = computed(() => {
     if (!song.album_artists?.length || !song.artists?.length) {

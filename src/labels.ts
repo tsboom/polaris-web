@@ -11,7 +11,7 @@ const DELAY = 200;
 // In these formats, record labels are usually in the `ORGANIZATION` tag. Polaris reads the `PUBLISHER` tag instead.
 const UNRELIABLE_FORMATS = new Set(["flac", "ogg", "opus"]);
 
-const albumLabels = createFileQueue("record label", readFileLabel);
+const albumLabels = createFileQueue("record label", readFileLabel, "");
 
 // Songs from an album share the same label, so only one of its files has to be read
 function getAlbumKey(song: Song) {

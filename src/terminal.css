@@ -78,7 +78,21 @@ html[data-polaris-style="terminal"] {
         position: relative;
         background-color: var(--term-window);
         border: 1px solid var(--term-frame);
+    }
+
+    /* The margin of the playlist is what hides it */
+    & #vue-container [data-window]:not(:where([data-pw="playlist-panel"])) {
         margin: 0;
+    }
+
+    /* While hidden, only the left end of the playlist is visible. This is its right side, and it's too narrow for a name. */
+    & [data-pw="playlist-rail"] {
+        width: calc(4rem - 1px);
+        border-right: 1px solid var(--term-frame);
+    }
+
+    & [data-window]:has(> [data-pw="playlist-rail"])::before {
+        display: none;
     }
 
     & [data-window]::before {
@@ -289,6 +303,21 @@ html[data-polaris-style="terminal"] {
     & .bg-accent-600 .material-icons-round,
     & .bg-accent-600 .nav-label {
         color: var(--term-on-accent) !important;
+    }
+
+    /* Choices in a dropdown. The one the mouse or keyboard is on has the same colors as other buttons. */
+    & [role="listbox"]:has(> [role="option"]) {
+        width: max-content;
+        min-width: 100%;
+        box-shadow: 0 0 0 1px var(--term-frame);
+    }
+
+    & [role="listbox"] > [role="option"].bg-accent-600 {
+        background-color: rgb(var(--accent-600));
+
+        & * {
+            color: inherit;
+        }
     }
 
     & .nav-item {

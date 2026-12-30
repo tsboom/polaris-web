@@ -15,11 +15,15 @@
             Something went wrong while listing songs.
         </Error>
 
-        <SongList v-else-if="paths.length && (isMobile || isTouch)" v-model="paths" :compact="false" class="grow min-h-0" />
+        <SongList v-else-if="paths.length && (isMobile || isTouch)" v-model="paths" :compact="false" class="grow min-h-0">
+            <template #default="{ path, index, selected, focused }">
+                <SongListRow :path="path" :index="index" :compact="false" :selected="selected" :focused="focused" show-bpm />
+            </template>
+        </SongList>
 
         <!-- Scrolls sideways when there isn't enough room for every column -->
         <div v-else-if="paths.length" class="grow min-h-0 -mx-4 px-4 overflow-x-auto overflow-y-hidden">
-            <div class="h-full min-w-[36rem] flex flex-col" data-pw="artist-songs" :style="columnStyle">
+            <div class="h-full min-w-[39rem] flex flex-col" data-pw="artist-songs" :style="columnStyle">
                 <div class="shrink-0 -mx-4 px-4 overflow-hidden [scrollbar-gutter:stable]">
                     <div ref="header" class="px-3 pb-2 flex gap-3 text-xs font-semibold whitespace-nowrap
                         border-b border-ls-200 dark:border-ds-700
@@ -67,10 +71,12 @@ import Spinner from '@/components/basic/Spinner.vue';
 import ArtistSongRow, { artistSongColumns, formatFullTitle } from '@/components/library/ArtistSongRow.vue';
 import { countLines, useFittedColumns } from '@/columns';
 import SongList from '@/components/SongList.vue';
+import SongListRow from '@/components/SongListRow.vue';
 import { formatTitle, getFileExtension } from '@/format';
 import { useHistory } from '@/history';
 import { getLabel, useLabelRequests } from '@/labels';
 import { useMobileLayout, useTouch } from '@/layout';
+import { getSongTags, useSongTagRequests } from '@/song-tags';
 import { compareValues, SortState, SortValue } from '@/sort';
 import { usePlaybackStore } from '@/stores/playback';
 
@@ -88,6 +94,7 @@ type SortKey = Exclude<keyof typeof artistSongColumns, "add" | "comment">;
 const columns: { key: SortKey | "comment", label: string, alignRight?: boolean }[] = [
     { key: "track", label: "Track", alignRight: true },
     { key: "title", label: "Title" },
+    { key: "bpm", label: "BPM", alignRight: true },
     { key: "duration", label: "Length", alignRight: true },
     { key: "album", label: "Album" },
     { key: "year", label: "Year" },
@@ -103,7 +110,7 @@ const isLoading = ref(false);
 const error = ref(false);
 
 // Space used by the other columns, and the gaps between all of them
-const fixedWidth = 244 + 8 * 12;
+const fixedWidth = 284 + 9 * 12;
 const { width: headerWidth } = useElementSize(useTemplateRef<HTMLElement>("header"));
 const columnWidths = useFittedColumns(() => ({
     title: songs.value.map(s => formatFullTitle(s, props.artist)),
@@ -130,10 +137,14 @@ useHistory("artist-songs", [sort]);
 
 useLabelRequests(songs);
 
+// Rows read their own tags, but sorting needs those of every song
+useSongTagRequests(computed(() => sort.value.key == "bpm" ? songs.value.map(s => s.path) : []));
+const sortedBPMs = computed(() => sort.value.key == "bpm" ? songs.value.map(s => getSongTags(s.path).bpm).join() : "");
+
 // Labels aren't immediately available for all songs
 const sortedLabels = computed(() => sort.value.key == "label" ? JSON.stringify(songs.value.map(getLabel)) : "");
 
-watch([songs, sort, sortedLabels], () => {
+watch([songs, sort, sortedLabels, sortedBPMs], () => {
     const sorted = [...songs.value].sort(compareSongs);
     paths.value = [...new Set(sorted.map(s => s.path))];
 }, { flush: "sync" });
@@ -172,6 +183,7 @@ function getSortValue(song: Song, key: SortKey): SortValue {
         case "title": return formatTitle(song);
         case "label": return getLabel(song) || undefined;
         case "type": return getFileExtension(song.path).toLowerCase();
+        case "bpm": return getSongTags(song.path).bpm;
         case "duration": return song.duration || undefined;
     }
 }

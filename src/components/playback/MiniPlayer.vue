@@ -15,7 +15,10 @@
                     <span class="shrink-0 text-xs text-ls-500 dark:text-ds-400" v-text="fileExtension" data-pw="player-file-extension" />
                     <CommentNote v-if="comment" :comment="comment" class="shrink-0 !h-5" />
                 </span>
-                <span class="truncate text-xs text-ls-500 dark:text-ds-400" v-text="artists" />
+                <span class="flex gap-1 text-xs text-ls-500 dark:text-ds-400">
+                    <span class="truncate" v-text="artists" />
+                    <span v-if="tags.bpm" v-text="`· ${tags.bpm} BPM`" data-pw="player-bpm" class="shrink-0" />
+                </span>
             </div>
             <span v-else class="text-sm text-ls-500 dark:text-ds-400">Nothing playing</span>
         </button>
@@ -47,7 +50,7 @@ import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from "@/components/AlbumArt.vue";
 import CommentNote from "@/components/library/CommentNote.vue";
 import { formatArtists, formatTitle, getFileExtension } from "@/format";
-import { useSongComment } from "@/song-comments";
+import { useSongTags } from "@/song-tags";
 import { usePlaybackStore } from "@/stores/playback";
 
 const router = useRouter();
@@ -67,7 +70,8 @@ const emit = defineEmits<{
 
 const song = computed(() => playback.currentSong);
 const fileExtension = computed(() => song.value && getFileExtension(song.value.path).replace(/^(?=.)/, "."));
-const comment = useSongComment(() => song.value?.path || "");
+const tags = useSongTags(() => song.value?.path || "");
+const comment = computed(() => tags.value.comment);
 const artists = computed(() => formatArtists(song.value?.artists || song.value?.album_artists || ["Unknown Artist"]));
 const artworkURL = computed(() => song.value?.artwork ? makeThumbnailURL(song.value.artwork, "small") : undefined);
 

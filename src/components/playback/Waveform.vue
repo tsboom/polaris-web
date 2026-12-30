@@ -139,8 +139,8 @@ function draw(canvas: HTMLCanvasElement, color: string) {
     }
 
     // Separate lines in terminal themes, and a solid shape in the others
-    const spacing = preferences.isTerminal ? 3 : 1;
-    const barWidth = preferences.isTerminal ? 2 : 1;
+    const spacing = preferences.isTerminal ? 4 : 1;
+    const barWidth = preferences.isTerminal ? 3 : 1;
     const bars = computeWaveform(peaks.value, Math.floor((w + spacing - barWidth) / spacing));
     context.beginPath();
     bars.forEach((bar, index) => {

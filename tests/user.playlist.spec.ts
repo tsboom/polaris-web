@@ -31,27 +31,33 @@ test("Can open playlist stats", async ({ page }) => {
 });
 
 test("Can collapse and expand playlist panel", async ({ page }) => {
+    const getPageWidth = async () => (await page.getByRole('main').boundingBox())!.width;
+    const width = await getPageWidth();
     await page.getByTestId('toggle-playlist').click();
     await expect(page.getByTestId('clear-playlist')).toBeHidden();
+    // The rest of the page uses the space
+    await expect.poll(getPageWidth).toBeGreaterThan(width * 1.5);
     await page.reload();
     await expect(page.getByTestId('toggle-playlist')).toBeVisible();
     await expect(page.getByTestId('clear-playlist')).toBeHidden();
     await page.getByTestId('toggle-playlist').click();
     await expect(page.getByTestId('clear-playlist')).toBeVisible();
     await expect(page.getByTestId('playlist-song')).toHaveCount(7);
+    await expect.poll(getPageWidth).toBe(width);
 });
 
-// A short, silent MP3 file with a comment
-function makeAudioWithComment(comment: string): Buffer {
-    const content = Buffer.concat([Buffer.from("\0eng\0", "latin1"), Buffer.from(comment, "latin1")]);
-    const frame = Buffer.concat([Buffer.from("COMM"), Buffer.from([0, 0, 0, content.length, 0, 0]), content]);
+// A short, silent MP3 file with a comment and a tempo
+function makeAudioWithTags(comment: string, bpm: string): Buffer {
+    const makeFrame = (id: string, content: string) =>
+        Buffer.concat([Buffer.from(id), Buffer.from([0, 0, 0, content.length, 0, 0]), Buffer.from(content, "latin1")]);
+    const frame = Buffer.concat([makeFrame("COMM", "\0eng\0" + comment), makeFrame("TBPM", "\0" + bpm)]);
     const header = Buffer.concat([Buffer.from("ID3"), Buffer.from([3, 0, 0, 0, 0, 0, frame.length])]);
     const silence = Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0]), Buffer.alloc(413)]);
     return Buffer.concat([header, frame, ...Array(200).fill(silence)]);
 }
 
-test("the player shows the file extension and the comment", async ({ page }) => {
-    const audio = makeAudioWithComment("Recorded on a rainy night");
+test("the player shows the file extension, tempo and comment", async ({ page }) => {
+    const audio = makeAudioWithTags("Recorded on a rainy night", "121.96");
     await page.route(/\/api\/audio\//, route => {
         const [, first, last] = /bytes=(\d+)-(\d*)/.exec(route.request().headers()["range"] || "bytes=0-")!;
         const start = Number(first);
@@ -68,6 +74,13 @@ test("the player shows the file extension and the comment", async ({ page }) => 
     await page.getByTestId('play-all').click();
     const player = page.getByTestId('player');
     await expect(player.getByTestId('player-file-extension')).toHaveText('.mp3');
+    await expect(player.getByTestId('player-bpm')).toContainText('122 BPM');
     await player.getByTestId('song-comment').hover();
     await expect(page.getByTestId('comment-popup')).toHaveText("Recorded on a rainy night");
+
+    // Also in the list of all songs by an artist
+    await page.getByTestId('sidebar').getByTestId('artists').click();
+    await page.getByText('Khemmis', { exact: true }).first().click();
+    await page.getByTestId('artist-display-mode').getByRole('button', { name: 'List' }).click();
+    await expect(page.getByTestId('artist-song').first().getByTestId('song-bpm')).toHaveText('122');
 });

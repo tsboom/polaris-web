@@ -42,6 +42,8 @@
             :class="selected ? '' : 'text-ls-500 dark:text-ds-500'">
             <span v-if="song" v-text="getFileType(path)" />
         </div>
+        <div v-if="showBpm" class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-bpm" title="BPM"
+            :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" v-text="tags.bpm" />
         <div class="basis-12 lg:basis-16 shrink-0 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
@@ -61,6 +63,7 @@ import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@
 import { getFileType } from '@/file-types';
 import { getLabel, useLabelRequests } from '@/labels';
 import { useMobileLayout } from '@/layout';
+import { useSongTags } from '@/song-tags';
 import { useSongsStore } from '@/stores/songs';
 
 const songs = useSongsStore();
@@ -72,12 +75,15 @@ const props = defineProps<{
     selected: boolean,
     focused: boolean,
     isCurrent?: boolean,
+    showBpm?: boolean,
 }>();
 
 const isMobile = useMobileLayout();
 const isTinyScreen = useMediaQuery("(width < 80rem)");
 
 const song = computed(() => songs.cache.get(props.path));
+
+const tags = useSongTags(() => props.showBpm ? props.path : "");
 
 useLabelRequests(() => song.value ? [song.value] : []);
 const labels = computed(() => song.value ? getLabel(song.value) : "");

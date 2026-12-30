@@ -1,12 +1,18 @@
 import { computed, MaybeRefOrGetter, shallowRef, toValue } from "vue";
 
+import { usePreferencesStore } from "@/stores/preferences";
+
 const context = document.createElement("canvas").getContext("2d");
 
 // Text can't be measured accurately until the font it uses is available
 const numFontLoads = shallowRef(0);
 document.fonts?.addEventListener("loadingdone", () => numFontLoads.value += 1);
 
-const DEFAULT_FONT = "12px InterVariable";
+// Terminal themes have a font of their own, which is wider
+function getFont() {
+	const { isTerminal } = usePreferencesStore();
+	return isTerminal ? `12px ${getComputedStyle(document.documentElement).fontFamily}` : "12px InterVariable";
+}
 
 function measureText(text: string, font: string) {
 	if (!context) {
@@ -28,7 +34,7 @@ function measureLongest(texts: Iterable<string>, font: string) {
 const UNBREAKABLE = /[\u3000-\u9fff\uff00-\uffef]|[^\s\-\u3000-\u9fff\uff00-\uffef]*-|[^\s\-\u3000-\u9fff\uff00-\uffef]+|\s+/g;
 
 // Number of lines needed to display text within a column
-export function countLines(text: string, width: number, font = DEFAULT_FONT) {
+export function countLines(text: string, width: number, font = getFont()) {
 	numFontLoads.value;
 	if (width <= 0 || measureText(text, font) <= width) {
 		return 1;
@@ -79,10 +85,10 @@ export function fitWidths(desired: number[], available: number): number[] {
 export function useFittedColumns<K extends string>(
 	columns: MaybeRefOrGetter<Record<K, string[]>>,
 	available: MaybeRefOrGetter<number>,
-	font = DEFAULT_FONT,
 ) {
 	const desired = computed(() => {
 		numFontLoads.value;
+		const font = getFont();
 		return Object.entries<string[]>(toValue(columns)).map(([name, texts]) => ({ name, width: measureLongest(texts, font) }));
 	});
 	return computed(() => {

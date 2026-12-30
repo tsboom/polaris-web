@@ -16,6 +16,7 @@
                     ({{ otherArtists }})
                 </span>
             </div>
+            <div :class="artistSongColumns.bpm" v-text="tags.bpm" data-pw="song-bpm" />
             <div :class="artistSongColumns.duration"
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />
             <div :class="[artistSongColumns.album, wrapClass]" :title="song.album">
@@ -41,6 +42,7 @@ export const artistSongColumns = {
     add: "basis-6 shrink-0",
     track: "basis-12 shrink-0 text-right",
     title: "basis-[--column-title] min-w-0",
+    bpm: "basis-10 shrink-0 text-right",
     duration: "basis-14 shrink-0 text-right",
     album: "basis-[--column-album] min-w-0",
     year: "basis-12 shrink-0",
@@ -71,7 +73,7 @@ import CommentNote from '@/components/library/CommentNote.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber, getFileExtension } from '@/format';
 import { getLabel } from '@/labels';
 import { makeAlbumURLFromSong } from '@/router';
-import { useSongComment } from '@/song-comments';
+import { useSongTags } from '@/song-tags';
 import { usePlaybackStore } from '@/stores/playback';
 import { useSongsStore } from '@/stores/songs';
 
@@ -91,7 +93,8 @@ const song = computed(() => songs.cache.get(props.path));
 const albumURL = computed(() => song.value ? makeAlbumURLFromSong(song.value) : undefined);
 const labels = computed(() => song.value ? getLabel(song.value) : "");
 
-const comment = useSongComment(() => props.path);
+const tags = useSongTags(() => props.path);
+const comment = computed(() => tags.value.comment);
 
 const otherArtists = computed(() => song.value ? formatOtherArtists(song.value, props.artist) : "");
 

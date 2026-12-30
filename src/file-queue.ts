@@ -3,8 +3,8 @@ import { shallowReactive } from "vue";
 const MAX_CONCURRENT = 4;
 
 // Reads information the Polaris API doesn't expose from the files themselves, a few at a time
-export function createFileQueue(description: string, read: (path: string) => Promise<string>) {
-	const values = shallowReactive(new Map<string, string>());
+export function createFileQueue<T>(description: string, read: (path: string) => Promise<T>, fallback: T) {
+	const values = shallowReactive(new Map<string, T>());
 	const inProgress = new Set<string>();
 	const wanted = new Map<string, { path: string, numRequests: number }>();
 
@@ -20,7 +20,7 @@ export function createFileQueue(description: string, read: (path: string) => Pro
 			read(path)
 				.catch(e => {
 					console.log(`Could not read ${description} from '${path}'`, e);
-					return "";
+					return fallback;
 				})
 				.then(value => {
 					values.set(key, value);

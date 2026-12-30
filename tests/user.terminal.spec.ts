@@ -62,3 +62,29 @@ test("a theme that no longer exists is replaced", async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-polaris-style', 'terminal');
     await expect(page.getByTestId('ghost')).toBeVisible();
 });
+
+test("choices in a dropdown are readable, also under the mouse", async ({ page }) => {
+    await page.goto("/#/albums");
+    await page.getByTestId('playlist-panel').locator('[aria-haspopup=listbox]').click();
+    const options = page.getByTestId('playlist-panel').locator('[role=listbox] > [role=option]');
+    for (let i = 0; i < await options.count(); i++) {
+        await options.nth(i).hover();
+        const contrasts = await options.evaluateAll(elements => {
+            const luminance = (color: string) => {
+                const [r, g, b] = color.match(/[\d.]+/g)!.map(Number)
+                    .map(v => v / 255)
+                    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const isTransparent = (color: string) => color == "transparent" || /, 0\)$/.test(color);
+            return elements.map(element => {
+                const background = [element, element.parentElement!]
+                    .map(e => getComputedStyle(e).backgroundColor).find(c => !isTransparent(c))!;
+                const [dark, light] = [getComputedStyle(element.querySelector("span")!).color, background]
+                    .map(luminance).sort((a, b) => a - b);
+                return (light + 0.05) / (dark + 0.05);
+            });
+        });
+        expect(Math.min(...contrasts)).toBeGreaterThan(4.5);
+    }
+});

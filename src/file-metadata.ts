@@ -47,14 +47,34 @@ export async function readFileMetadata(path: string, signal: AbortSignal): Promi
 	};
 }
 
-export async function readFileComment(path: string): Promise<string> {
+// Tags which can be displayed next to a song
+export interface SongTags {
+	comment: string,
+	bpm?: number,
+}
+
+export async function readSongTags(path: string): Promise<SongTags> {
 	const { metadata } = await parseFile(path, { skipCovers: true });
 	const comments = (metadata.common.comments || [])
 		// Some software stores its own data in comments with a description (eg. iTunNORM)
 		.filter(c => !c.descriptor)
 		.map(c => c.text?.trim())
 		.filter(text => text);
-	return [...new Set(comments)].join("\n\n");
+	return { comment: [...new Set(comments)].join("\n\n"), bpm: getBPM(metadata) };
+}
+
+// The common tags drop decimals instead of rounding
+function getBPM({ native }: IAudioMetadata): number | undefined {
+	for (const { id, value } of Object.values(native).flat()) {
+		if (/(^|:)(TBPM|BPM|tmpo)$/i.test(id)) {
+			const bpm = Math.round(parseFloat(String(value).replace(",", ".")));
+			// Leave out mistakes such as 0 or 13798
+			if (bpm >= 20 && bpm < 1000) {
+				return bpm;
+			}
+		}
+	}
+	return undefined;
 }
 
 // In order of preference. Tag names can have a prefix (eg. `TXXX:ORGANIZATION`).
