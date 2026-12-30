@@ -11,6 +11,7 @@
                 <!-- Narrow screens have no page header -->
                 <BackButton fallback="/files" class="xl:hidden" />
                 <MobileCorner class="-top-11" />
+                <MobileListeners class="!absolute -top-9 left-14" />
                 <InputText v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                     clearable />
             </div>
@@ -85,6 +86,7 @@ import AlbumArt from '@/components/AlbumArt.vue';
 import Badge from '@/components/basic/Badge.vue';
 import BackButton from '@/components/basic/BackButton.vue';
 import MobileCorner from '@/components/terminal/MobileCorner.vue';
+import MobileListeners from '@/components/terminal/MobileListeners.vue';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';

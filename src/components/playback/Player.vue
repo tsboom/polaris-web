@@ -3,7 +3,8 @@
 		class="relative flex flex-col justify-center items-stretch min-h-0 bg-ls-0 dark:bg-ds-900 whitespace-nowrap" :class="{
 			'lg:flex-row lg:items-center p-4 lg:px-8 gap-y-8': mode == 'bar',
 			'has-titlebar': preferences.isTerminal && mode != 'mini',
-			'p-4 pt-14 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
+			[preferences.isTerminal ? 'pt-[5.5rem]' : 'pt-14']: mode == 'full',
+			'p-4 gap-y-6 short:grid short:grid-cols-2 short:grid-rows-2 short:gap-x-8 short:gap-y-2': mode == 'full',
 		}">
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
@@ -13,7 +14,10 @@
 		<template v-else>
 		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :full="mode == 'full'" @close="closePlayer" @open-playlist="router.push('/queue')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
-		<div v-else-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
+		<div v-if="mode == 'full' && preferences.isTerminal" class="absolute z-10 top-[3.25rem] left-4 py-1.5">
+			<MobileListeners />
+		</div>
+		<div v-if="mode == 'full' && !preferences.isTerminal" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />
 			<Button icon="queue_music" severity="tertiary" size="lg" title="Show playlist" aria-label="Show playlist"
@@ -40,6 +44,7 @@ import MiniPlayer from "@/components/playback/MiniPlayer.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
+import MobileListeners from "@/components/terminal/MobileListeners.vue";
 import TitleBar from "@/components/terminal/TitleBar.vue";
 import notify from "@/notify";
 import { useSongPreloader } from "@/preload";

@@ -265,8 +265,6 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
 });
 
 test("small screens show who is online at the top of each page", async ({ page }) => {
-    // Clicking waits for things to stand still
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song: "Somewhere/Some Song.mp3" }, { username: "me" }] }));
     const listeners = page.getByTestId('listeners');
@@ -274,8 +272,8 @@ test("small screens show who is online at the top of each page", async ({ page }
     for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings"]) {
         await page.goto(`/#/${name}`);
         await expect(listeners).toHaveCount(1);
-        await expect(listeners).toContainText(/1 listening\s*2 online/);
-        await listeners.getByRole('button', { name: "1 listening · 2 online" }).click();
+        await expect(listeners).toContainText(/1 listening.*2 online/);
+        await listeners.getByRole('button', { name: /1 listening.*2 online/ }).click();
         await expect(popup.getByTestId('listener')).toHaveCount(2);
         // Not covered by anything else on the page
         await popup.getByRole('link', { name: "Some Song.mp3" }).click({ trial: true });
@@ -310,19 +308,23 @@ test("small screens open the playlist from every page and from the player", asyn
     await expect(page).toHaveURL(/#\/settings/);
 });
 
-test("the box with listeners bounces until it is opened", async ({ page }) => {
+test("the icons for listeners bounce until the list is opened", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone" }] }));
     await page.goto("/#/albums");
-    const box = page.getByTestId('listeners').getByRole('button');
-    const isMoving = () => box.evaluate(e => e.getAnimations().some(a => a.playState == "running"));
-    await expect(box).toBeVisible();
-    expect(await isMoving()).toBe(true);
-    await box.dispatchEvent('click');
+    const listeners = page.getByTestId('listeners').getByRole('button');
+    const countMoving = () => listeners.evaluate(e => e.getAnimations({ subtree: true }).filter(a => a.playState == "running").length);
+    await expect.poll(countMoving).toBe(2);
+    await listeners.click();
     await expect(page.getByTestId('listeners-popup')).toBeVisible();
-    expect(await isMoving()).toBe(false);
+    expect(await countMoving()).toBe(0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await box.dispatchEvent('click');
+    await page.keyboard.press('Escape');
     await expect(page.getByTestId('listeners-popup')).toBeHidden();
-    await expect.poll(isMoving).toBe(false);
+    await expect.poll(countMoving).toBe(0);
+
+    await page.getByTestId('open-player').click();
+    await expect(listeners).toHaveCount(1);
+    await listeners.click();
+    await expect(page.getByTestId('listener')).toHaveCount(1);
 });

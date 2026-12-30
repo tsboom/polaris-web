@@ -3,16 +3,15 @@
     <div class="term-titlebar" :class="{ 'is-moving': moving, 'is-loading': loading, 'is-full': full }" :aria-hidden="!full" data-pw="title-bar">
         <div class="term-colors" :class="{ 'is-moving': moving }" />
         <div class="term-titlebar-stripes" />
-        <span class="term-titlebar-box" aria-hidden="true" data-pw="title-bar-state">
-            <Icon :name="playing ? 'play_arrow' : 'pause'" real />
-        </span>
         <button v-if="full" type="button" class="term-titlebar-box" title="Hide player" aria-label="Hide player"
             data-pw="close-player" @click="emit('close')">
             <Icon name="expand_more" real />
         </button>
         <span class="term-titlebar-lines" />
-        <span v-if="loading" class="term-titlebar-text" aria-hidden="true" v-text="`Loading ${meter}`" />
-        <span v-else class="term-titlebar-text" aria-hidden="true">Now playing</span>
+        <span class="term-titlebar-text" aria-hidden="true">
+            <Icon :name="playing ? 'play_arrow' : 'pause'" real data-pw="title-bar-state" />
+            <span v-text="loading ? `Loading ${meter}` : 'Now playing'" />
+        </span>
         <span class="term-titlebar-lines" />
         <button v-if="full" type="button" class="term-titlebar-box" title="Show playlist" aria-label="Show playlist"
             data-pw="open-queue" @click="emit('openPlaylist')">

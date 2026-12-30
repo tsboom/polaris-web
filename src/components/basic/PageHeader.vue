@@ -1,17 +1,18 @@
 <template>
     <div class="term-header relative lg:mt-11 mb-4 lg:mb-8 shrink-0 border-ls-200 dark:border-ds-700 flex flex-col xl:flex-row short:flex-row gap-x-8 gap-y-4 xl:items-center short:items-center justify-between"
-        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-44': hasCorner && !backTo }">
+        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-14': hasCorner && !backTo }">
         <BackButton v-if="backTo" :fallback="backTo" />
         <MobileCorner :class="backTo ? '-top-11' : '-top-0.5'" />
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
-                <div class="min-w-0 max-w-full flex items-center" :class="{ [isTiny ? 'pr-32' : 'pr-44']: hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-y-2': wrap }">
+                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-14': hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-y-2': wrap }">
                     <h2 :title="title" class="term-title whitespace-nowrap overflow-hidden text-ellipsis text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
                     </h2>
                     <slot name="post-title" />
                 </div>
             </slot>
+            <MobileListeners class="-mt-2 self-start short:mt-0 short:self-center" />
             <SwitchText v-if="viewModes?.length"
                 class="h-9 items-center xl:ml-6 xl:pl-6 xl:border-l border-ls-200 dark:border-ds-700" v-model="viewMode"
                 :items="viewModes" />
@@ -37,7 +38,8 @@ import BackButton from '@/components/basic/BackButton.vue';
 import Button from '@/components/basic/Button.vue';
 import SwitchText from '@/components/basic/SwitchText.vue';
 import MobileCorner from '@/components/terminal/MobileCorner.vue';
-import { useMobileLayout, useTinyLayout } from '@/layout';
+import MobileListeners from '@/components/terminal/MobileListeners.vue';
+import { useMobileLayout } from '@/layout';
 import { usePreferencesStore } from '@/stores/preferences';
 
 export type PageAction = {
@@ -66,7 +68,6 @@ defineProps<{
 }>();
 
 const isMobile = useMobileLayout();
-const isTiny = useTinyLayout();
 const preferences = usePreferencesStore();
 // Needs some space next to the title
 const hasCorner = computed(() => isMobile.value && preferences.isTerminal);

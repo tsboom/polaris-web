@@ -242,7 +242,15 @@ html[data-polaris-style="terminal"] {
     }
 
     & .term-titlebar-text {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
         white-space: pre;
+
+        & .material-icons-round.is-real {
+            min-width: 0;
+            font-size: 1.125rem;
+        }
     }
 
     /* Colors that move to the right while music plays. Every color twice, so that the second half can take the place
@@ -282,9 +290,18 @@ html[data-polaris-style="terminal"] {
         animation: term-bounce 1.12s ease-in-out infinite;
     }
 
-    /* Stands still while the list is open, or about to be */
-    & .term-listeners:not([aria-expanded="true"], :active, :focus-visible) {
+    /* In turns, and only while the list is closed */
+    & :not([aria-expanded="true"]) > * > .term-bouncing {
         animation: term-bounce 1.12s ease-in-out infinite;
+    }
+
+    & * + * > .term-bouncing {
+        animation-delay: -0.56s !important;
+    }
+
+    & .material-icons-round.term-bouncing {
+        min-width: 0;
+        font-size: 1rem;
     }
 
     /* ---- Text and icons ---- */
