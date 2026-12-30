@@ -23,7 +23,7 @@ html[data-polaris-style="terminal"] {
     --term-violet: #6a3f96;
     --term-pattern: #d9cdb6;
     --term-ghost: rgb(var(--surface-800));
-    --bubble-side: var(--term-violet);
+    --bubble-side: #d9772b;
     --bubble-body: rgb(var(--accent-600));
     --bubble-line: #ffffff;
     font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Atkinson Hyperlegible Mono", Menlo, Consolas, "DejaVu Sans Mono", "Roboto Mono", monospace;
@@ -41,7 +41,7 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-violet: #e8aba6;
     --term-pattern: #3a2b40;
     --term-ghost: #fff1df;
-    --bubble-side: #4a8f6b;
+    --bubble-side: #f08a3c;
     --bubble-body: #b4e6c4;
     --bubble-line: #143524;
 }
@@ -716,7 +716,7 @@ html[data-polaris-style="terminal"] {
                 -0.16em 0.28em var(--bubble-body), -0.28em 0.16em var(--bubble-body), -0.32em 0em var(--bubble-body), -0.28em -0.16em var(--bubble-body),
                 -0.16em -0.28em var(--bubble-body), 0em -0.32em var(--bubble-body), 0.16em -0.28em var(--bubble-body), 0.28em -0.16em var(--bubble-body);
             filter: drop-shadow(1px 1px 0 var(--bubble-side)) drop-shadow(1px 1px 0 var(--bubble-side))
-                drop-shadow(1px 1px 0 var(--bubble-side));
+                drop-shadow(1px 1px 0 var(--bubble-side)) drop-shadow(1px 1px 0 var(--bubble-side));
         }
     }
 
