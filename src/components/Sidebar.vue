@@ -5,7 +5,7 @@
 		<template v-if="isTerminal">
 			<div class="mt-2 mb-6 flex justify-center text-[1.75rem]">
 				<span class="sr-only" v-text="siteName" />
-				<SiteName v-if="showArt && relativeHeight >= 600" />
+				<SiteName narrow v-if="showArt && relativeHeight >= 680" />
 				<span v-else class="term-title text-lg" aria-hidden="true" v-text="siteName.toLowerCase()" />
 			</div>
 		</template>
@@ -28,7 +28,7 @@
 
 			<!-- Dances while music is playing -->
 			<div v-if="hasGhost" class="mt-auto -mb-4 flex justify-center">
-				<Ghost :moving="isPlaying" class="text-[0.6875rem]" data-pw="ghost" />
+				<Ghost :moving="isPlaying" class="text-[0.8125rem]" data-pw="ghost" />
 			</div>
 
 			<div class="-mx-4" :class="{ 'mt-auto': !hasGhost }">

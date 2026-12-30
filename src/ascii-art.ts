@@ -1,33 +1,30 @@
 // Art for the terminal themes, drawn with plain ASCII so that it lines up in every monospace font
 
-/** The eyes and the mouth, which have their own color. Nothing else uses these characters. */
-export const GHOST_FACE = /([@O])/;
+/** The eyes and the mouth, which are filled in to make dots. Nothing else uses these letters. */
+export const GHOST_FACE = /([Oo])/;
 
 const hems = [
-	["   |   .-.   .-.   |   ", "    \\_/   \\_/   \\_/    "],
-	["   |  .-.   .-.    |   ", "    \\/   \\_/   \\__/    "],
-	["   |   .-.   .-.   |   ", "    \\_/   \\_/   \\_/    "],
-	["   |    .-.   .-.  |   ", "    \\__/   \\_/   \\/    "],
+	["|  .-.   .-.  |", " \\/   \\_/   \\/ "],
+	["| .-.   .-.   |", " \\/  \\_/  \\__/ "],
+	["|  .-.   .-.  |", " \\/   \\_/   \\/ "],
+	["|   .-.   .-. |", " \\__/  \\_/  \\/ "],
 ];
 
 /**
- * One frame of a ghost, with a hem that waves, arms that flap and eyes that blink.
+ * One frame of a small ghost, with a hem that waves and eyes that blink.
  * @param frame Counts up from 0, which is the ghost at rest
  */
 export function drawGhost(frame: number): string {
-	const eye = frame % 16 == 13 ? "-" : "@";
-	const areArmsUp = frame % 4 >= 2;
+	const eye = frame % 16 == 13 ? "-" : "O";
 	return [
-		"       .-\"\"\"\"\"-.       ",
-		"     .'         '.     ",
-		"    /   _     _   \\    ",
-		"   |   / \\   / \\   |   ",
-		`   |  ( ${eye} ) ( ${eye} )  |   `,
-		"   |   \\_/   \\_/   |   ",
-		areArmsUp ? " .-|       _       |-. " : "   |       _       |   ",
-		areArmsUp ? "(  |      (O)      |  )" : " .-|      (O)      |-. ",
-		areArmsUp ? " '-|               |-' " : "(  |               |  )",
-		areArmsUp ? "   |               |   " : " '-|               |-' ",
+		"    .-\"\"\"-.    ",
+		"  .'       '.  ",
+		" /           \\ ",
+		"|             |",
+		`|    ${eye}   ${eye}    |`,
+		"|      o      |",
+		"|             |",
+		"|             |",
 		...hems[frame % 4],
 	].join("\n");
 }
