@@ -1,11 +1,11 @@
 <template>
 	<nav data-pw="mobile-navigation" class="flex bg-ls-0 dark:bg-ds-900 border-ls-200 dark:border-ds-700" :class="rail
-		? 'w-16 shrink-0 flex-col items-stretch gap-1 border-r px-2 py-2 overflow-y-auto'
+		? 'w-16 shrink-0 flex-col items-stretch gap-1 short:gap-0 border-r px-2 py-2 short:py-1 overflow-y-auto'
 		: 'border-t px-1 py-1'">
 		<button v-for="item of navigation" :key="item.label" type="button" @click="item.action" :data-pw="item.testID"
 			:aria-current="item.current ? 'page' : undefined"
 			class="flex flex-col items-center justify-center rounded-md text-[0.625rem] leading-3 font-medium" :class="[
-				rail ? 'min-h-11 grow max-h-14' : 'h-12 basis-0 grow min-w-0',
+				rail ? 'min-h-11 short:min-h-9 grow max-h-14' : 'h-12 basis-0 grow min-w-0',
 				item.current ? 'text-accent-600 dark:text-accent-500' : 'text-ls-500 dark:text-ds-400',
 			]">
 			<span class="material-icons-round" v-text="item.icon" aria-hidden="true" />
