@@ -1,11 +1,11 @@
 <template>
     <div class="term-header relative lg:mt-11 mb-4 lg:mb-8 shrink-0 border-ls-200 dark:border-ds-700 flex flex-col xl:flex-row short:flex-row gap-x-8 gap-y-4 xl:items-center short:items-center justify-between"
-        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-14': hasCorner && !backTo }">
+        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-28': hasCorner && !backTo }">
         <BackButton v-if="backTo" :fallback="backTo" />
         <MobileCorner :class="backTo ? '-top-11' : '-top-0.5'" />
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
-                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-14': hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-x-3 gap-y-2': wrap }">
+                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-28': hasCorner && !backTo, 'short:!pr-0': hasCorner, 'flex-wrap gap-x-3 gap-y-2': wrap }">
                     <h2 :title="title" class="term-title whitespace-nowrap overflow-hidden text-ellipsis text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
                     </h2>

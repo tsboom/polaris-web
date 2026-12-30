@@ -128,7 +128,7 @@ test("the menu has icons", async ({ page }) => {
         for (const id of ['search', 'files', 'artists', 'albums', 'playlists', 'genres', 'settings']) {
             const icon = page.getByTestId(menu).getByTestId(id).locator('.material-icons-round');
             await expect(icon).toBeVisible();
-            expect(await icon.evaluate(e => getComputedStyle(e).fontFamily)).toContain('Material Icons');
+            await expect(icon).toHaveCSS('font-family', /Material Icons/);
             // The name of the icon would be wider
             expect((await icon.boundingBox())!.width).toBeLessThan(40);
         }
@@ -533,6 +533,51 @@ test("small screens open the playlist from every page and from the player", asyn
     await page.goBack();
     await titleBar.getByRole('button', { name: "Hide player" }).click();
     await expect(page).toHaveURL(/#\/settings/);
+});
+
+test("small screens have a title bar and a ghost that move with the music", async ({ page }) => {
+    await page.route("**/api/audio/**", route => route.fulfill({ body: makeSilence(60), headers: { "Content-Type": "audio/wav", "Accept-Ranges": "bytes" } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/albums");
+    const titleBar = page.getByTestId('title-bar');
+    const ghost = page.getByTestId('mobile-ghost');
+    await expect(titleBar).toHaveCount(1);
+    await expect(titleBar).not.toHaveClass(/is-moving/);
+    await expect(ghost.locator('pre')).toBeInViewport({ ratio: 1 });
+    const still = await ghost.textContent();
+    await page.waitForTimeout(700);
+    expect(await ghost.textContent()).toBe(still);
+
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('queue-all').click();
+    await expect(titleBar).toHaveClass(/is-moving/);
+    await expect.poll(() => ghost.textContent()).not.toBe(still);
+
+    // Tapping anywhere on the bar opens the player, and the arrow in the same place closes it
+    await titleBar.click({ position: { x: 300, y: 16 } });
+    await expect(page).toHaveURL(/#\/now-playing$/);
+    await expect(titleBar).toHaveCount(1);
+    await expect(titleBar).toHaveClass(/is-moving/);
+    await expect(ghost).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('close-player').click();
+    await expect(page.getByTestId('expand-player')).toBeVisible();
+
+    // The ghost doesn't cover anything
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 360, height: 640 }]) {
+        await page.setViewportSize(viewport);
+        for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings/preferences", "queue"]) {
+            await page.goto(`/#/${name}`);
+            await expect(ghost).toBeVisible();
+            const overlaps = await ghost.evaluate(ghost => {
+                const g = ghost.querySelector("pre")!.getBoundingClientRect();
+                return [...ghost.closest(".term-header")!.querySelectorAll("h2, button")].filter(e => {
+                    const r = e.getBoundingClientRect();
+                    return r.width && r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top;
+                }).map(e => e.textContent);
+            });
+            expect(overlaps, `${name} at ${viewport.width}`).toEqual([]);
+        }
+    }
 });
 
 test("the icons for listeners bounce until the list is opened", async ({ page }) => {

@@ -9,14 +9,17 @@
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
+		<TitleBar v-if="mode == 'mini' && preferences.isTerminal" size="mini" @open="router.push('/now-playing')"
+			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :buffering="buffering" :error="error" :progress="trackProgress" @play="play"
 			@pause="pause" @next="skipNext" />
 		<template v-else>
-		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :full="mode == 'full'" @close="closePlayer" @open-playlist="router.push('/queue')"
+		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :size="mode == 'full' ? 'full' : 'bar'" @close="closePlayer" @open-playlist="router.push('/queue')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<div v-if="mode == 'full' && preferences.isTerminal" class="absolute z-10 top-[3.25rem] left-4 py-1.5">
 			<MobileListeners />
 		</div>
+		<MobileGhost v-if="mode == 'full' && preferences.isTerminal" class="absolute top-[3.25rem] right-4" />
 		<div v-if="mode == 'full' && !preferences.isTerminal" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />
@@ -44,6 +47,7 @@ import MiniPlayer from "@/components/playback/MiniPlayer.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
+import MobileGhost from "@/components/terminal/MobileGhost.vue";
 import MobileListeners from "@/components/terminal/MobileListeners.vue";
 import TitleBar from "@/components/terminal/TitleBar.vue";
 import notify from "@/notify";

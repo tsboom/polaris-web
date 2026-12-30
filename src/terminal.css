@@ -234,6 +234,29 @@ html[data-polaris-style="terminal"] {
         }
     }
 
+    & .term-titlebar.is-mini {
+        position: relative;
+        height: 2rem;
+        padding: 0 0.5rem;
+        pointer-events: auto;
+        cursor: pointer;
+
+        & .term-titlebar-box {
+            width: 1.75rem;
+            height: 1.375rem;
+
+            & .material-icons-round.is-real {
+                font-size: 1.25rem;
+            }
+        }
+    }
+
+    @media (height < 30rem) {
+        & .term-titlebar.is-mini {
+            height: 1.625rem;
+        }
+    }
+
     & .term-titlebar-lines {
         flex: 1;
         height: 0.5rem;
