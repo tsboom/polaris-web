@@ -789,3 +789,14 @@ test("the menu fits any display, without a scrollbar or cutting off the ghost", 
         }
     }
 });
+
+test("the volume is to the left of the playback buttons on computers", async ({ page }) => {
+    for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/#/albums");
+        const player = page.getByTestId('player');
+        const [volume, previous, next, bar] = await Promise.all([player.getByTestId('volume'), player.getByTestId('previous'), player.getByTestId('next'), player].map(l => l.boundingBox()));
+        expect(volume!.x + volume!.width).toBeLessThan(previous!.x);
+        expect(next!.x + next!.width).toBeLessThan(bar!.x + bar!.width);
+    }
+});

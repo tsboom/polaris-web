@@ -5,6 +5,13 @@
             <PlaybackError v-if="error" :error="error" />
             <Spinner v-else class="text-ls-700 dark:text-ls-500" />
         </div>
+        <div v-if="canSetVolume && !compact" class="flex items-center gap-0.5" data-pw="volume">
+            <button type="button" @click="toggleMute" :aria-label="isQuiet ? 'Unmute' : 'Mute'" class="flex"
+                :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
+                <Icon :name="isQuiet ? (preferences.isTerminal ? 'volume_off' : 'volume_mute') : 'volume_down'" real />
+            </button>
+            <Slider class="w-20" aria-label="Volume" v-model="volume" />
+        </div>
         <div class="flex gap-2 items-center">
 
             <button type="button" @click="skipPrevious" :aria-disabled="!playback.hasPrevious()" aria-label="Previous song" data-pw="previous"
@@ -32,13 +39,6 @@
         </div>
 
         <VolumeButton v-if="canSetVolume && compact" v-model="volume" @toggle-mute="toggleMute" class="!absolute right-0" />
-        <div v-else-if="canSetVolume" class="flex items-center gap-0.5">
-            <button type="button" @click="toggleMute" :aria-label="isQuiet ? 'Unmute' : 'Mute'" class="flex"
-                :class="isQuiet ? '-translate-x-0.5 text-ls-500 dark:text-ls-500' : 'text-ls-900 dark:text-ds-200'">
-                <Icon :name="isQuiet ? (preferences.isTerminal ? 'volume_off' : 'volume_mute') : 'volume_down'" real />
-            </button>
-            <Slider class="w-20" aria-label="Volume" v-model="volume" />
-        </div>
     </div>
 </template>
 
