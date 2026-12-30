@@ -1,6 +1,10 @@
 <template>
     <div class="flex flex-col whitespace-nowrap">
-        <PageHeader title="Artists" :view-modes="roles" v-model:view-mode="roleFilter" />
+        <PageHeader title="Artists" :view-modes="roles" v-model:view-mode="roleFilter">
+            <template #post-title>
+                <ListTotal v-if="artists.length" :total="inRole.length" :shown="filtered.length" />
+            </template>
+        </PageHeader>
 
         <div v-if="artists.length" class="grow min-h-0 flex flex-col">
             <div class="mb-4 lg:mb-8 flex items-center justify-between gap-4">
@@ -52,6 +56,7 @@ import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
 import FilterBar from "@/components/basic/FilterBar.vue";
 import LetterIndex from "@/components/basic/LetterIndex.vue";
+import ListTotal from "@/components/basic/ListTotal.vue";
 import Switch from "@/components/basic/Switch.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
@@ -93,34 +98,20 @@ function isRelevant(artist: ArtistHeader) {
         || artist.num_albums_as_additional_performer > 1;
 }
 
+const inRole = computed(() => artists.value.filter(a => {
+    switch (roleFilter.value) {
+        case "performer":
+            return a.num_albums_as_performer > 0 || a.num_albums_as_additional_performer > 1;
+        case "composer":
+            return a.num_albums_as_composer > 0;
+        case "lyricist":
+            return a.num_albums_as_lyricist > 0;
+    }
+}));
+
 const filtered = computed(() => {
     const query = filter.value.toLowerCase();
-    return artists.value.filter(a => {
-        if (!isRelevant(a) || !tags.matchesArtist(a)) {
-            return false;
-        }
-        switch (roleFilter.value) {
-            case "performer":
-                if (a.num_albums_as_performer < 1 && a.num_albums_as_additional_performer < 2) {
-                    return false;
-                }
-                break;
-            case "composer":
-                if (a.num_albums_as_composer < 1) {
-                    return false;
-                }
-                break;
-            case "lyricist":
-                if (a.num_albums_as_lyricist < 1) {
-                    return false;
-                }
-                break;
-        }
-        if (!filter.value.length) {
-            return true;
-        }
-        return a.name.toLowerCase().includes(query);
-    });
+    return inRole.value.filter(a => tags.matchesArtist(a) && a.name.toLowerCase().includes(query));
 });
 
 const names = computed(() => filtered.value.map(a => a.name));

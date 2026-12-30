@@ -21,11 +21,11 @@
 						</div>
 						<div class="text-xs uppercase font-medium text-ls-500 dark:text-ds-400">
 							<span v-text="`By `" />
-							<span v-for="(artist, index) of albumKey.artists" class="inline-flex">
+							<span v-for="(artist, index) of artists" class="inline-flex">
 								<span v-text="artist" :class="isFakeArtist(artist) ? '' :
 									'cursor-pointer underline text-accent-600 dark:text-accent-700'" @click="onArtistClicked(artist)" />
-								<span v-if="index == albumKey.artists.length - 2">&nbsp;&&nbsp;</span>
-								<span v-else-if="index < albumKey.artists.length - 1">,&nbsp;</span>
+								<span v-if="index == artists.length - 2">&nbsp;&&nbsp;</span>
+								<span v-else-if="index < artists.length - 1">,&nbsp;</span>
 							</span>
 							<span v-if="labels" v-text="` · ${labels}`" title="Label" data-pw="album-label" />
 						</div>
@@ -47,11 +47,11 @@
 			<div class="basis-10 shrink-0 flex gap-8 items-center mb-8 hidden xl:inline-flex">
 				<div class="shrink-[1] text-xs xl:text-sm uppercase font-medium text-ls-500 dark:text-ds-400">
 					<span v-text="`By `" />
-					<span v-for="(artist, index) of albumKey.artists">
+					<span v-for="(artist, index) of artists">
 						<span v-text="artist" :class="isFakeArtist(artist) ? '' :
 							'cursor-pointer underline text-accent-600 dark:text-accent-700'" @click="onArtistClicked(artist)" />
-						<span v-if="index == albumKey.artists.length - 2">&nbsp;&&nbsp;</span>
-						<span v-else-if="index < albumKey.artists.length - 1">,&nbsp;</span>
+						<span v-if="index == artists.length - 2">&nbsp;&&nbsp;</span>
+						<span v-else-if="index < artists.length - 1">,&nbsp;</span>
 					</span>
 					<span v-if="labels" v-text="` · ${labels}`" title="Label" data-pw="album-label" />
 				</div>
@@ -87,7 +87,7 @@
 						<SectionTitle v-if="discs?.size && discNumber" icon="numbers" :label="`Disc ${discNumber}`" />
 						<Draggable :make-payload="() => new DndPayloadSongs(selection)" v-for="(song, index) of songs"
 							@draggable-start="onDragStart($event, song)" :allow-pointer-events-inside="true">
-							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song" role="option"
+							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song" :album-artists="artists" role="option"
 								:id="`${listId}-${visibleSongs.findIndex(s => s.path == song.path)}`" :aria-selected="selectedKeys.has(song.path)"
 								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
 								:is-last="index == songs.length - 1"
@@ -202,6 +202,9 @@ function makeAlbumPayload() {
 
 // Usually already known from the list this album was opened from
 const details = computed(() => album.value || getKnownAlbum(props.albumKey));
+
+// The link to this page may only have the artists of a song on a compilation
+const artists = computed(() => details.value?.main_artists || props.albumKey.artists);
 
 const smallArtworkURL = computed(() => details.value?.artwork ? makeThumbnailURL(details.value.artwork, "small") : undefined);
 const artworkURL = computed(() => details.value?.artwork ? makeThumbnailURL(details.value.artwork, "large") : undefined);

@@ -3,12 +3,12 @@
         <ArtistPhoto :name="artist.name" :image-urls="imageUrls" @click="openArtist" class="w-full shrink-0
             cursor-pointer origin-center transition-all ease-out duration-100
             hover:opacity-90 hover:scale-105" />
-        <div class="min-w-0 text-sm font-medium">
+        <div class="min-w-0 text-sm">
             <div class="truncate">
                 <span v-link @click="openArtist" v-text="artist.name" :title="artist.name"
-                    class="cursor-pointer text-ls-900 dark:text-ds-200 hover:text-accent-600 hover:underline" />
+                    class="cursor-pointer font-bold text-ls-900 dark:text-ds-100 hover:text-accent-600 hover:underline" />
             </div>
-            <div class="text-xs text-ls-500 dark:text-ds-400"
+            <div class="text-xs text-ls-500 dark:text-ds-500"
                 v-text="`${artist.num_songs} ${pluralize('song', artist.num_songs)}`" />
         </div>
     </div>

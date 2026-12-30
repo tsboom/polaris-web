@@ -10,9 +10,9 @@
                             text-ls-500 dark:text-ds-400
                             bg-ls-200 dark:bg-ds-700" />
                 <div class="basis-fit shrink min-w-0 pr-8 flex flex-col">
-                    <span v-link @click.stop="router.push(makeArtistURL(item.data.name))" :title="item.data.name" class="cursor-pointer font-semibold
+                    <span v-link @click.stop="router.push(makeArtistURL(item.data.name))" :title="item.data.name" class="cursor-pointer font-bold
                                 line-clamp-2 whitespace-normal leading-none [overflow-wrap:anywhere]
-                                text-ls-700 dark:text-ds-300
+                                text-ls-900 dark:text-ds-100
                                 hover:text-accent-600 hover:underline" :class="listMode == 'fixed' ? 'text-sm' : ''"
                         :style="proportionalStyle[item.data.name]">
                         {{ item.data.name }}

@@ -1,7 +1,11 @@
 <template>
 
     <div class="flex flex-col whitespace-nowrap">
-        <PageHeader title="Albums" :view-modes="viewModes" v-model:view-mode="viewMode" />
+        <PageHeader title="Albums" :view-modes="viewModes" v-model:view-mode="viewMode">
+            <template #post-title>
+                <ListTotal :total="total" :shown="isComplete && albums.length ? filtered.length : undefined" />
+            </template>
+        </PageHeader>
 
         <div v-if="albums.length" class="grow min-h-0 flex flex-col">
 
@@ -62,11 +66,12 @@ import { computed, Ref, ref, ShallowRef, toRaw, useTemplateRef, watch } from "vu
 import { useAsyncState, useElementSize, useScroll, watchThrottled } from "@vueuse/core";
 
 import { AlbumHeader } from "@/api/dto";
-import { getAlbums, getRandomAlbums, getRecentAlbums } from "@/api/endpoints";
+import { getAlbums, getNumAlbums, getRandomAlbums, getRecentAlbums } from "@/api/endpoints";
 import BlankStateFiller from "@/components/basic/BlankStateFiller.vue";
 import Error from "@/components/basic/Error.vue";
 import FilterBar from "@/components/basic/FilterBar.vue";
 import LetterIndex from "@/components/basic/LetterIndex.vue";
+import ListTotal from "@/components/basic/ListTotal.vue";
 import PageHeader, { PageViewMode } from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import Switch from "@/components/basic/Switch.vue";
@@ -110,6 +115,10 @@ const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } 
     }
     return results;
 }, [], { immediate: false });
+
+// Not known by older servers
+const { state: numAlbums } = useAsyncState(getNumAlbums, undefined);
+const total = computed(() => viewMode.value == "all" && albums.value.length ? albums.value.length : numAlbums.value);
 
 const grid = useTemplateRef("grid");
 const isMobile = useMobileLayout();

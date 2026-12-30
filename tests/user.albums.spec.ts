@@ -71,3 +71,31 @@ test("can browse and queue albums from detailed list", async ({ page }) => {
     await row.getByTestId('queue-album').click();
     await expect(page.getByTestId('playlist-song')).toHaveCount(5);
 });
+
+test("The number of albums is shown", async ({ page }) => {
+    const albums = ["One", "Two", "Three"].map(name => ({ name, main_artists: ["Someone"] }));
+    await page.route(/\/api\/albums\/count$/, route => route.fulfill({ json: 1234 }));
+    await page.route(/\/api\/albums\/long$/, route => route.fulfill({ json: albums.slice(1) }));
+    await page.route(/\/api\/albums$/, route => route.fulfill({ json: albums }));
+    await page.reload();
+    const total = page.getByTestId('list-total');
+    await expect(total).toHaveText(/^1.?234 total$/);
+    await page.getByRole('button', { name: 'LPs', exact: true }).click();
+    await expect(total).toHaveText(/^2 of 1.?234$/);
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(total).toHaveText("3 total");
+    await page.locator('#filter').fill("t");
+    await expect(total).toHaveText("2 of 3");
+});
+
+test("Compilations have the artist next to each song", async ({ page }) => {
+    const header = { name: "Hits", main_artists: ["Various Artists"] };
+    const songs = ["Ada", "Mia"].map((artist, i) => ({ path: `Hits/${i}.mp3`, track_number: i + 1, title: `Song ${i}`, artists: [artist], album: "Hits" }));
+    await page.route(/\/api\/album\//, route => route.fulfill({ json: { ...header, songs } }));
+    // As linked from one of the songs
+    await page.goto("/#/albums/Ada/Hits");
+    const details = page.getByTestId('album-page');
+    await expect(details.getByText("Various Artists").first()).toBeVisible();
+    await expect(details.getByText("Ada", { exact: true })).toHaveCount(1);
+    await expect(details.getByText("Mia", { exact: true })).toHaveCount(1);
+});

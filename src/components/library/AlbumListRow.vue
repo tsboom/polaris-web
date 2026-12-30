@@ -13,8 +13,8 @@
 
             <div class="basis-0 grow-[3] min-w-0 flex flex-col">
                 <div class="line-clamp-2 whitespace-normal [overflow-wrap:anywhere] leading-[1.125rem]">
-                    <span @click="openAlbum" v-text="album.name" :title="album.name" class="cursor-pointer text-sm leading-[1.125rem] font-semibold
-                        text-ls-700 dark:text-ds-300
+                    <span @click="openAlbum" v-text="album.name" :title="album.name" class="cursor-pointer text-sm leading-[1.125rem] font-bold
+                        text-ls-900 dark:text-ds-100
                         hover:text-accent-600 hover:underline" />
                 </div>
                 <div :title="album.main_artists.join(', ') + (!wide && labels ? ` · ${labels}` : '')"

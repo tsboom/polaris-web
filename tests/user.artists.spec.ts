@@ -103,3 +103,24 @@ test("Song table columns line up with their headers", async ({ page }) => {
     });
     await expect.poll(getOffset).toBeLessThan(1);
 });
+
+test("The number of artists is shown", async ({ page }) => {
+    const roles = { num_albums_as_performer: 0, num_albums_as_additional_performer: 0, num_albums_as_composer: 0, num_albums_as_lyricist: 0 };
+    const artists = [
+        { name: "Ada", num_albums_as_performer: 1 },
+        { name: "Mia", num_albums_as_performer: 1, num_albums_as_composer: 1 },
+        { name: "Zoe", num_albums_as_additional_performer: 2 },
+        // Not listed
+        { name: "Guest", num_albums_as_additional_performer: 1 },
+    ].map(artist => ({ num_songs_by_genre: {}, num_songs: 1, ...roles, ...artist }));
+    await page.route(/\/api\/artists$/, route => route.fulfill({ json: artists }));
+    await page.goto("/");
+    await page.getByTestId('sidebar').getByTestId('artists').click();
+    const total = page.getByTestId('list-total');
+    await expect(total).toHaveText("3 total");
+    await page.locator('#filter').fill("a");
+    await expect(total).toHaveText("2 of 3");
+    await page.locator('#filter').fill("");
+    await page.getByRole('button', { name: 'Composers' }).click();
+    await expect(total).toHaveText("1 total");
+});

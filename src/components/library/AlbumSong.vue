@@ -52,8 +52,9 @@ import { useSongTags } from '@/song-tags';
 
 const router = useRouter();
 
-const { song } = defineProps<{
+const { song, albumArtists } = defineProps<{
     song: Song,
+    albumArtists: string[],
     selected: boolean,
     focused: boolean,
     isLast: boolean,
@@ -69,10 +70,12 @@ const tags = useSongTags(() => song.path, 0);
 const comment = computed(() => tags.value.comment);
 
 const artists = computed(() => {
-    if (!song.album_artists?.length || !song.artists?.length) {
+    // Songs on a compilation may not have an album artist
+    const known = albumArtists.length ? albumArtists : song.album_artists;
+    if (!known?.length || !song.artists?.length) {
         return [];
     }
-    return song.artists.filter(a => !song.album_artists?.includes(a));
+    return song.artists.filter(a => !known.includes(a));
 });
 
 function onArtistClicked(event: MouseEvent, name: string) {
