@@ -13,7 +13,7 @@
             </div>
         </div>
         </LetterIndex>
-        <div v-if="findQuery.length" class="absolute right-0 bottom-0" v-on-click-outside="clearFindQuery">
+        <div v-if="findQuery.length" class="absolute z-20 right-0 bottom-0" v-on-click-outside="clearFindQuery">
             <div class="relative text-ls-900 dark:text-ds-400">
                 <label
                     class="absolute -top-2 left-2 rounded-sm bg-ls-50 dark:bg-ds-900 px-1 text-xs font-medium">Find</label>

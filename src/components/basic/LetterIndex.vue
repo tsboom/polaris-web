@@ -1,13 +1,16 @@
-<!-- Adds a strip of letters next to a scrolling list, to jump through it by touch -->
+<!-- Adds a strip of letters next to a scrolling list, to jump through it by touch or with a mouse -->
 <template>
-    <div ref="root" class="relative min-h-0 flex flex-col" :class="{ '[&>*:first-child]:!pr-7': isVisible }">
+    <div ref="root" class="relative min-h-0 flex flex-col" :class="{ '[&>*:first-child]:!pr-[var(--strip-space)]': isVisible }"
+        :style="{ '--strip-space': `${stripWidth + scrollbarGap}px` }">
         <slot :has-letters="isVisible" />
         <div v-if="isVisible" ref="strip" data-pw="letter-index" aria-hidden="true"
-            class="absolute z-10 inset-y-0 -right-4 my-auto w-7 pr-0.5 flex flex-col cursor-pointer touch-none select-none"
-            :style="{ maxHeight: `${letters.length * 22}px` }" @pointerdown.prevent="onPointerDown"
+            class="absolute z-10 inset-y-0 my-auto pr-0.5 flex flex-col cursor-pointer touch-none select-none"
+            :style="{ width: `${stripWidth}px`, right: `${stripRight}px`, maxHeight: `${letters.length * 22}px` }"
+            @wheel="onWheel" @pointerdown.prevent="onPointerDown"
             @pointermove="onPointerMove" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
             <div v-for="({ letter, row }, index) of letters" :key="letter"
-                class="grow basis-0 min-h-0 flex items-center justify-center text-[0.6875rem] leading-none font-semibold"
+                class="grow basis-0 min-h-0 flex items-center justify-center text-[0.6875rem] leading-none font-semibold
+                    hover:text-accent-600 dark:hover:text-accent-400"
                 :class="letter == activeLetter ? 'text-accent-600 dark:text-accent-400'
                     : row == undefined ? 'text-ls-300 dark:text-ds-600' : 'text-ls-500 dark:text-ds-400'"
                 v-text="getLabel(letter, index)" />
@@ -22,7 +25,7 @@
 import { computed, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useElementSize, useResizeObserver } from '@vueuse/core';
 
-import { useMobileLayout, useTouch } from '@/layout';
+import { useTouch } from '@/layout';
 import { findLetters, findNearestLetter, LetterRow } from '@/letters';
 
 const props = defineProps<{
@@ -39,7 +42,12 @@ const minScreens = 1.5;
 const minHeight = 100;
 const minLetterHeight = 11;
 
-const isMobile = useMobileLayout();
+const stripWidth = 28;
+// Lists extend this far into the margin of the page
+const listMargin = 16;
+// Room for scrollbars that appear on top of the list, like on macOS
+const overlayScrollbarWidth = 12;
+
 const isTouch = useTouch();
 
 const root = useTemplateRef("root");
@@ -55,6 +63,12 @@ function updateList() {
     listContent.value = list.value?.firstElementChild as HTMLElement | undefined;
 }
 
+// With a mouse, the strip goes next to the scrollbar so that both can be used. Touch screens
+// have no scrollbar to grab.
+const scrollbarWidth = ref(0);
+const scrollbarGap = computed(() => isTouch.value ? 0 : Math.max(0, overlayScrollbarWidth - scrollbarWidth.value));
+const stripRight = computed(() => (isTouch.value ? 0 : scrollbarWidth.value + scrollbarGap.value) - listMargin);
+
 const isLong = ref(false);
 useResizeObserver([list, listContent], updateIsLong);
 watch(() => props.names, updateIsLong, { flush: "post" });
@@ -62,6 +76,7 @@ function updateIsLong() {
     if (!root.value || !list.value) {
         return;
     }
+    scrollbarWidth.value = list.value.offsetWidth - list.value.clientWidth;
     // The strip takes some width, which may change the height of the list. This must not
     // make it come and go.
     const screens = isLong.value ? minScreens - 0.2 : minScreens;
@@ -74,7 +89,7 @@ const draggedLetters = shallowRef<LetterRow[]>();
 const activeLetter = ref<string>();
 const bubbleY = ref(0);
 
-const canShow = computed(() => (isMobile.value || isTouch.value) && props.names.length >= minNames && isLong.value);
+const canShow = computed(() => props.names.length >= minNames && isLong.value);
 const currentLetters = computed(() => canShow.value ? findLetters(props.names, props.rows) : []);
 const letters = computed(() => draggedLetters.value || currentLetters.value);
 const isVisible = computed(() => letters.value.filter(l => l.row != undefined).length > 1);
@@ -100,6 +115,18 @@ function onPointerMove(event: PointerEvent) {
     if (draggedLetters.value && event.isPrimary) {
         jump(event);
     }
+}
+
+// The strip isn't part of the list, which would otherwise not scroll while pointing at it
+function onWheel(event: WheelEvent) {
+    if (!list.value || event.ctrlKey) {
+        return;
+    }
+    // Browsers sometimes scroll the list by themselves
+    event.preventDefault();
+    const unit = event.deltaMode == WheelEvent.DOM_DELTA_LINE ? 40
+        : event.deltaMode == WheelEvent.DOM_DELTA_PAGE ? list.value.clientHeight : 1;
+    list.value.scrollTop += event.deltaY * unit;
 }
 
 function endDrag() {
