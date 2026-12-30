@@ -17,7 +17,7 @@ html[data-polaris-style="terminal"] {
     --term-window: rgb(var(--surface-0));
     --term-desktop: rgb(var(--surface-100));
     --term-on-accent: rgb(var(--surface-0));
-    /* Coral, sand and violet go with the sea green accent */
+    /* Coral, sand and violet go with the sea green accent of the light theme */
     --term-coral: #9c3a35;
     --term-sand: #7a4f0a;
     --term-violet: #6a3f96;
@@ -35,14 +35,15 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-window: rgb(var(--surface-900));
     --term-desktop: rgb(var(--surface-950));
     --term-on-accent: rgb(var(--surface-950));
-    --term-coral: #f2a08e;
-    --term-sand: #ecc987;
-    --term-violet: #c3a6f0;
-    --term-pattern: #342c54;
-    --term-ghost: #f5f0ff;
-    --bubble-side: #7a5bb5;
-    --bubble-body: #a5ecec;
-    --bubble-line: #14323f;
+    /* Honey, rose and cream go with the apricot accent */
+    --term-coral: #ff9583;
+    --term-sand: #f4dfa8;
+    --term-violet: #e8aba6;
+    --term-pattern: #3a2b40;
+    --term-ghost: #fff1df;
+    --bubble-side: #a9594a;
+    --bubble-body: #f7cfa3;
+    --bubble-line: #4d2418;
 }
 
 html[data-polaris-style="terminal"] {

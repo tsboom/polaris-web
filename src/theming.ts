@@ -20,6 +20,8 @@ export type ThemeData = {
 	// Replace the lightness and chroma of the reference ramp, so that every shade stays readable
 	accentLightness?: number[],
 	accentChroma?: number,
+	// How much the hue varies between light and dark shades, as a fraction of the usual amount
+	accentHueVariation?: number;
 	"surface-0": string;
 	"surface-50": string;
 	"surface-100": string;
@@ -122,7 +124,7 @@ function hexToRGBString(hex: string) {
 
 export function computeAccentRamp(theme: Theme, baseHue: number, chromaMultiplier: number): Rgb[] {
 
-	const { accentLightness, accentChroma } = themes.get(theme) || {};
+	const { accentLightness, accentChroma, accentHueVariation = 1 } = themes.get(theme) || {};
 	const ramp = [];
 
 	for (let i = 0; i < 11; i++) {
@@ -137,12 +139,12 @@ export function computeAccentRamp(theme: Theme, baseHue: number, chromaMultiplie
 		const chroma = accentChroma != undefined
 			? accentChroma * Math.min(1, referenceShade.c / referenceStop.c * 1.6)
 			: referenceShade.c;
-		const hueShift = (referenceShade.h || 0) - (referenceStop.h || 0);
+		const hueShift = accentHueVariation * ((referenceShade.h || 0) - (referenceStop.h || 0));
 		const shade: Oklch = {
 			mode: "oklch",
 			l: clamp(accentLightness?.[i] ?? referenceShade.l),
 			c: clamp(chroma * chromaMultiplier),
-			h: (baseHue + hueShift) % 360,
+			h: (baseHue + hueShift + 360) % 360,
 		};
 
 		const shadeRGB = toGamut("rgb", "oklch")(shade);
