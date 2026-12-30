@@ -9,7 +9,7 @@
 }
 
 html[data-polaris-style="terminal"] {
-    /* The bubble letters and the ghost lean the same way */
+    /* How the bubble letters lean */
     --term-tilt: rotate(-4deg) skewX(-14deg);
     --term-ink: rgb(var(--surface-950));
     --term-paper: rgb(var(--surface-0));
@@ -22,7 +22,6 @@ html[data-polaris-style="terminal"] {
     --term-sand: #7a4f0a;
     --term-violet: #6a3f96;
     --term-pattern: #d9cdb6;
-    --term-ghost: rgb(var(--surface-800));
     --bubble-shine: #ffffff;
     --bubble-fill: rgb(var(--accent-600));
     --bubble-edge: rgb(var(--accent-600));
@@ -40,7 +39,6 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-sand: #ecc987;
     --term-violet: #c3a6f0;
     --term-pattern: #342c54;
-    --term-ghost: #f5f0ff;
     --bubble-shine: #e6fbfb;
     --bubble-fill: rgb(var(--accent-600));
     --bubble-edge: rgb(var(--surface-950));
@@ -497,16 +495,6 @@ html[data-polaris-style="terminal"] {
 
     & h2.term-bubble {
         font-size: 1.5rem;
-    }
-
-    & .art-ghost {
-        color: var(--term-ghost);
-        font-weight: bold;
-        transform: var(--term-tilt);
-    }
-
-    & .art-ghost-face {
-        color: rgb(var(--accent-600));
     }
 
     & .art-octagons {

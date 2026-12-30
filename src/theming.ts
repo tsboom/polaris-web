@@ -4,9 +4,9 @@ import Blue from "./themes/blue";
 import Brown from "./themes/brown";
 import Dark from "./themes/dark";
 import Light from "./themes/light";
-import Ghost from "./themes/ghost";
-import GhostContrast from "./themes/ghost-contrast";
-import GhostLight from "./themes/ghost-light";
+import Rabbit from "./themes/rabbit";
+import RabbitContrast from "./themes/rabbit-contrast";
+import RabbitLight from "./themes/rabbit-light";
 
 const rgb = useMode(modeRgb);
 const oklch = useMode(modeOklch);
@@ -39,9 +39,9 @@ export enum Theme {
 	BROWN = "brown",
 	DARK = "dark",
 	LIGHT = "light",
-	GHOST = "ghost",
-	GHOST_CONTRAST = "ghost-contrast",
-	GHOST_LIGHT = "ghost-light",
+	RABBIT = "rabbit",
+	RABBIT_CONTRAST = "rabbit-contrast",
+	RABBIT_LIGHT = "rabbit-light",
 }
 
 const themes: Map<Theme, ThemeData> = new Map([
@@ -49,9 +49,9 @@ const themes: Map<Theme, ThemeData> = new Map([
 	[Theme.BROWN, Brown],
 	[Theme.DARK, Dark],
 	[Theme.LIGHT, Light],
-	[Theme.GHOST, Ghost],
-	[Theme.GHOST_CONTRAST, GhostContrast],
-	[Theme.GHOST_LIGHT, GhostLight],
+	[Theme.RABBIT, Rabbit],
+	[Theme.RABBIT_CONTRAST, RabbitContrast],
+	[Theme.RABBIT_LIGHT, RabbitLight],
 ]);
 
 export function getThemeName(theme: Theme): string {
@@ -75,7 +75,7 @@ export function isTerminalTheme(theme: Theme): boolean {
 export function getDefaultTheme(): Theme {
 	// Set in the accessibility options of the computer or phone
 	const wantsContrast = window.matchMedia("(prefers-contrast: more)").matches;
-	return wantsContrast ? Theme.GHOST_CONTRAST : Theme.GHOST;
+	return wantsContrast ? Theme.RABBIT_CONTRAST : Theme.RABBIT;
 }
 
 const referenceRamp = [

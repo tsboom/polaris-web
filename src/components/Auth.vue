@@ -4,7 +4,7 @@
 		<div role="main" :data-window="isTerminal ? 'Sign in' : undefined" class="relative w-full max-w-[480px] bg-ls-0 dark:bg-ds-900 p-6 sm:p-12 rounded-lg shadow">
 			<h1 v-if="isTerminal" class="sr-only" v-text="siteName" />
 			<div v-if="isTerminal" v-show="room >= 580" class="mb-8 flex flex-col items-center gap-3">
-				<Ghost :moving="isMoving" v-if="room >= 700" class="text-sm" />
+				<Rabbit :moving="isMoving" :pixel-size="room >= 860 ? 3 : 2" v-if="room >= 740" />
 				<SiteName class="text-4xl min-[380px]:text-5xl sm:text-6xl" />
 			</div>
 			<div v-else-if="hasCustomName" class="flex items-center justify-center gap-4 mb-12 short:hidden">
@@ -34,7 +34,7 @@ import { useTimeout, useWindowSize } from "@vueuse/core";
 import Button from "@/components/basic/Button.vue";
 import InputText from "@/components/basic/InputText.vue";
 import Octagons from "@/components/terminal/Octagons.vue";
-import Ghost from "@/components/terminal/Ghost.vue";
+import Rabbit from "@/components/terminal/Rabbit.vue";
 import SiteName from "@/components/terminal/SiteName.vue";
 import { usePreferencesStore } from "@/stores/preferences";
 import { hasCustomName, siteName } from "@/site-name";

@@ -27,11 +27,11 @@
 			</ul>
 
 			<!-- Dances while music is playing -->
-			<div v-if="hasGhost" class="mt-auto -mb-4 flex justify-center">
-				<Ghost :moving="isPlaying" class="text-[0.6875rem]" data-pw="ghost" />
+			<div v-if="hasRabbit" class="mt-auto -mb-4 flex justify-center">
+				<Rabbit :moving="isPlaying" :pixel-size="relativeHeight >= 870 ? 2 : 1.5" data-pw="rabbit" />
 			</div>
 
-			<div class="-mx-4" :class="{ 'mt-auto': !hasGhost }">
+			<div class="-mx-4" :class="{ 'mt-auto': !hasRabbit }">
 				<button type="button" @click="user.logout" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="w-full cursor-pointer flex items-center gap-x-4 px-6 py-3 text-sm font-semibold
 						text-ls-700 dark:text-ds-400
 						hover:bg-ls-50 dark:hover:bg-ds-900">
@@ -52,7 +52,7 @@ import { storeToRefs } from "pinia";
 import { useWindowSize } from "@vueuse/core";
 
 import SidebarItem from "@/components/SidebarItem.vue";
-import Ghost from "@/components/terminal/Ghost.vue";
+import Rabbit from "@/components/terminal/Rabbit.vue";
 import SiteName from "@/components/terminal/SiteName.vue";
 import { isPlaying } from "@/player-controls";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -68,5 +68,5 @@ const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value
 // The menu itself comes first when the window is short or the text is large
 const { height } = useWindowSize();
 const relativeHeight = computed(() => height.value / textScale.value);
-const hasGhost = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 800);
+const hasRabbit = computed(() => isTerminal.value && showArt.value && relativeHeight.value >= 800);
 </script>

@@ -4,7 +4,7 @@
 			<Select v-model="theme" label="Theme" :options="themeOptions" data-pw="theme" class="w-48" />
 			<Select v-model="textScale" label="Text Size" :options="textScaleOptions" data-pw="text-size" class="w-48" />
 			<div v-if="preferences.isTerminal" class="flex flex-col gap-4">
-				<Toggle v-model="preferences.showArt" label="Ghost art and bubble letters" data-pw="show-art" />
+				<Toggle v-model="preferences.showArt" label="Rabbit art and bubble letters" data-pw="show-art" />
 				<Toggle v-model="preferences.animate" label="Animations" data-pw="animate" />
 				<Toggle v-if="!isMobile" v-model="preferences.singleKeyShortcuts" label="Single-key shortcuts" data-pw="single-key-shortcuts" />
 			</div>

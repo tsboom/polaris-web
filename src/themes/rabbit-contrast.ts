@@ -1,7 +1,7 @@
 import { ThemeData } from "@/theming";
 
 export default {
-	name: "Ghost High Contrast",
+	name: "White Rabbit High Contrast",
 	polarity: "dark",
 	style: "terminal",
 	accentHue: 188,
