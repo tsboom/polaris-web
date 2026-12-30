@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("can see all albums", async ({ page }) => {
     await expect(page.getByTestId('album')).toHaveCount(3);
-    await expect(page.getByTestId('album').filter({ hasText: "Remixes" })).toHaveCount(0);
+    await expect(page.getByTestId('album').filter({ hasText: "Remixes" })).toHaveCount(1);
 });
 
 test("can drag album to playlist", async ({ page }) => {
