@@ -10,7 +10,7 @@
             <div class="relative mt-10 lg:mt-11 xl:mt-0 mb-4 lg:mb-8">
                 <!-- Narrow screens have no page header -->
                 <BackButton fallback="/files" class="xl:hidden" />
-                <MobileListeners class="-top-11" />
+                <MobileCorner class="-top-11" />
                 <InputText v-model="filter" id="filter" placeholder="Filter" icon="filter_alt" autofocus
                     clearable />
             </div>
@@ -84,7 +84,7 @@ import { makeThumbnailURL } from '@/api/endpoints';
 import AlbumArt from '@/components/AlbumArt.vue';
 import Badge from '@/components/basic/Badge.vue';
 import BackButton from '@/components/basic/BackButton.vue';
-import MobileListeners from '@/components/terminal/MobileListeners.vue';
+import MobileCorner from '@/components/terminal/MobileCorner.vue';
 import BlankStateFiller from '@/components/basic/BlankStateFiller.vue';
 import Draggable from '@/components/basic/Draggable.vue';
 import Error from '@/components/basic/Error.vue';

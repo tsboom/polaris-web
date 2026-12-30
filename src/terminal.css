@@ -217,6 +217,23 @@ html[data-polaris-style="terminal"] {
         border: 1px solid currentColor;
     }
 
+    /* Large enough for fingers */
+    & .term-titlebar.is-full {
+        height: 3rem;
+        padding: 0 0.5rem;
+        font-size: 0.875rem;
+        pointer-events: auto;
+
+        & .term-titlebar-box {
+            width: 2.25rem;
+            height: 2.25rem;
+        }
+
+        & .material-icons-round.is-real {
+            font-size: 1.5rem;
+        }
+    }
+
     & .term-titlebar-lines {
         flex: 1;
         height: 0.5rem;

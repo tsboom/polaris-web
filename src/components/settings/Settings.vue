@@ -1,9 +1,9 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Settings" :caption="`Adjust color schemes and ${siteName} behavior.`">
+		<PageHeader title="Settings" wrap :caption="`Adjust color schemes and ${siteName} behavior.`">
 			<template #post-title>
 				<!-- Larger screens have this in the sidebar -->
-				<Button v-if="isMobile" label="Sign Out" icon="logout" severity="tertiary" size="sm" class="ml-auto"
+				<Button v-if="isMobile" label="Sign Out" icon="logout" severity="tertiary" size="sm" class="shrink-0"
 					data-pw="logout" @click="user.logout" />
 			</template>
 		</PageHeader>

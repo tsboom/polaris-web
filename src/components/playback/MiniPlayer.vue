@@ -37,7 +37,7 @@
         </button>
         <button type="button" @click="router.push('/queue')" aria-label="Show playlist" data-pw="open-queue"
             :class="buttonClass">
-            <Icon name="queue_music" />
+            <Icon name="queue_music" real />
         </button>
     </div>
 </template>

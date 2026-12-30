@@ -283,3 +283,26 @@ test("small screens show who is online at the top of each page", async ({ page }
     await popup.getByRole('link', { name: "Some Song.mp3" }).click();
     await expect(page).toHaveURL(/#\/songs\/Somewhere/);
 });
+
+test("small screens open the playlist from every page and from the player", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const button = page.getByTestId('corner-playlist');
+    for (const name of ["search", "files", "artists", "albums", "playlists", "genres", "settings/preferences"]) {
+        await page.goto(`/#/${name}`);
+        await button.click();
+        await expect(page).toHaveURL(/#\/queue$/);
+        await expect(page.getByRole('heading', { name: "New Playlist" })).toBeVisible();
+        await button.click();
+        await expect(page).toHaveURL(new RegExp(`#/${name}$`));
+    }
+
+    await page.getByTestId('open-player').click();
+    const titleBar = page.getByTestId('title-bar');
+    const { x, width } = (await titleBar.boundingBox())!;
+    expect([x, width]).toEqual([0, 390]);
+    await titleBar.getByRole('button', { name: "Show playlist" }).click();
+    await expect(page).toHaveURL(/#\/queue$/);
+    await page.goBack();
+    await titleBar.getByRole('button', { name: "Hide player" }).click();
+    await expect(page).toHaveURL(/#\/settings/);
+});

@@ -11,9 +11,9 @@
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :buffering="buffering" :error="error" :progress="trackProgress" @play="play"
 			@pause="pause" @next="skipNext" />
 		<template v-else>
-		<TitleBar v-if="preferences.isTerminal" :class="mode == 'full' ? 'absolute top-4 inset-x-20' : 'absolute top-0 inset-x-0'"
+		<TitleBar v-if="preferences.isTerminal" class="absolute top-0 inset-x-0" :full="mode == 'full'" @close="closePlayer" @open-playlist="router.push('/queue')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
-		<div v-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
+		<div v-else-if="mode == 'full'" class="absolute top-2 inset-x-2 flex justify-between">
 			<Button icon="expand_more" severity="tertiary" size="lg" title="Hide player" aria-label="Hide player"
 				data-pw="close-player" @click="closePlayer" />
 			<Button icon="queue_music" severity="tertiary" size="lg" title="Show playlist" aria-label="Show playlist"

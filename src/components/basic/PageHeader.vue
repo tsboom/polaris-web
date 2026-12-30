@@ -1,11 +1,11 @@
 <template>
     <div class="term-header relative lg:mt-11 mb-4 lg:mb-8 shrink-0 border-ls-200 dark:border-ds-700 flex flex-col xl:flex-row short:flex-row gap-x-8 gap-y-4 xl:items-center short:items-center justify-between"
-        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-24': hasListeners && !backTo }">
+        :class="{ 'border-b': !$slots.jumbo, 'pb-3': !$slots.jumbo, 'mt-10 has-back': backTo, 'short:pr-32': hasCorner && !backTo }">
         <BackButton v-if="backTo" :fallback="backTo" />
-        <MobileListeners :class="backTo ? '-top-11' : '-top-0.5'" />
+        <MobileCorner :class="backTo ? '-top-11' : '-top-0.5'" />
         <div class="min-w-0 grow xl:grow-0 flex flex-col items-stretch gap-y-4 xl:flex-row xl:items-center short:flex-row short:items-center short:gap-x-8">
             <slot name="jumbo">
-                <div class="min-w-0 flex items-center" :class="{ 'pr-24 short:pr-0': hasListeners && !backTo }">
+                <div class="min-w-0 max-w-full flex items-center" :class="{ 'pr-32 short:pr-0': hasCorner && !backTo, 'flex-wrap gap-y-2': wrap }">
                     <h2 :title="title" class="term-title whitespace-nowrap overflow-hidden text-ellipsis text-2xl lg:text-4xl text-ls-500 dark:text-ds-400">
                         {{ title }}
                     </h2>
@@ -36,9 +36,8 @@ import { computed } from 'vue';
 import BackButton from '@/components/basic/BackButton.vue';
 import Button from '@/components/basic/Button.vue';
 import SwitchText from '@/components/basic/SwitchText.vue';
-import MobileListeners from '@/components/terminal/MobileListeners.vue';
+import MobileCorner from '@/components/terminal/MobileCorner.vue';
 import { useMobileLayout } from '@/layout';
-import { listeners } from '@/listeners';
 import { usePreferencesStore } from '@/stores/preferences';
 
 export type PageAction = {
@@ -58,6 +57,8 @@ export type PageViewMode<T> = {
 defineProps<{
 	title: string,
     caption?: string,
+    // Moves what comes after the title to the next line when there is no room
+    wrap?: boolean,
     // Displays a back button, which leads to this URL when there is no previous page
     backTo?: string,
     actions?: PageAction[],
@@ -66,8 +67,8 @@ defineProps<{
 
 const isMobile = useMobileLayout();
 const preferences = usePreferencesStore();
-// They need some space next to the title
-const hasListeners = computed(() => isMobile.value && preferences.isTerminal && listeners.value.length > 0);
+// Needs some space next to the title
+const hasCorner = computed(() => isMobile.value && preferences.isTerminal);
 
 const viewMode = defineModel<T>("viewMode", { required: false, });
 
