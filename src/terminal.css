@@ -35,15 +35,15 @@ html[data-polaris-style="terminal"][data-polaris-theme-polarity="dark"] {
     --term-window: rgb(var(--surface-900));
     --term-desktop: rgb(var(--surface-950));
     --term-on-accent: rgb(var(--surface-950));
-    /* Honey, rose and cream go with the apricot accent */
+    /* Coral, honey and rose go with the soft green accent */
     --term-coral: #ff9583;
     --term-sand: #f4dfa8;
     --term-violet: #e8aba6;
     --term-pattern: #3a2b40;
     --term-ghost: #fff1df;
-    --bubble-side: #a9594a;
-    --bubble-body: #f7cfa3;
-    --bubble-line: #4d2418;
+    --bubble-side: #4a8f6b;
+    --bubble-body: #b4e6c4;
+    --bubble-line: #143524;
 }
 
 html[data-polaris-style="terminal"] {

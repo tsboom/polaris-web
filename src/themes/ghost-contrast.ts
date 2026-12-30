@@ -4,7 +4,7 @@ export default {
 	name: "Ghost High Contrast",
 	polarity: "dark",
 	style: "terminal",
-	accentHue: 57,
+	accentHue: 155,
 	accentHueVariation: 0,
 	accentLightness: [0.98, 0.97, 0.96, 0.94, 0.92, 0.91, 0.9, 0.89, 0.86, 0.36, 0.26],
 	accentChroma: 0.08,

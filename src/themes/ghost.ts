@@ -4,7 +4,7 @@ export default {
 	name: "Ghost",
 	polarity: "dark",
 	style: "terminal",
-	accentHue: 57,
+	accentHue: 155,
 	accentHueVariation: 0,
 	// Backgrounds of buttons are light enough for dark text, and the text shades for dark backgrounds
 	accentLightness: [0.97, 0.95, 0.92, 0.88, 0.84, 0.82, 0.8, 0.77, 0.72, 0.36, 0.26],
