@@ -198,6 +198,11 @@ export async function getAlbums(): Promise<AlbumHeader[]> {
 	return await response.json();
 }
 
+export async function getLongAlbums(): Promise<AlbumHeader[]> {
+	const response = await request("/albums/long");
+	return await response.json();
+}
+
 export async function getRandomAlbums(seed: number, offset: number, count: number): Promise<AlbumHeader[]> {
 	const response = await request(`/albums/random?seed=${seed}&offset=${offset}&count=${count}`);
 	return await response.json();

@@ -250,6 +250,8 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
     const albums = names.map(name => ({ name, main_artists: ['Someone'] }));
     await page.route(/\/api\/flatten/, route => route.fulfill({ json: { paths: songs.map(s => s.path), first_songs: songs } }));
     await page.route(/\/api\/albums$/, route => route.fulfill({ json: albums }));
+    // Older servers leave this to the page
+    await page.route("**/api/albums/long", route => route.fulfill({ status: 404 }));
     await page.route(/\/api\/albums\/(recent|random)/, route => {
         const offset = +new URL(route.request().url()).searchParams.get('offset')!;
         return route.fulfill({ json: albums.slice(offset) });
@@ -264,6 +266,17 @@ test("every album is listed, and LPs are the long ones", async ({ page }) => {
         await page.getByRole('button', { name, exact: true }).click();
         await expect(listed).toHaveCount(names.length);
     }
+});
+
+test("LPs come from the server, without asking for every song", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", request => requests.push(new URL(request.url()).pathname));
+    await page.route("**/api/albums/long", route => route.fulfill({ json: [{ name: "Long", main_artists: ["Someone"] }] }));
+    await page.goto("/#/albums");
+    await page.getByRole('button', { name: 'LPs' }).click();
+    await expect(page.getByTestId('album')).toHaveText([/Long\s*Someone/]);
+    expect(requests).toContain("/api/albums/long");
+    expect(requests.filter(path => path == "/api/albums" || path.startsWith("/api/flatten"))).toEqual([]);
 });
 
 test("small screens show who is online at the top of each page", async ({ page }) => {

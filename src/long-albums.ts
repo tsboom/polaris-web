@@ -1,5 +1,5 @@
 import { AlbumHeader, Song } from "@/api/dto";
-import { get_songs, listAllSongs } from "@/api/endpoints";
+import { getAlbums, getLongAlbums, get_songs, listAllSongs } from "@/api/endpoints";
 
 const MIN_SONGS = 5;
 const MIN_DURATION = 30 * 60; // Exclusive
@@ -115,7 +115,19 @@ function getSizes(refresh = false) {
 }
 
 // Leaves out singles, EPs and other short releases
-export async function filterLongAlbums(albums: AlbumHeader[]): Promise<AlbumHeader[]> {
+export async function listLongAlbums(): Promise<AlbumHeader[]> {
+	try {
+		return await getLongAlbums();
+	} catch (e) {
+		// Older servers don't have this. Working it out here means downloading details of every song.
+		if (e instanceof Response && (e.status == 404 || e.status == 405)) {
+			return filterLongAlbums(await getAlbums());
+		}
+		throw e;
+	}
+}
+
+async function filterLongAlbums(albums: AlbumHeader[]): Promise<AlbumHeader[]> {
 	const getKey = (album: AlbumHeader) => makeKey(album.name, album.main_artists || []);
 	const request = getSizes();
 	request.then(() => savedSizes = undefined, () => { });

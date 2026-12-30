@@ -74,7 +74,7 @@ import Switch from "@/components/basic/Switch.vue";
 import AlbumGrid from "@/components/library/AlbumGrid.vue";
 import AlbumList from "@/components/library/AlbumList.vue";
 import { saveScrollState, useHistory } from "@/history";
-import { filterLongAlbums } from "@/long-albums";
+import { listLongAlbums } from "@/long-albums";
 import { usePreferencesStore } from "@/stores/preferences";
 
 const preferences = usePreferencesStore();
@@ -101,7 +101,7 @@ const { state: fetchedAlbums, isLoading, isReady, error, execute: fetchAlbums } 
     const offset = albums.value.length;
     const results = mode == "recent" ? await getRecentAlbums(offset, fetchCount)
         : mode == "random" ? await getRandomAlbums(seed.value, offset, fetchCount)
-        : mode == "long" ? await filterLongAlbums(await getAlbums())
+        : mode == "long" ? await listLongAlbums()
         : await getAlbums();
     if (mode != viewMode.value) {
         // Superseded by another request
