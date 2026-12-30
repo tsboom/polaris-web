@@ -38,6 +38,10 @@
             <div v-if="labels" v-text="labels" :title="labels" data-pw="song-label"
                 :class="[wrapClass, selected ? '' : 'text-ls-500 dark:text-ds-500']" />
         </div>
+        <div class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-file-type" title="File type"
+            :class="selected ? '' : 'text-ls-500 dark:text-ds-500'">
+            <span v-if="song" v-text="getFileType(path)" />
+        </div>
         <div class="basis-12 lg:basis-16 shrink-0 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
@@ -54,6 +58,7 @@ import { Song } from "@/api/dto";
 import { makeThumbnailURL } from "@/api/endpoints";
 import AlbumArt from '@/components/AlbumArt.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@/format';
+import { getFileType } from '@/file-types';
 import { getLabel, useLabelRequests } from '@/labels';
 import { useMobileLayout } from '@/layout';
 import { useSongsStore } from '@/stores/songs';

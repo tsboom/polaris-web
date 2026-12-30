@@ -37,3 +37,15 @@ test("recognizes home addresses", () => {
         expect(isHomeAddress(away), away).toBe(false);
     }
 });
+
+test("Every song shows its file type", async ({ page }) => {
+    const fileType = /^(AIFF|APE|FLAC|M4A|MP3|MPC|OGG|OPUS|WAV)$/;
+    await page.goto("/");
+    await page.getByTestId('clear-playlist').click({ force: true });
+    await page.getByTestId('sidebar').getByTestId('artists').click();
+    await page.getByText('Khemmis', { exact: true }).click();
+    await page.getByTestId('album').filter({ hasText: 'Hunted' }).getByTestId('album-art').click({ force: true });
+    await expect(page.getByTestId('album-song-file-type')).toHaveText(Array(5).fill(fileType));
+    await page.getByTestId('play-all').click();
+    await expect(page.getByTestId('playlist-song').getByTestId('song-file-type')).toHaveText(Array(5).fill(fileType));
+});

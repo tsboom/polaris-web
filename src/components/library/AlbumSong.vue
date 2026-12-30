@@ -26,8 +26,8 @@
                     <span v-text="`)`" />
                 </span>
             </div>
-            <div v-if="fileType" v-text="fileType" title="File type" data-pw="album-song-file-type"
-                class="shrink-0 text-xs leading-6 text-ls-400 dark:text-ds-500" />
+            <div v-text="getFileType(song.path)" title="File type" data-pw="album-song-file-type"
+                class="min-w-8 shrink-0 text-right text-xs leading-6 text-ls-400 dark:text-ds-500" />
             <div class="basis-6 shrink-0" :class="{ 'hidden sm:block': !comment }">
                 <CommentNote v-if="comment" :comment="comment" />
             </div>
@@ -46,6 +46,7 @@ import { useRouter } from 'vue-router';
 import { Song } from '@/api/dto';
 import CommentNote from '@/components/library/CommentNote.vue';
 import MenuButton from '@/components/basic/MenuButton.vue';
+import { getFileType } from '@/file-types';
 import { useTouch } from '@/layout';
 import { formatDuration, formatTitle, isFakeArtist } from '@/format';
 import { makeArtistURL } from '@/router';
@@ -58,8 +59,6 @@ const { song } = defineProps<{
     selected: boolean,
     focused: boolean,
     isLast: boolean,
-    // Only shown when it differs from the rest of the list
-    fileType?: string,
 }>();
 
 defineExpose({ song });

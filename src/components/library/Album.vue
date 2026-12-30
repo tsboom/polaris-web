@@ -80,7 +80,6 @@
 							<AlbumSong ref="albumSongs" v-for="_i of [0]" :song="song"
 								:selected="selectedKeys.has(song.path)" :focused="focusedKey == song.path"
 								:is-last="index == songs.length - 1"
-								:file-type="fileType.value == getFileType(song.path) ? undefined : getFileType(song.path)"
 								@click="onSongClicked($event, song)"
 								@dblclick="!isTouch && playSong(song)"
 								@menu="(e: MouseEvent) => onSongRightClicked(e, song)"
@@ -127,7 +126,7 @@ import Spinner from '@/components/basic/Spinner.vue';
 import AlbumDragPreview from '@/components/library/AlbumDragPreview.vue';
 import AlbumSong from '@/components/library/AlbumSong.vue';
 import { DndPayloadAlbum, DndPayloadSongs } from "@/dnd";
-import { filterByFileType, getFileType, getPreferredTypes, isHomeAddress, listFileTypes } from "@/file-types";
+import { filterByFileType, getPreferredTypes, isHomeAddress, listFileTypes } from "@/file-types";
 import { isFakeArtist } from "@/format";
 import { saveScrollState, useHistory } from "@/history";
 import { getLabels, useLabelRequests } from "@/labels";
