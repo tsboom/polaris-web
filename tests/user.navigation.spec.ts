@@ -37,3 +37,15 @@ test("Headings and names of folders are bold", async ({ page }) => {
     await expect(folder.locator('.material-icons-round').last()).toHaveText('folder');
     await expect(folder.locator('span[title]')).toHaveCSS('font-weight', '700');
 });
+
+test("the browser tab has an icon", async ({ page }) => {
+    await page.goto("/");
+    const widths = await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLLinkElement>('link[rel$="icon"]')].map(async link => {
+        const image = new Image();
+        image.src = link.href;
+        await image.decode();
+        return image.naturalWidth;
+    })));
+    expect(widths).toHaveLength(4);
+    expect(Math.min(...widths)).toBeGreaterThan(0);
+});
