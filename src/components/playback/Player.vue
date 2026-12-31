@@ -459,6 +459,10 @@ function onEnded(event: Event) {
 }
 
 function onPaused(event: Event) {
+	// Chrome also pauses a song that it can't download, which may still continue
+	if (htmlAudio.value?.error) {
+		return;
+	}
 	playingSince = 0;
 	waiting.value = false;
 	paused.value = true;

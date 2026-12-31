@@ -74,7 +74,12 @@ async function expectPlayingFrom(page: Page, path: string, seconds: number) {
     expect((await getAudio(page)).seconds).toBeLessThan(seconds + 20);
 }
 
-test.use({ launchOptions: async ({ launchOptions }, use) => use({ ...launchOptions, firefoxUserPrefs: { 'media.autoplay.default': 0 } }) });
+// Lets the page play sound without a click
+test.use({
+    launchOptions: async ({ launchOptions, defaultBrowserType }, use) => use(defaultBrowserType == 'firefox'
+        ? { ...launchOptions, firefoxUserPrefs: { 'media.autoplay.default': 0 } }
+        : { ...launchOptions, args: [...launchOptions.args || [], '--autoplay-policy=no-user-gesture-required'] }),
+});
 
 test.beforeEach(async ({ page }) => {
     isServerDown = false;
