@@ -65,6 +65,7 @@ test("can add and remove user", async ({ page }) => {
     await page.reload();
 
     await expect(page.getByTestId('user')).toHaveCount(2);
+    await expect(page.getByTestId('users-total')).toHaveText("2 users in total");
     await expect(page.getByTestId('user').last()).toContainText(username);
 
     const deleteRequest = page.waitForRequest(request => request.method() == "DELETE" && request.url().endsWith(`/api/user/${username}`));
@@ -73,6 +74,7 @@ test("can add and remove user", async ({ page }) => {
     await page.reload();
 
     await expect(page.getByTestId('user')).toHaveCount(1);
+    await expect(page.getByTestId('users-total')).toHaveText("1 user in total");
 });
 
 test("can change ddns update URL", async ({ page }) => {

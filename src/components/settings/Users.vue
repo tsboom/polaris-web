@@ -2,6 +2,9 @@
 	<div class="flex flex-col min-h-0">
 
 		<div class="flex flex-col gap-4 grow overflow-y-auto -mx-4 px-4">
+			<div v-if="users.listing?.length" class="text-sm text-ls-500 dark:text-ds-400" data-pw="users-total"
+				v-text="`${users.listing.length.toLocaleString()} ${users.listing.length == 1 ? 'user' : 'users'} in total`" />
+
 			<Section v-if="users.listing?.length" class="!py-2 lg:!px-6">
 				<div class="divide-y divide-ls-200 dark:divide-ds-700">
 					<User v-for="user in users.listing" :key="user.name" :user="user" />
