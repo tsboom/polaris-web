@@ -5,7 +5,7 @@
 			<h1 v-if="isTerminal" class="sr-only" v-text="siteName" />
 			<div v-if="isTerminal" v-show="room >= 580" class="mb-8 flex flex-col items-center gap-3">
 				<Ghost :moving="isMoving" :idle="false" v-if="room >= 740" class="text-[0.6875rem]" />
-				<SiteName />
+				<SiteName class="w-full max-w-72" />
 			</div>
 			<div v-else-if="hasCustomName" class="flex items-center justify-center gap-4 mb-12 short:hidden">
 				<img class="h-16" src="/assets/logo_no_text.svg" alt="" />
