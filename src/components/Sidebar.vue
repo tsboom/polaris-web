@@ -37,7 +37,7 @@
 			</div>
 
 			<div class="shrink-0 -mx-4">
-				<button type="button" @click="user.logout" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="menu-logout w-full cursor-pointer flex items-center gap-x-4 px-6 font-semibold
+				<button type="button" @click="signOut" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="menu-logout w-full cursor-pointer flex items-center gap-x-4 px-6 font-semibold
 						text-ls-700 dark:text-ds-400
 						hover:bg-ls-50 dark:hover:bg-ds-900">
 					<Icon name="logout" class="text-ls-400" />
@@ -59,17 +59,24 @@ import SidebarItem from "@/components/SidebarItem.vue";
 import Ghost from "@/components/terminal/Ghost.vue";
 import SiteName from "@/components/terminal/SiteName.vue";
 import { isPlaying } from "@/player-controls";
+import { usePlaybackStore } from "@/stores/playback";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useNavigation } from "@/navigation";
 import { hasCustomName, siteName } from "@/site-name";
 import { useUserStore } from "@/stores/user";
 
 const user = useUserStore();
+const playback = usePlaybackStore();
 const navigation = useNavigation();
 const pages = computed(() => navigation.value.filter(i => !i.isAccount));
 const accountPages = computed(() => navigation.value.filter(i => i.isAccount));
 const { isTerminal, showArt, singleKeyShortcuts } = storeToRefs(usePreferencesStore());
 const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value);
+
+function signOut() {
+	playback.setPlaying(false); // Music doesn't start by itself after signing in again
+	user.logout();
+}
 </script>
 
 <style>

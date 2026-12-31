@@ -1,11 +1,6 @@
 <template>
 	<div class="flex flex-col">
-		<PageHeader title="Profile" wrap>
-			<template #post-title>
-				<Button v-if="isMobile" label="Sign Out" icon="logout" severity="tertiary" size="sm" class="shrink-0"
-					data-pw="logout" @click="user.logout" />
-			</template>
-		</PageHeader>
+		<PageHeader title="Profile" />
 
 		<div ref="viewport" class="grow min-h-0 overflow-y-auto -mx-4 px-4 pb-4" data-pw="profile">
 			<p class="mb-6 flex items-center gap-2 text-sm text-ls-500 dark:text-ds-400">
@@ -102,7 +97,6 @@ import Icon from "@/components/basic/Icon.vue";
 import PageHeader from "@/components/basic/PageHeader.vue";
 import Spinner from "@/components/basic/Spinner.vue";
 import { formatDate, formatDay, formatRecentDate, formatTime, formatTitle, getPathTail, pluralize } from "@/format";
-import { useMobileLayout } from "@/layout";
 import { makeAlbumURLFromSong, makeArtistURL, makePlaylistURL, makeSongURL } from "@/router";
 import { usePlaylistsStore } from "@/stores/playlists";
 import { useSongsStore } from "@/stores/songs";
@@ -115,7 +109,6 @@ const headingClass = "mb-3 text-sm uppercase font-medium text-ls-500 dark:text-d
 const mutedClass = "text-xs text-ls-500 dark:text-ds-400";
 const linkClass = "text-sm font-semibold [overflow-wrap:anywhere] text-ls-700 dark:text-ds-300 hover:text-accent-600 hover:underline";
 
-const isMobile = useMobileLayout();
 const playlistsStore = usePlaylistsStore();
 const songs = useSongsStore();
 const user = useUserStore();

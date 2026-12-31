@@ -9,6 +9,8 @@
 		<div class="sr-only" aria-live="polite" data-pw="announcer" v-text="announcement" />
 		<audio ref="htmlAudio" v-if="audioSource" v-bind:src="audioSource" @timeupdate="onTimeUpdate" @loadedmetadata="onLoadedMetadata" @error="onPlaybackError"
 			@ended="onEnded" @pause="onPaused" @playing="onPlaying" @waiting="onWaiting" />
+		<PlaybackNotice v-if="isReconnecting || canContinue" :reconnecting="isReconnecting" @continue="play" @dismiss="pause"
+			class="absolute z-20 left-1/2 -translate-x-1/2" :class="mode == 'full' ? 'top-28' : 'bottom-full mb-2'" />
 		<TitleBar v-if="mode == 'mini' && preferences.isTerminal" size="mini" @open="router.push('/now-playing')" @open-playlist="router.push('/queue')"
 			:playing="!paused && !!playback.currentTrack && !error" :moving="isPlaying" :loading="buffering" :progress="holdProgress" />
 		<MiniPlayer v-if="mode == 'mini'" :paused="paused" :buffering="buffering" :error="error" :progress="trackProgress" @play="play"
@@ -37,12 +39,13 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, Ref, ref, useTemplateRef, watch } from "vue";
-import { useMediaQuery } from "@vueuse/core";
+import { useEventListener, useIntervalFn, useMediaQuery } from "@vueuse/core";
 import { useRouter } from "vue-router";
 
 import { makeAudioURL, makeThumbnailURL } from "@/api/endpoints";
 import Button from "@/components/basic/Button.vue";
 import MiniPlayer from "@/components/playback/MiniPlayer.vue";
+import PlaybackNotice from "@/components/playback/PlaybackNotice.vue";
 import PlayerAlbum from "@/components/playback/PlayerAlbum.vue";
 import PlayerControls from "@/components/playback/PlayerControls.vue";
 import PlayerSong from "@/components/playback/PlayerSong.vue";
@@ -53,9 +56,10 @@ import { useSongPreloader } from "@/preload";
 import { detectBPM } from "@/song-tempo";
 import { isMissingBPM } from "@/song-tags";
 import { getSecondsAhead } from "@/audio-traffic";
+import { useOtherTabs } from "@/other-tabs";
 import { isPlaying, playerControls } from "@/player-controls";
 import { useSmoothPlayback } from "@/smooth-playback";
-import { usePlaybackStore } from "@/stores/playback";
+import { RESUME_LIMIT, usePlaybackStore } from "@/stores/playback";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useTimeoutPoll } from "@vueuse/core";
 import { formatArtists, formatSong, formatTitle, getFileExtension, getPathTail } from "@/format";
@@ -80,7 +84,12 @@ let pendingSeek: number | null = null;
 const error: Ref<string | null> = ref(null);
 const htmlAudio = useTemplateRef("htmlAudio");
 const { isHolding, holdProgress, holdForStart, holdForSeek, holdForRefill, release } = useSmoothPlayback(htmlAudio);
-const buffering = computed(() => (waiting.value || isHolding.value) && !paused.value && !error.value);
+// While the connection is lost
+const isReconnecting = ref(false);
+// While the browser insists on a click before it continues an interrupted song
+const canContinue = ref(false);
+const { isPlayingElsewhere } = useOtherTabs(() => !paused.value);
+const buffering = computed(() => (waiting.value || isHolding.value || isReconnecting.value) && !paused.value && !error.value);
 
 watch([paused, buffering, error, () => playback.currentTrack], () => {
 	isPlaying.value = !paused.value && !buffering.value && !error.value && !!playback.currentTrack;
@@ -123,7 +132,7 @@ const volume = computed({
 
 useTimeoutPoll(() => {
 	if (htmlAudio.value) {
-		secondsPlayed.value = htmlAudio.value.currentTime;
+		secondsPlayed.value = pendingSeek ?? htmlAudio.value.currentTime;
 		duration.value = getDuration(htmlAudio.value);
 	}
 }, 1000 / 60, { immediate: true });
@@ -147,6 +156,8 @@ watch(audioURL, url => {
 		return;
 	}
 	pendingSeek = null;
+	stopReconnecting();
+	canContinue.value = false;
 	audioSource.value = url ? preloader.take(url) : null;
 	playFromStart();
 }, { flush: "sync" });
@@ -161,12 +172,122 @@ onMounted(() => {
 	if (playback.elapsedSeconds && playback.elapsedSeconds > 0) {
 		seekTo(playback.elapsedSeconds);
 	}
+	resumeInterrupted();
 
 	if (navigator.mediaSession && navigator.mediaSession.setActionHandler) {
 		navigator.mediaSession.setActionHandler("previoustrack", skipPrevious);
 		navigator.mediaSession.setActionHandler("nexttrack", skipNext);
 	}
 });
+
+// The song also pauses when the page closes, which isn't the same as someone pausing it
+let isLeaving = false;
+useEventListener(window, "pagehide", () => { isLeaving = true; });
+useEventListener(window, "pageshow", (event: PageTransitionEvent) => {
+	isLeaving = false;
+	if (event.persisted) {
+		resumeInterrupted();
+	}
+});
+
+// Continues where the music was when the page closed, reloaded or crashed
+async function resumeInterrupted() {
+	const track = playback.currentTrack;
+	if (!paused.value || !playback.wasInterrupted() || await isPlayingElsewhere()) {
+		return;
+	}
+	// Someone may have pressed a button in the meantime
+	if (paused.value && playback.currentTrack == track && htmlAudio.value) {
+		htmlAudio.value.error ? reconnect() : startAudio(htmlAudio.value);
+	}
+}
+
+async function startAudio(audio: HTMLAudioElement) {
+	paused.value = false;
+	holdForSeek();
+	try {
+		await audio.play();
+	} catch (e) {
+		if (e instanceof DOMException && e.name == "NotAllowedError") {
+			stopReconnecting();
+			release();
+			paused.value = true;
+			canContinue.value = true;
+		}
+	}
+}
+
+// Seconds without any new data before the connection counts as lost, for example after the computer slept
+const MAX_STALL = 20;
+const MAX_RETRY_DELAY = 30;
+// The connection only counts as restored after this much music, as some files always fail at the same point
+const SECONDS_UNTIL_RESTORED = 10;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let numRetries = 0;
+let lostAt = 0;
+let lostAtSeconds = 0;
+
+function stopReconnecting() {
+	clearTimeout(retryTimer);
+	retryTimer = undefined;
+	numRetries = 0;
+	lostAt = 0;
+	isReconnecting.value = false;
+}
+
+function reconnectLater() {
+	if (!lostAt) {
+		lostAt = Date.now();
+		lostAtSeconds = playback.elapsedSeconds;
+	}
+	clearTimeout(retryTimer);
+	if (Date.now() - lostAt > RESUME_LIMIT) {
+		pause();
+		canContinue.value = true;
+		return;
+	}
+	isReconnecting.value = true;
+	retryTimer = setTimeout(reconnect, 1000 * Math.min(MAX_RETRY_DELAY, 2 ** numRetries));
+	numRetries += 1;
+}
+
+// Downloads the song again, from where it was
+function reconnect() {
+	clearTimeout(retryTimer);
+	retryTimer = undefined;
+	const audio = htmlAudio.value;
+	if (!audio) {
+		return;
+	}
+	pendingSeek = playback.elapsedSeconds;
+	audio.load();
+	audio.currentTime = pendingSeek;
+	startAudio(audio);
+}
+
+useEventListener(window, "online", () => { if (retryTimer) { reconnect(); } });
+useEventListener(document, "visibilitychange", () => { if (retryTimer && !document.hidden) { reconnect(); } });
+
+// Browsers can wait forever for a connection that no longer exists, without reporting an error
+let lastDownloadState = "";
+let lastDownloadChange = Date.now();
+useIntervalFn(() => {
+	const audio = htmlAudio.value;
+	const isWaiting = audio && !paused.value && !error.value && !audio.error && !retryTimer
+		&& audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+		// Tabs that were never looked at only start playing once they are
+		&& !(document.hidden && !audio.played.length);
+	const state = isWaiting ? `${audio.currentSrc} ${audio.readyState} ${getSecondsAhead(audio)}` : "";
+	if (!isWaiting || state != lastDownloadState) {
+		lastDownloadState = state;
+		lastDownloadChange = Date.now();
+	} else if (Date.now() - lastDownloadChange > 1000 * MAX_STALL * 2 ** Math.min(numRetries, 4)) {
+		lastDownloadChange = Date.now();
+		reconnectLater();
+	}
+}, 1000);
+
+onUnmounted(stopReconnecting);
 
 // Addresses change when the password does, which must not interrupt the song
 function renewSource(url: string) {
@@ -217,7 +338,12 @@ function play() {
 	if (!htmlAudio.value) {
 		return;
 	}
-	htmlAudio.value.play();
+	canContinue.value = false;
+	if (htmlAudio.value.error) {
+		reconnect();
+		return;
+	}
+	htmlAudio.value.play().catch(() => { });
 	paused.value = false;
 }
 
@@ -228,7 +354,10 @@ function pause() {
 	htmlAudio.value.pause();
 	paused.value = true;
 	waiting.value = false;
+	canContinue.value = false;
+	stopReconnecting();
 	release();
+	playback.setPlaying(false);
 }
 
 async function skipPrevious() {
@@ -269,6 +398,7 @@ function seekTo(seconds: number) {
 		return;
 	}
 	htmlAudio.value.currentTime = seconds;
+	playback.setElapsedSeconds(seconds);
 	pendingSeek = htmlAudio.value.readyState == HTMLMediaElement.HAVE_NOTHING ? seconds : null;
 	// Shows that the song is loading, until this part of it is there
 	if (!htmlAudio.value.paused) {
@@ -304,6 +434,9 @@ function getDuration(audio: HTMLAudioElement) {
 function onEnded(event: Event) {
 	paused.value = true;
 	waiting.value = false;
+	if (!playback.hasNext()) {
+		playback.setPlaying(false);
+	}
 	skipNext();
 }
 
@@ -311,6 +444,9 @@ function onPaused(event: Event) {
 	playingSince = 0;
 	waiting.value = false;
 	paused.value = true;
+	if (!isLeaving && !htmlAudio.value?.ended) {
+		playback.setPlaying(false);
+	}
 }
 
 function onPlaying(event: Event) {
@@ -327,8 +463,19 @@ function onWaiting(event: Event) {
 }
 
 function onTimeUpdate(event: Event) {
-	if (!htmlAudio.value) {
+	// The position isn't right yet while a song loads again
+	if (!htmlAudio.value || pendingSeek != null) {
 		return;
+	}
+	if (!htmlAudio.value.paused && !htmlAudio.value.ended) {
+		playback.setPlaying(true);
+		canContinue.value = false;
+		isReconnecting.value = false;
+		clearTimeout(retryTimer);
+		retryTimer = undefined;
+		if (lostAt && htmlAudio.value.currentTime > lostAtSeconds + SECONDS_UNTIL_RESTORED) {
+			stopReconnecting();
+		}
 	}
 	playback.setDuration(htmlAudio.value.duration || 1);
 	playback.setElapsedSeconds(htmlAudio.value.currentTime);
@@ -357,9 +504,10 @@ function preloadNextSong(audio: HTMLAudioElement) {
 }
 
 // Browsers report the same error for files they can't play and files they can't download.
+// Resolves to undefined when the server can't be reached.
 async function explainUnsupportedSource(url: string, path: string) {
 	try {
-		const response = await fetch(url, { headers: { "Range": "bytes=0-0" } });
+		const response = await fetch(url, { headers: { "Range": "bytes=0-0" }, signal: AbortSignal.timeout(10 * 1000) });
 		response.body?.cancel();
 		if (response.status == 401) {
 			return "you are no longer signed in. Reload the page to sign in again.";
@@ -367,11 +515,15 @@ async function explainUnsupportedSource(url: string, path: string) {
 		if (response.status == 404) {
 			return "the server could not find this file. It may have been moved, renamed or deleted.";
 		}
+		// The server is restarting, or something in front of it can't reach it
+		if ([502, 503, 504].includes(response.status)) {
+			return undefined;
+		}
 		if (!response.ok) {
 			return `the server could not read this file (error ${response.status}).`;
 		}
 	} catch (e) {
-		return "the server could not be reached.";
+		return undefined;
 	}
 	const extension = getFileExtension(path).toUpperCase();
 	return `your browser can't play this ${extension ? extension + " " : ""}file. The format may not be supported, or the file may be damaged.`;
@@ -386,17 +538,20 @@ async function onPlaybackError(event: Event) {
 	if (!mediaError || !url) {
 		return;
 	}
-	pause();
-	let errorText;
+	waiting.value = true;
+	let errorText = "";
+	let isConnectionLost = false;
 	switch (mediaError.code) {
 		case mediaError.MEDIA_ERR_NETWORK:
-			errorText = errorPrefix + "the connection to the server was lost.";
+			isConnectionLost = true;
 			break;
 		case mediaError.MEDIA_ERR_DECODE:
 			errorText = errorPrefix + "the file is damaged, or uses a format your browser can't play.";
 			break;
 		case mediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
-			errorText = errorPrefix + await explainUnsupportedSource(url, path);
+			const explanation = await explainUnsupportedSource(url, path);
+			isConnectionLost = !explanation;
+			errorText = errorPrefix + explanation;
 			break;
 		default:
 			errorText = errorPrefix + `of an unknown error ('${mediaError.code}').`;
@@ -405,6 +560,14 @@ async function onPlaybackError(event: Event) {
 	if (audioURL.value != url || !htmlAudio.value?.error) {
 		return; // Another song started in the meantime
 	}
+	if (isConnectionLost) {
+		// Otherwise the play button tries again
+		if (!paused.value) {
+			reconnectLater();
+		}
+		return;
+	}
+	pause();
 	error.value = errorText;
 	const throttle = true;
 	notify("Playback Error", artworkURL.value, errorText, throttle);

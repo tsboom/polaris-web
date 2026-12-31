@@ -67,7 +67,6 @@ test('phones have the profile in the settings', async ({ page }) => {
     await page.getByTestId('profile-link').click();
     await expect(page).toHaveURL(/#\/profile$/);
     await expect(page.getByTestId('activity-event')).toHaveCount(3);
-    await expect(page.getByTestId('logout')).toBeVisible();
     expect(await page.getByTestId('profile').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 });
 

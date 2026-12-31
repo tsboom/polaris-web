@@ -6,7 +6,7 @@
 				<div v-if="isMobile" class="shrink-0 flex gap-2">
 					<Button label="Profile" icon="account_circle" severity="tertiary" size="sm" data-pw="profile-link"
 						@click="router.push('/profile')" />
-					<Button label="Sign Out" icon="logout" severity="tertiary" size="sm" data-pw="logout" @click="user.logout" />
+					<Button label="Sign Out" icon="logout" severity="tertiary" size="sm" data-pw="logout" @click="signOut" />
 				</div>
 			</template>
 		</PageHeader>
@@ -25,6 +25,7 @@ import { useRouter } from 'vue-router';
 import PageHeader from '@/components/basic/PageHeader.vue';
 import Button from '@/components/basic/Button.vue';
 import Tabs, { TabItem } from '@/components/basic/Tabs.vue';
+import { usePlaybackStore } from '@/stores/playback';
 import { useUserStore } from '@/stores/user';
 import { useMobileLayout } from '@/layout';
 
@@ -33,6 +34,12 @@ type Category = "preferences" | "account" | "collection" | "users" | "ddns";
 const isMobile = useMobileLayout();
 const router = useRouter();
 const user = useUserStore();
+const playback = usePlaybackStore();
+
+function signOut() {
+	playback.setPlaying(false); // Music doesn't start by itself after signing in again
+	user.logout();
+}
 
 // Older servers don't have this. The tab is there until proven otherwise, as the others would move under the mouse
 // if it came later.

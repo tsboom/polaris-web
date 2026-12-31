@@ -5,6 +5,9 @@ import { loadUserValue, saveUserValue } from "@/storage";
 import { useSongsStore } from "@/stores/songs";
 import { useUserStore } from "@/stores/user";
 
+// Music that stopped longer ago than this doesn't start again by itself
+export const RESUME_LIMIT = 60 * 60 * 1000;
+
 let next_key = 0;
 
 function make_key() {
@@ -244,11 +247,17 @@ export const usePlaybackStore = defineStore("playback", () => {
 
 	function loadFromDisk() {
 		const paths: string[] = loadUserValue("playlist", []);
-		songs.request(paths);
+		const outsidePath = loadUserValue("songOutsidePlaylist", "");
+		songs.request(outsidePath ? [outsidePath, ...paths] : paths);
 
 		playlist.value = paths.map(p => { return { key: make_key(), path: p } });
 		playbackOrder.value = loadUserValue("playbackOrder", "default");
 		currentTrack.value = playlist.value[loadUserValue("currentTrackIndex", 0)] || null;
+		interruptedKey.value = null;
+		if (outsidePath) {
+			interruptedKey.value = currentTrack.value?.key ?? null;
+			currentTrack.value = { key: make_key(), path: outsidePath };
+		}
 		elapsedSeconds.value = loadUserValue("elapsedSeconds", 0);
 		name.value = loadUserValue("playlistName", "");
 
@@ -264,7 +273,8 @@ export const usePlaybackStore = defineStore("playback", () => {
 		}
 		saveUserValue("currentTrackIndex", currentTrackIndex);
 		saveUserValue("playbackOrder", playbackOrder.value);
-		saveUserValue("elapsedSeconds", isAlone ? 0 : elapsedSeconds.value);
+		saveUserValue("songOutsidePlaylist", isAlone ? currentTrack.value!.path : "");
+		saveUserValue("elapsedSeconds", elapsedSeconds.value);
 		saveUserValue("volume", volume.value);
 	}
 
@@ -273,6 +283,16 @@ export const usePlaybackStore = defineStore("playback", () => {
 			saveUserValue("playlistName", name.value);
 			savePlaybackState();
 		}
+	}
+
+	// Remembers when music last played, unless it was stopped on purpose
+	function setPlaying(isPlaying: boolean) {
+		saveUserValue("playingAt", isPlaying ? Date.now() : 0);
+	}
+
+	// True after the page closed, reloaded or crashed in the middle of a song
+	function wasInterrupted(): boolean {
+		return !!currentTrack.value && Date.now() - loadUserValue("playingAt", 0) < RESUME_LIMIT;
 	}
 
 	function setDuration(seconds: number) {
@@ -335,10 +355,12 @@ export const usePlaybackStore = defineStore("playback", () => {
 		setDuration,
 		setElapsedSeconds,
 		setPlaybackOrder,
+		setPlaying,
 		setName,
 		setVolume,
 		shuffle,
 		stop,
+		wasInterrupted,
 	};
 });
 
