@@ -1,7 +1,11 @@
 // Art for the terminal themes, drawn with plain ASCII so that it lines up in every monospace font
 
-/** The eyes and the mouth, which are filled in to make dots. Nothing else uses these letters. */
-export const GHOST_FACE = /([Oo])/;
+/** The eyes and the mouth. Letters are filled in to make dots. Nothing else in the drawing uses these characters. */
+export const GHOST_FACE = /([Oo<>])/;
+
+export type GhostEyes = "open" | "closed" | "squeezed";
+
+const eyeShapes: Record<GhostEyes, [string, string]> = { open: ["O", "O"], closed: ["-", "-"], squeezed: [">", "<"] };
 
 const hems = [
 	["|  .-.   .-.   .-.  |", " \\/   \\_/   \\_/   \\/ "],
@@ -11,18 +15,18 @@ const hems = [
 ];
 
 /**
- * One frame of a small ghost, with a hem of four scallops that waves and eyes that blink.
+ * One frame of a small ghost, with a hem of four scallops that waves.
  * @param frame Counts up from 0, which is the ghost at rest
  */
-export function drawGhost(frame: number): string {
-	const eye = frame % 16 == 13 ? "-" : "O";
+export function drawGhost(frame: number, eyes: GhostEyes = "open"): string {
+	const [left, right] = eyeShapes[eyes];
 	return [
 		"      .-\"\"\"\"\"-.      ",
 		"   .-'         '-.   ",
 		"  /               \\  ",
 		" /                 \\ ",
 		"|                   |",
-		`|      ${eye}     ${eye}      |`,
+		`|      ${left}     ${right}      |`,
 		"|         o         |",
 		"|                   |",
 		"|                   |",

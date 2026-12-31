@@ -134,7 +134,7 @@ const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value
 
 	/* 12 lines of 21 characters, with room for leaning and for floating up and down */
 	& .art-ghost {
-		font-size: min(0.625rem, 100cqh / 14.5, 100cqw / 15.5);
+		font-size: min(0.625rem, 100cqh / 15, 100cqw / 15.5);
 		margin-bottom: 1em;
 	}
 }

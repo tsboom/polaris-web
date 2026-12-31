@@ -778,6 +778,13 @@ html[data-polaris-style="terminal"] {
         paint-order: stroke fill;
     }
 
+    /* Lines instead of dots, large enough to be seen next to the mouth */
+    & .art-ghost[data-eyes="squeezed"] .art-ghost-face:not(:nth-last-child(2)) {
+        display: inline-block;
+        scale: 1.7;
+        -webkit-text-stroke: 0.06em;
+    }
+
     & .missing-image {
         container-type: size;
 
