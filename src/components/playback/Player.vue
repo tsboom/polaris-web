@@ -226,12 +226,14 @@ let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let numRetries = 0;
 let lostAt = 0;
 let lostAtSeconds = 0;
+let numRestarts = 0;
 
 function stopReconnecting() {
 	clearTimeout(retryTimer);
 	retryTimer = undefined;
 	numRetries = 0;
 	lostAt = 0;
+	numRestarts = 0;
 	isReconnecting.value = false;
 }
 
@@ -269,14 +271,30 @@ useEventListener(window, "online", () => { if (retryTimer) { reconnect(); } });
 useEventListener(document, "visibilitychange", () => { if (retryTimer && !document.hidden) { reconnect(); } });
 
 // Browsers can wait forever for a connection that no longer exists, without reporting an error
+// Seconds without moving before a song that has all it needs is loaded again. Seen in Firefox on a busy computer.
+const MAX_FREEZE = 5;
+let secondsFrozen = 0;
+let frozenAt = -1;
 let lastDownloadState = "";
 let lastDownloadChange = Date.now();
 useIntervalFn(() => {
 	const audio = htmlAudio.value;
-	const isWaiting = audio && !paused.value && !error.value && !audio.error && !retryTimer
-		&& audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+	const isPlayable = audio && !paused.value && !error.value && !audio.error && !retryTimer
 		// Tabs that were never looked at only start playing once they are
 		&& !(document.hidden && !audio.played.length);
+	const isWaiting = isPlayable && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+
+	// Counted rather than measured, as the clock also moves while the computer sleeps
+	const isFrozen = isPlayable && !isWaiting && !isHolding.value && audio.currentTime == frozenAt;
+	secondsFrozen = isFrozen ? secondsFrozen + 1 : 0;
+	frozenAt = audio?.currentTime ?? -1;
+	if (secondsFrozen >= MAX_FREEZE * 2 ** numRestarts) {
+		secondsFrozen = 0;
+		numRestarts += 1;
+		reconnect();
+		return;
+	}
+
 	const state = isWaiting ? `${audio.currentSrc} ${audio.readyState} ${getSecondsAhead(audio)}` : "";
 	if (!isWaiting || state != lastDownloadState) {
 		lastDownloadState = state;
