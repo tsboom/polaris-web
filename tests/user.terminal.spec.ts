@@ -711,12 +711,21 @@ test("small screens have a title bar and a ghost that move with the music", asyn
     }
 });
 
-test("the icons for listeners bounce until the list is opened", async ({ page }) => {
+test("the icons for listeners bounce while there are any, until the list is opened", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone" }] }));
+    let song: string | undefined;
+    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song }] }));
     await page.goto("/#/albums");
     const listeners = page.getByTestId('listeners').getByRole('button');
     const countMoving = () => listeners.evaluate(e => e.getAnimations({ subtree: true }).filter(a => a.playState == "running").length);
+    // Nobody is listening
+    await expect(listeners).toContainText("0 listening");
+    await expect(listeners).toContainText("1 online");
+    await expect.poll(countMoving).toBe(1);
+
+    song = "someone/plays/this.mp3";
+    await page.reload();
+    await expect(listeners).toContainText("1 listening");
     await expect.poll(countMoving).toBe(2);
     await listeners.click();
     await expect(page.getByTestId('listeners-popup')).toBeVisible();

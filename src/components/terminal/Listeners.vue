@@ -4,10 +4,10 @@
         <button ref="button" type="button" @click="isPinned = !isPinned" :aria-expanded="isOpen" aria-controls="listeners-popup"
             class="flex items-center gap-3 whitespace-nowrap" :class="compact ? 'h-9 -my-1.5 text-xs' : 'px-1 py-0.5'">
             <span class="flex items-center gap-1 term-listening">
-                <Icon name="headphones" real class="term-bouncing" />{{ numStreaming }} listening
+                <Icon name="headphones" real class="term-bouncing" :class="{ 'is-still': !numStreaming }" />{{ numStreaming }} listening
             </span>
             <span class="flex items-center gap-1 term-online">
-                <Icon name="group" real class="term-bouncing" />{{ numOnline }} online
+                <Icon name="group" real class="term-bouncing" :class="{ 'is-still': !numOnline }" />{{ numOnline }} online
             </span>
         </button>
         <!-- The padding lets the mouse travel to the list without closing it -->

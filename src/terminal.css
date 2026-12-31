@@ -322,8 +322,8 @@ html[data-polaris-style="terminal"] {
         color: var(--term-coral);
     }
 
-    /* In turns, and only while the list is closed */
-    & :not([aria-expanded="true"]) > * > .term-bouncing {
+    /* In turns, and only while the list is closed and there is someone to count */
+    & :not([aria-expanded="true"]) > * > .term-bouncing:not(.is-still) {
         animation: term-bounce 1.12s ease-in-out infinite;
     }
 
