@@ -322,8 +322,8 @@ html[data-polaris-style="terminal"] {
         color: var(--term-coral);
     }
 
-    /* In turns, and only while the list is closed */
-    & :not([aria-expanded="true"]) > * > .term-bouncing {
+    /* In turns, and only while the list is closed and there is someone to count */
+    & :not([aria-expanded="true"]) > * > .term-bouncing:not(.is-still) {
         animation: term-bounce 1.12s ease-in-out infinite;
     }
 
@@ -776,6 +776,13 @@ html[data-polaris-style="terminal"] {
         color: rgb(var(--accent-600));
         -webkit-text-stroke: 0.27em;
         paint-order: stroke fill;
+    }
+
+    /* Lines instead of dots, large enough to be seen next to the mouth */
+    & .art-ghost[data-eyes="squeezed"] .art-ghost-face:not(:nth-last-child(2)) {
+        display: inline-block;
+        scale: 1.7;
+        -webkit-text-stroke: 0.06em;
     }
 
     & .missing-image {

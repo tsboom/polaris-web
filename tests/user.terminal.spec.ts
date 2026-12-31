@@ -672,14 +672,16 @@ test("small screens have a title bar and a ghost that move with the music", asyn
     await expect(titleBar).toHaveCount(1);
     await expect(titleBar).not.toHaveClass(/is-moving/);
     await expect(ghost.locator('pre')).toBeInViewport({ ratio: 1 });
-    const still = await ghost.textContent();
+    // It only blinks, the rest of it is still
+    const getBody = async () => (await ghost.textContent())!.replace(/-(?=     -)|(?<=[O-]     )-/g, "O");
+    const still = await getBody();
     await page.waitForTimeout(700);
-    expect(await ghost.textContent()).toBe(still);
+    expect(await getBody()).toBe(still);
 
     await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
     await page.getByTestId('queue-all').click();
     await expect(titleBar).toHaveClass(/is-moving/);
-    await expect.poll(() => ghost.textContent()).not.toBe(still);
+    await expect.poll(getBody).not.toBe(still);
 
     // Tapping anywhere on the bar opens the player, and the arrow in the same place closes it
     await titleBar.click({ position: { x: 300, y: 16 } });
@@ -709,12 +711,21 @@ test("small screens have a title bar and a ghost that move with the music", asyn
     }
 });
 
-test("the icons for listeners bounce until the list is opened", async ({ page }) => {
+test("the icons for listeners bounce while there are any, until the list is opened", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone" }] }));
+    let song: string | undefined;
+    await page.route("**/api/listening", route => route.fulfill({ json: [{ username: "someone", song }] }));
     await page.goto("/#/albums");
     const listeners = page.getByTestId('listeners').getByRole('button');
     const countMoving = () => listeners.evaluate(e => e.getAnimations({ subtree: true }).filter(a => a.playState == "running").length);
+    // Nobody is listening
+    await expect(listeners).toContainText("0 listening");
+    await expect(listeners).toContainText("1 online");
+    await expect.poll(countMoving).toBe(1);
+
+    song = "someone/plays/this.mp3";
+    await page.reload();
+    await expect(listeners).toContainText("1 listening");
     await expect.poll(countMoving).toBe(2);
     await listeners.click();
     await expect(page.getByTestId('listeners-popup')).toBeVisible();
@@ -758,4 +769,94 @@ function makeSilence(seconds: number): Buffer {
     wav.write("data", 36);
     wav.writeUInt32LE(rate * seconds, 40);
     return wav;
+}
+
+test("the menu fits any display, without a scrollbar or cutting off the ghost", async ({ page }) => {
+    // A TV or a laptop with everything enlarged has as little room as a small window
+    const sizes = [[2560, 1440], [1920, 1080], [1920, 950], [1440, 820], [1280, 800], [1280, 720], [1280, 600], [1097, 617], [960, 540], [960, 480]];
+    for (const [theme, textScale] of [["ghost", 1], ["ghost", 0.85], ["ghost", 1.25], ["dark", 1]] as const) {
+        await page.goto("/#/albums");
+        await page.evaluate(([theme, textScale]) => {
+            const { name } = JSON.parse(localStorage.getItem('current_user')!);
+            localStorage.setItem(`${name}.theme`, String(theme));
+            localStorage.setItem(`${name}.textScale`, String(textScale));
+        }, [theme, textScale]);
+        await page.reload();
+        const menu = page.getByTestId('menu');
+        for (const [width, height] of sizes) {
+            await page.setViewportSize({ width, height });
+            const message = `${theme}, ${width}x${height}, text ${textScale}`;
+            await expect.poll(() => menu.evaluate(e => e.scrollHeight - e.clientHeight), message).toBeLessThanOrEqual(0);
+            await expect(menu.getByTestId('settings'), message).toBeInViewport({ ratio: 1 });
+            await expect(menu.getByTestId('logout'), message).toBeInViewport({ ratio: 0.99 });
+            if (theme == "ghost" && height >= 720 && textScale <= 1) {
+                await expect(menu.getByTestId('ghost'), message).toBeVisible();
+            }
+            if (await menu.getByTestId('ghost').isVisible()) {
+                const [above, ghost, below] = await Promise.all(['settings', 'ghost', 'logout'].map(id => menu.getByTestId(id).boundingBox()));
+                expect(ghost!.y, message).toBeGreaterThanOrEqual(above!.y + above!.height);
+                expect(ghost!.y + ghost!.height, message).toBeLessThanOrEqual(below!.y);
+            }
+        }
+    }
+});
+
+test("the volume is to the left of the playback buttons on computers", async ({ page }) => {
+    for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/#/albums");
+        const player = page.getByTestId('player');
+        const [volume, previous, next, bar] = await Promise.all([player.getByTestId('volume'), player.getByTestId('previous'), player.getByTestId('next'), player].map(l => l.boundingBox()));
+        expect(volume!.x + volume!.width).toBeLessThan(previous!.x);
+        expect(next!.x + next!.width).toBeLessThan(bar!.x + bar!.width);
+    }
+});
+
+test("the ghost blinks without music, and not when movements are turned off", async ({ page }) => {
+    test.setTimeout(20_000);
+    await page.goto("/#/albums");
+    const ghost = page.getByTestId('ghost');
+    await expect(ghost).toHaveAttribute('data-eyes', 'open');
+    // Checked in every frame, since a blink is short
+    await page.waitForFunction(() => document.querySelector('[data-pw="ghost"]')?.getAttribute('data-eyes') == 'closed');
+    await expect(ghost).toHaveAttribute('data-eyes', 'open');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const wasStill = await ghost.evaluate(ghost => new Promise(resolve => {
+        const observer = new MutationObserver(() => resolve(false));
+        observer.observe(ghost, { attributes: true, childList: true, subtree: true, characterData: true });
+        setTimeout(() => resolve(true), 5500);
+    }));
+    expect(wasStill).toBe(true);
+});
+
+for (const { bpm, eyes, height, steps } of [
+    { bpm: 90, eyes: /open|closed/, height: [0.35, 0.45], steps: [6, 10] },
+    { bpm: 174, eyes: /squeezed/, height: [0.8, 0.9], steps: [11, 16] },
+]) {
+    test(`the ghost dances to the tempo of a song with ${bpm} BPM`, async ({ page }) => {
+        await page.route("**/api/audio/**", route => route.fulfill({ body: makeSilence(60), headers: { "Content-Type": "audio/wav", "Accept-Ranges": "bytes" } }));
+        await page.route("**/api/song_tags", route => route.fulfill({ json: (route.request().postDataJSON().paths as string[]).map(path => ({ path, bpm })) }));
+        await page.goto("/#/albums");
+        await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+        await page.getByTestId('queue-all').click();
+        await expect(page.getByTestId('player-bpm').first()).toContainText(`${bpm} BPM`);
+        await expect(page.getByTestId('title-bar')).toHaveClass(/is-moving/);
+        const ghost = page.getByTestId('ghost');
+        await expect(ghost).toHaveAttribute('data-eyes', eyes);
+        const dance = await ghost.evaluate(ghost => new Promise<{ steps: number, height: number }>(resolve => {
+            let steps = 0;
+            let height = 0;
+            const observer = new MutationObserver(() => {
+                steps++;
+                height = Math.max(height, -parseFloat((ghost as HTMLElement).style.translate.split(" ")[1] || "0"));
+            });
+            observer.observe(ghost, { attributes: true, attributeFilter: ["style"] });
+            setTimeout(() => resolve({ steps, height }), 2500);
+        }));
+        expect(dance.height).toBeGreaterThan(height[0]);
+        expect(dance.height).toBeLessThan(height[1]);
+        expect(dance.steps).toBeGreaterThanOrEqual(steps[0]);
+        expect(dance.steps).toBeLessThanOrEqual(steps[1]);
+    });
 }
