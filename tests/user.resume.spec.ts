@@ -149,6 +149,14 @@ test('pausing also stops waiting for the server', async ({ page }) => {
     await expectPlayingFrom(page, paths[1], 100);
 });
 
+test('music that freezes starts again', async ({ page }) => {
+    await interrupt(page, {});
+    await expectPlayingFrom(page, paths[1], 100);
+    await page.evaluate(() => { document.querySelector('audio')!.playbackRate = 0; });
+    const { seconds } = await getAudio(page);
+    await expect.poll(async () => (await getAudio(page)).seconds, { timeout: 10000 }).toBeGreaterThan(seconds + 0.5);
+});
+
 test.describe('when the browser blocks sound', () => {
     test.beforeEach(async ({ page }) => {
         await page.addInitScript(() => {
