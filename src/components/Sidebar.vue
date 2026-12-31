@@ -169,11 +169,13 @@ html[data-polaris-style="terminal"] .menu {
 
 @container menu (height >= 30rem) {
 	html[data-polaris-style="terminal"] .menu.has-art > * {
-		--menu-title: 7.25rem;
+		--menu-title: clamp(6.5rem, 21cqh, 9.5rem);
 	}
 
 	.menu .menu-title-large:not(.term-title) {
-		display: grid;
+		display: block;
+		height: 100%;
+		max-width: 100%;
 
 		& + .menu-title-small {
 			display: none;
