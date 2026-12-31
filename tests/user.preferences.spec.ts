@@ -67,3 +67,17 @@ test("scrollbars match the theme", async ({ page }) => {
     await expect(root).toHaveCSS("color-scheme", "dark");
     await expect(root).toHaveCSS("scrollbar-color", "rgb(120, 113, 108) rgba(0, 0, 0, 0)");
 });
+
+test("Checkboxes are boxes that get filled in", async ({ page }) => {
+    await page.goto("/#/settings/preferences");
+    const checkbox = page.getByTestId('single-key-shortcuts').getByRole('switch');
+    const getLook = () => checkbox.evaluate(e => {
+        const [box, mark] = ["::before", "::after"].map(part => getComputedStyle(e, part));
+        return { text: box.content, isSquare: box.width == box.height, isFilled: box.backgroundColor != "rgba(0, 0, 0, 0)", hasMark: mark.content != "none" };
+    });
+    await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+    expect(await getLook()).toEqual({ text: '""', isSquare: true, isFilled: true, hasMark: true });
+    await checkbox.click();
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+    expect(await getLook()).toEqual({ text: '""', isSquare: true, isFilled: false, hasMark: false });
+});

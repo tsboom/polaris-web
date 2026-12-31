@@ -572,12 +572,16 @@ html[data-polaris-style="terminal"] {
         row-gap: 0.75rem;
     }
 
+    /* A box with a check mark in it. The button around it is a bit larger, to be easier to hit. */
     & .term-toggle {
-        width: 3ch;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
         height: 1.5rem;
         border: 0;
         background: none;
-        font-weight: 700;
+        /* Keyboards have an outline instead */
+        box-shadow: none !important;
         color: rgb(var(--surface-600));
 
         & > * {
@@ -585,17 +589,30 @@ html[data-polaris-style="terminal"] {
         }
 
         &::before {
-            content: "[ ]";
-            content: "[ ]" / "";
-            white-space: pre;
+            content: "";
+            width: 1.125rem;
+            height: 1.125rem;
+            border: 2px solid currentColor;
+        }
+
+        &:not(:disabled):hover::before {
+            border-color: rgb(var(--accent-600));
         }
 
         &[aria-checked="true"] {
             color: rgb(var(--accent-600));
 
             &::before {
-                content: "[x]";
-                content: "[x]" / "";
+                background-color: currentColor;
+            }
+
+            &::after {
+                content: "";
+                position: absolute;
+                width: 0.75rem;
+                height: 0.75rem;
+                background-color: var(--term-on-accent);
+                clip-path: polygon(12% 48%, 0 62%, 38% 96%, 100% 22%, 87% 10%, 37% 70%);
             }
         }
     }
