@@ -860,3 +860,36 @@ for (const { bpm, eyes, height, steps } of [
         expect(dance.steps).toBeLessThanOrEqual(steps[1]);
     });
 }
+
+// A short click on each beat, with noise in between
+function makeBeat(bpm: number, seconds: number): Buffer {
+    const wav = makeSilence(seconds);
+    const beat = 60 / bpm * 8000;
+    let noise = 1;
+    for (let i = 44; i < wav.length; i++) {
+        noise = noise * 16807 % 2147483647;
+        const loudness = 3 + 110 * Math.exp(-((i - 44) % beat) / 200);
+        wav[i] = Math.round(128 + loudness * (noise / 1073741824 - 1));
+    }
+    return wav;
+}
+
+test("the tempo of a song without a tag for it is worked out while it plays", async ({ page }) => {
+    const audio = makeBeat(140, 60);
+    await page.route("**/api/audio/**", route => {
+        const [, first, last] = /bytes=(\d+)-(\d*)/.exec(route.request().headers()["range"] || "bytes=0-")!;
+        const start = Number(first);
+        const end = Math.min(last ? Number(last) : Infinity, audio.length - 1);
+        return route.fulfill({
+            status: 206,
+            body: audio.subarray(start, end + 1),
+            headers: { "Content-Type": "audio/wav", "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${audio.length}` },
+        });
+    });
+    await page.route("**/api/song_tags", route => route.fulfill({ json: (route.request().postDataJSON().paths as string[]).map(path => ({ path })) }));
+    await page.goto("/#/albums");
+    await page.getByTestId('album').filter({ hasNotText: 'Remixes' }).first().getByTestId('album-art').click({ force: true });
+    await page.getByTestId('queue-all').click();
+    await expect(page.getByTestId('player-bpm').first()).toContainText("~140 BPM");
+    await expect(page.getByTestId('ghost')).toHaveAttribute('data-eyes', 'squeezed');
+});

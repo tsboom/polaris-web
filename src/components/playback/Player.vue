@@ -50,6 +50,8 @@ import MobileListeners from "@/components/terminal/MobileListeners.vue";
 import TitleBar from "@/components/terminal/TitleBar.vue";
 import notify from "@/notify";
 import { useSongPreloader } from "@/preload";
+import { detectBPM } from "@/song-tempo";
+import { isMissingBPM } from "@/song-tags";
 import { getSecondsAhead } from "@/audio-traffic";
 import { isPlaying, playerControls } from "@/player-controls";
 import { useSmoothPlayback } from "@/smooth-playback";
@@ -330,7 +332,16 @@ function onTimeUpdate(event: Event) {
 	}
 	playback.setDuration(htmlAudio.value.duration || 1);
 	playback.setElapsedSeconds(htmlAudio.value.currentTime);
+	findTempo(htmlAudio.value);
 	preloadNextSong(htmlAudio.value);
+}
+
+// Songs without a tempo in their tags have it worked out, once there is enough data to keep playing
+function findTempo(audio: HTMLAudioElement) {
+	const path = playback.currentTrack?.path;
+	if (path && isMissingBPM(path) && getSecondsAhead(audio) >= Math.min(10, audio.duration - 1 - audio.currentTime)) {
+		detectBPM(path);
+	}
 }
 
 function preloadNextSong(audio: HTMLAudioElement) {

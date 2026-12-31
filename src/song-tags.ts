@@ -3,6 +3,7 @@ import { computed, MaybeRefOrGetter, toValue, watch } from "vue";
 import { readSongTags, SongTags } from "@/file-metadata";
 import { createFileQueue } from "@/file-queue";
 import { getServerTags } from "@/server-tags";
+import { getDetectedBPM } from "@/song-tempo";
 
 // Ignore songs which are only scrolled past
 const DELAY = 200;
@@ -13,8 +14,19 @@ const tags = createFileQueue<SongTags>("tags", readSongTags, { comment: "" }, as
 });
 
 // Empty until the file has been read
-export function getSongTags(path: string): SongTags {
-	return tags.values.get(path) || { comment: "" };
+export function getSongTags(path: string): SongTags & { isBPMDetected?: boolean } {
+	const known = tags.values.get(path) || { comment: "" };
+	const detected = known.bpm ? undefined : getDetectedBPM(path);
+	return detected ? { ...known, bpm: detected, isBPMDetected: true } : known;
+}
+
+export function isMissingBPM(path: string): boolean {
+	return tags.values.has(path) && !getSongTags(path).bpm;
+}
+
+// Detected tempos are less certain than those in the tags of a song
+export function formatBPM({ bpm, isBPMDetected }: ReturnType<typeof getSongTags>): string {
+	return bpm ? `${isBPMDetected ? "~" : ""}${bpm}` : "";
 }
 
 export function useSongTagRequests(paths: MaybeRefOrGetter<string[]>, delay = DELAY) {

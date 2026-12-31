@@ -18,7 +18,7 @@
                     ({{ otherArtists }})
                 </span>
             </div>
-            <div :class="artistSongColumns.bpm" v-text="tags.bpm" data-pw="song-bpm" />
+            <div :class="artistSongColumns.bpm" v-text="formatBPM(tags)" data-pw="song-bpm" />
             <div :class="artistSongColumns.duration"
                 v-text="song.duration ? formatDuration(song.duration) : '??:??'" />
             <div :class="[artistSongColumns.album, wrapClass]" :title="song.album">
@@ -77,7 +77,7 @@ import CommentNote from '@/components/library/CommentNote.vue';
 import { formatArtists, formatDuration, formatTitle, formatTrackNumber, getFileExtension } from '@/format';
 import { getLabel } from '@/labels';
 import { makeAlbumURLFromSong } from '@/router';
-import { useSongTags } from '@/song-tags';
+import { formatBPM, useSongTags } from '@/song-tags';
 import { usePlaybackStore } from '@/stores/playback';
 import { useSongsStore } from '@/stores/songs';
 

@@ -2,7 +2,7 @@
     <!-- Kept away from the name of the song, which needs the space more -->
     <span class="inline-flex items-center" data-pw="player-details">
         <span v-text="fileType" title="File type" data-pw="player-file-extension" />
-        <span v-if="tags.bpm && !hideBpm" class="whitespace-pre" v-text="`${fileType ? ' · ' : ''}${tags.bpm} BPM`" data-pw="player-bpm" />
+        <span v-if="tags.bpm && !hideBpm" class="whitespace-pre" v-text="`${fileType ? ' · ' : ''}${formatBPM(tags)} BPM`" data-pw="player-bpm" />
     </span>
 </template>
 
@@ -10,7 +10,7 @@
 import { computed } from "vue";
 
 import { getFileExtension } from "@/format";
-import { useSongTags } from "@/song-tags";
+import { formatBPM, useSongTags } from "@/song-tags";
 
 const { path } = defineProps<{ path: string, hideBpm?: boolean }>();
 

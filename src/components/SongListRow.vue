@@ -54,7 +54,7 @@
             <span v-if="song" v-text="getFileType(path)" />
         </div>
         <div v-if="showBpm" class="min-w-8 ml-2 shrink-0 text-right" data-pw="song-bpm" title="BPM"
-            :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" v-text="tags.bpm" />
+            :class="selected ? '' : 'text-ls-500 dark:text-ds-500'" v-text="formatBPM(tags)" />
         <div class="basis-12 lg:basis-16 shrink-0 pl-2 text-right">
             <span v-if="song">{{ formatTrackDuration(song) }}</span>
             <div v-else class="bg-black/5 dark:bg-white/5 h-3 rounded-full" />
@@ -75,7 +75,7 @@ import { formatArtists, formatDuration, formatTitle, formatTrackNumber } from '@
 import { getFileType } from '@/file-types';
 import { getLabel, useLabelRequests } from '@/labels';
 import { useMobileLayout } from '@/layout';
-import { useSongTags } from '@/song-tags';
+import { formatBPM, useSongTags } from '@/song-tags';
 import { useSongsStore } from '@/stores/songs';
 
 const songs = useSongsStore();
