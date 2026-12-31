@@ -98,7 +98,7 @@ export function useTagFilters(filters: Ref<TagFilters>) {
 
 	const genresByAlbum = computed(() => new Map(albums.value?.map(a => [makeAlbumId(a.name, a.main_artists), a.genres])));
 	const albumsInYears = computed(() => albums.value?.filter(a => isInYears(years.value, a.year)) || []);
-	const artistsInYears = computed(() => new Set(albumsInYears.value.flatMap(a => a.main_artists || [])));
+	const artistsInYears = computed(() => new Set(albumsInYears.value.flatMap(a => [...a.main_artists || [], ...a.performers || []])));
 	const genresInYears = computed(() => new Set(albumsInYears.value.flatMap(a => a.genres)));
 
 	return {

@@ -118,6 +118,8 @@ export interface Listener {
 
 export interface AlbumGenres extends AlbumHeader {
 	genres: string[],
+	// Artists of all songs in the album
+	performers?: string[],
 }
 
 // Tags which aren't in the collection index

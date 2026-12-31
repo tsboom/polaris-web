@@ -16,8 +16,8 @@
                 </Draggable>
             </div>
         </ContextMenu>
-        <div class="font-medium text-sm whitespace-normal text-ls-500 dark:text-ds-400">
-            <span v-text="album.name" :title="album.name" class="mb-1 line-clamp-2 text-ls-900 dark:text-ds-200" />
+        <div class="text-sm whitespace-normal text-ls-500 dark:text-ds-500">
+            <span v-text="album.name" :title="album.name" class="mb-1 line-clamp-2 font-bold text-ls-900 dark:text-ds-100" />
             <span v-if="showArtists" :title="album.main_artists.join(', ')" class="line-clamp-1">
                 <span v-for="(artist, index) of album.main_artists">
                     <span v-text="artist" v-link="!isFakeArtist(artist)" @click="onArtistClicked(artist)"

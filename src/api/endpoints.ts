@@ -237,6 +237,10 @@ export async function getAlbums(): Promise<AlbumHeader[]> {
 	return rememberAlbums(await response.json());
 }
 
+export async function getNumAlbums(): Promise<number> {
+	return (await request("/albums/count")).json();
+}
+
 // In no particular order
 export async function getAlbumGenres(): Promise<AlbumGenres[]> {
 	return (await request("/albums/genres")).json();
