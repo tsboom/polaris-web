@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+
 import Icon from "@/components/basic/Icon.vue";
 import { useNavigation } from "@/navigation";
 
@@ -23,5 +25,7 @@ defineProps<{
 	rail: boolean,
 }>();
 
-const navigation = useNavigation();
+// The profile is in the settings on small screens, as there is no room for it here
+const allPages = useNavigation();
+const navigation = computed(() => allPages.value.filter(i => !i.isAccount));
 </script>

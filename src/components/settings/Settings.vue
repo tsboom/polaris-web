@@ -2,9 +2,12 @@
 	<div class="flex flex-col">
 		<PageHeader title="Settings" wrap :caption="`Adjust color schemes and ${siteName} behavior.`">
 			<template #post-title>
-				<!-- Larger screens have this in the sidebar -->
-				<Button v-if="isMobile" label="Sign Out" icon="logout" severity="tertiary" size="sm" class="shrink-0"
-					data-pw="logout" @click="user.logout" />
+				<!-- Larger screens have these in the sidebar -->
+				<div v-if="isMobile" class="shrink-0 flex gap-2">
+					<Button label="Profile" icon="account_circle" severity="tertiary" size="sm" data-pw="profile-link"
+						@click="router.push('/profile')" />
+					<Button label="Sign Out" icon="logout" severity="tertiary" size="sm" data-pw="logout" @click="user.logout" />
+				</div>
 			</template>
 		</PageHeader>
 		<Tabs v-model="category" :tabs="tabs" />

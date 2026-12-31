@@ -17,6 +17,7 @@ import Genres from "@/components/library/Genres.vue";
 import Mixes from "@/components/library/Mixes.vue";
 import Playlist from "@/components/library/Playlist.vue";
 import Playlists from "@/components/library/Playlists.vue";
+import Profile from "@/components/library/Profile.vue";
 import Search from "@/components/library/Search.vue";
 import SongDetails from "@/components/library/SongDetails.vue";
 import NowPlaying from "@/components/playback/NowPlaying.vue";
@@ -92,6 +93,7 @@ const routes = [
 			{ path: "/playlists", component: Playlists },
 			{ path: "/playlists/:name", component: Playlist, props: true },
 			{ path: "/playlists/by/:owner/:name", component: Playlist, props: true },
+			{ path: "/profile", component: Profile },
 			{ path: "/search", component: Search },
 			// Only used on small screens, see App.vue
 			{ path: "/now-playing", component: NowPlaying, meta: { mobileOnly: true } },

@@ -37,6 +37,24 @@ export function formatDate(secondsSinceEpoch: number): string {
 	return new Date(secondsSinceEpoch * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
+// In the time zone of the browser
+export function formatTime(milliseconds: number): string {
+	return new Date(milliseconds).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+export function formatDay(milliseconds: number, now = Date.now()): string {
+	const day = new Date(milliseconds);
+	const today = new Date(now);
+	const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+	if (day.toDateString() == today.toDateString()) {
+		return "Today";
+	} else if (day.toDateString() == yesterday.toDateString()) {
+		return "Yesterday";
+	}
+	const year = day.getFullYear() == today.getFullYear() ? undefined : "numeric";
+	return day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year });
+}
+
 // Describes how long ago something happened if it was within the last 7 days, or its date otherwise
 export function formatRecentDate(secondsSinceEpoch: number, now = Date.now()): string {
 	const hours = Math.floor((now / 1000 - secondsSinceEpoch) / 3600);

@@ -20,7 +20,7 @@
 		<nav class="grow flex flex-col">
 
 			<ul class="shrink-0">
-				<li v-for="(item, index) in navigation" :key="item.label" class="menu-row">
+				<li v-for="(item, index) in pages" :key="item.label" class="menu-row">
 					<SidebarItem :action="item.action" :label="item.label" :icon="item.icon" :current="item.current"
 						:data-pw="item.testID" :shortcut="hasShortcuts ? index + 1 : undefined" />
 				</li>
@@ -31,7 +31,12 @@
 				<Ghost :moving="isPlaying" data-pw="ghost" />
 			</div>
 
-			<div class="shrink-0 mt-auto -mx-4">
+			<div v-for="item in accountPages" :key="item.label" class="menu-row shrink-0 mt-auto">
+				<SidebarItem :action="item.action" :label="item.label" :icon="item.icon" :current="item.current"
+					:data-pw="item.testID" :shortcut="hasShortcuts ? navigation.indexOf(item) + 1 : undefined" />
+			</div>
+
+			<div class="shrink-0 -mx-4">
 				<button type="button" @click="user.logout" data-pw="logout" aria-label="Sign Out" title="Sign Out" class="menu-logout w-full cursor-pointer flex items-center gap-x-4 px-6 font-semibold
 						text-ls-700 dark:text-ds-400
 						hover:bg-ls-50 dark:hover:bg-ds-900">
@@ -61,6 +66,8 @@ import { useUserStore } from "@/stores/user";
 
 const user = useUserStore();
 const navigation = useNavigation();
+const pages = computed(() => navigation.value.filter(i => !i.isAccount));
+const accountPages = computed(() => navigation.value.filter(i => i.isAccount));
 const { isTerminal, showArt, singleKeyShortcuts } = storeToRefs(usePreferencesStore());
 const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value);
 </script>
@@ -88,7 +95,7 @@ const hasShortcuts = computed(() => isTerminal.value && singleKeyShortcuts.value
 		--menu-logout: 2.75rem;
 		--menu-icon: 24px;
 		--menu-row-max: 2.75rem;
-		--menu-row: clamp(18px, (100cqh - var(--menu-title) - var(--menu-ghost) - var(--menu-logout)) / 8, var(--menu-row-max));
+		--menu-row: clamp(18px, (100cqh - var(--menu-title) - var(--menu-ghost) - var(--menu-logout)) / 9, var(--menu-row-max));
 	}
 
 	& .menu-row {
@@ -200,7 +207,7 @@ html[data-polaris-style="terminal"] .menu {
 	}
 
 	.menu > * {
-		--menu-logout: max(18px, 100cqh / 9);
+		--menu-logout: max(18px, 100cqh / 10);
 	}
 
 	.menu :is(.menu-title, .menu-logo) {

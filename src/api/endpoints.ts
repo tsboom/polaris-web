@@ -19,6 +19,7 @@ import {
 	NewSettings,
 	NewUser,
 	Peaks,
+	Play,
 	Playlist,
 	PlaylistHeader,
 	SavePlaylistInput,
@@ -169,6 +170,11 @@ export async function putPassword(currentPassword: string, newPassword: string):
 		headers: { "Content-Type": "application/json" },
 	});
 	return response.json();
+}
+
+// What the current user has listened to, most recent first
+export async function getHistory(count: number, before?: number): Promise<Play[]> {
+	return (await request(`/history?count=${count}${before != undefined ? `&before=${before}` : ""}`)).json();
 }
 
 // File browser

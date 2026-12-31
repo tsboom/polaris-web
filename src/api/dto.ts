@@ -116,6 +116,13 @@ export interface Listener {
 	song?: string;
 }
 
+// A song that the current user has listened to
+export interface Play {
+	path: string;
+	// In milliseconds
+	played_at: number;
+}
+
 export interface AlbumGenres extends AlbumHeader {
 	genres: string[],
 	// Artists of all songs in the album

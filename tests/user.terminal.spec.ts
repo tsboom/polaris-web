@@ -788,12 +788,13 @@ test("the menu fits any display, without a scrollbar or cutting off the ghost", 
             const message = `${theme}, ${width}x${height}, text ${textScale}`;
             await expect.poll(() => menu.evaluate(e => e.scrollHeight - e.clientHeight), message).toBeLessThanOrEqual(0);
             await expect(menu.getByTestId('settings'), message).toBeInViewport({ ratio: 1 });
+            await expect(menu.getByTestId('profile-link'), message).toBeInViewport({ ratio: 1 });
             await expect(menu.getByTestId('logout'), message).toBeInViewport({ ratio: 0.99 });
             if (theme == "ghost" && height >= 720 && textScale <= 1) {
                 await expect(menu.getByTestId('ghost'), message).toBeVisible();
             }
             if (await menu.getByTestId('ghost').isVisible()) {
-                const [above, ghost, below] = await Promise.all(['settings', 'ghost', 'logout'].map(id => menu.getByTestId(id).boundingBox()));
+                const [above, ghost, below] = await Promise.all(['settings', 'ghost', 'profile-link'].map(id => menu.getByTestId(id).boundingBox()));
                 expect(ghost!.y, message).toBeGreaterThanOrEqual(above!.y + above!.height);
                 expect(ghost!.y + ghost!.height, message).toBeLessThanOrEqual(below!.y);
             }
