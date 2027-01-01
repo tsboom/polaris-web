@@ -14,7 +14,7 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 - **Filters:** by genre and by year, next to the text filter of each list.
 - **Collections:** each person can turn music sources on or off in the settings, to only see some of the music.
 - **Song details:** file type, BPM, record label and comments, which show up as sticky notes.
-- **Player:** a waveform that follows the loudness of the music, and smoother playback of lossless files on slow connections.
+- **Player:** a waveform that follows the loudness of the music, and smoother playback of lossless files on slow connections. When nothing is left in the playlist, random songs from the library keep playing.
 - **Playlists:** public playlists and descriptions. Playing a song from an album doesn't replace your playlist.
 - **Accounts:** people can choose a display name and change their own password.
 - **Who is online:** see who else is listening, and to what.

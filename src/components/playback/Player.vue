@@ -388,9 +388,11 @@ async function skipPrevious() {
 
 async function skipNext() {
 	const oldTrack = playback.currentTrack;
-	const newTrack = await playback.next();
+	const newTrack = await playback.nextWhenReady();
 	if (newTrack?.key == oldTrack?.key) {
 		playFromStart();
+	} else if (!newTrack && htmlAudio.value?.ended) {
+		playback.setPlaying(false);
 	}
 }
 
