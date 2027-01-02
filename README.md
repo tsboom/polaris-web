@@ -18,6 +18,7 @@ A web client for the [Polaris](https://github.com/agersant/polaris) music server
 - **Playlists:** public playlists and descriptions. Playing a song from an album doesn't replace your playlist.
 - **Accounts:** people can choose a display name and change their own password.
 - **Who is online:** see who else is listening, and to what.
+- **Install as an app:** over https, Chrome and Edge can install it with its own window and icon.
 - **Keyboard and motion:** single-key shortcuts that can be turned off, and no animations if your system asks for reduced motion.
 
 ## Screenshots
